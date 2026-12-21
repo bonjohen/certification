@@ -17,7 +17,8 @@ Restyle certification.johnboen.com in the Signal system: paper #F4F1EA, raised #
 | 7 | Brand marks: Signal favicon, johnboen.com mark and byline like the AI map | certification | done |  | certification 11:12 · decisions in docs/todo.md |
 | 8 | Results page (css/results.css) on the tokens | certification | done |  | certification 11:12 · decisions in docs/todo.md |
 | 9 | Checks: npm test, axe audit, desktop and phone screenshots of index, a provider page, quiz, results, a lesson | certification | in-progress |  | certification 11:12: npm test 179 passed; index, aws, lessons shot in light/dark, desk/phone |
-| 10 | Publish and verify live | certification | open |  |  |
+| 10 | Publish and verify live | certification | in-progress |  | certification 11:15: quiz live in Signal fonts and colors, answer flow works |
+| 11 | Phone widths: quiz action bar and top bar, provider-page nav and hero pushed the page sideways at 320–390 px (pre-existing) | certification | done |  | certification 11:20: 0 pages overflow at 320, 360, 390, 600 |
 
 ## Messages
 
