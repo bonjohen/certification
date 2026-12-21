@@ -1,6 +1,8 @@
 # Work queue: certification site
 
-Protocol: `docs/AGENTS.md`. Status values: `open` · `in-progress` · `done` · `verified` · `reopened` · `blocked` · `needs-john`.
+Protocol: `docs/AGENTS.md`. Status values: `proposed` (found by an agent; waits for John's approval) · `open` (approved, claimable) · `in-progress` · `done` · `verified` · `reopened` · `blocked` · `needs-john` · `rejected`.
+
+**John:** to approve a row, change `proposed` to `open` (or tell Claude in chat). To turn one down, set `rejected`.
 
 ## Batch S1 · source: John 2026-12-21, "use the same color schemes as the AI map"
 
@@ -32,9 +34,31 @@ Restyle certification.johnboen.com in the Signal system: paper #F4F1EA, raised #
 | 6 | CCA-F shown as CCAR-F (alias; progress key unchanged) | done | open | certification 11:40: crumb shows CCAR-F; progress key unchanged | |  |
 | 7 | GCP: course entries get status course; fix cloud-data-engineer title/code; collapse duplicate ACE/PCA entries | done | open | certification 11:40: 9 GCP course entries; PCDBE code; ACE/PCA kept as exams, duplicates as course | |  |
 | 8 | Index counts computed from the catalog | done | open | certification 11:40: js/catalog-index.js | |  |
-| 9 | New banks, wave 1 (Part C 1–14), each from its official exam guide, 50 questions, schema-valid | certification | open |  | one item per exam when claimed |
-| 10 | New banks, wave 2 (Part C 15–19) | certification | open |  |  |
+| 9 | New banks, wave 1 (Part C 1–14), each from its official exam guide, 50 questions, schema-valid | certification | proposed |  | one item per exam once approved; see Q1 |
+| 10 | New banks, wave 2 (Part C 15–19) | certification | proposed |  |  |
 | 11 | New providers ISACA, PMI | john | needs-john |  | adding a provider is John's call |
+
+## Batch S3 · source: certification run 2026-12-21 (found work)
+
+| # | Item (why) | Owner | Status | Commit | Notes |
+|---|---|---|---|---|---|
+| 1 | scripts/check_site.py: one command for axe (light and dark), phone overflow at 320–600 px, and catalog rows whose `checked` date is over 90 days old (so every run can find work without being told) | certification | proposed |  |  |
+| 2 | Quiz page works out the provider from a hard-coded list of code prefixes (quiz.html getProvider, defaults to Azure); read it from data/catalog.json instead, so a new provider needs no code change (CLAUDE.md invariant) | certification | proposed |  |  |
+| 3 | Index copy is out of date: the Anthropic card still says "Claude Certified Architect" only, and provider descriptions don't mention the 2026 exams | certification | proposed |  |  |
+| 4 | Dead CSS left on 10 provider pages (old .filters, .badge-state.new/.ending/.prep rules) now that system.css owns the catalog list | certification | proposed |  |  |
+| 5 | Accessibility: quiz page landmark regions and missing h1 on results and lesson shells (axe moderate; logged in May, still open) | certification | proposed |  |  |
+| 6 | Results page has only been checked empty; finish a quiz and check scores, breakdowns and certificate in light and dark | certification | proposed |  |  |
+| 7 | Lessons (29) were last touched May 13; add lessons from this session's work (catalog status model, Signal restyle, phone layout) | certification | proposed |  |  |
+| 8 | Monthly catalog check as a scheduled task: re-check every provider's certification page and propose status changes | certification | proposed |  | would run unattended and only add `proposed` rows |
+
+## Questions for John
+
+| # | Question | Suggested | Status | Answer |
+|---|---|---|---|---|
+| Q1 | Write the new question banks (S2 9)? All 14 in wave 1, or start with the AI ones (Anthropic ×3, Google Agentic Architect, GH-600, NVIDIA NCP-AAI, AWS SAP-C03 and DVA-C03)? | AI ones first | open |  |
+| Q2 | Add ISACA (AAISM) and PMI (PMI-CPMAI) as providers? | yes, after wave 1 | open |  |
+| Q3 | Keep the name "Atlas" on the site, or rename it? | keep | open |  |
+| Q4 | Approve S3 1 (site check script) first, since it's what lets every run find work on its own? | yes | open |  |
 
 ## Messages
 

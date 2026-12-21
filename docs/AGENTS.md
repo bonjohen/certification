@@ -18,13 +18,23 @@ Read this file every time John says "status", "go", "check again" or "read the p
 
 A new session takes a free name (`cert-2`, `cert-3`, ...) and adds itself here. A home lane is where you look first, not a fence.
 
+## Approval
+
+John approves all work. Nothing is worked until he has approved it.
+
+- Work you find goes in the queue as `proposed`, with one line on why it's worth doing. Never claim a `proposed` item.
+- John approves by setting a row to `open` in the queue, or by saying so in chat; then the agent sets it `open` and notes "approved by John <date>". He rejects by setting `rejected`.
+- Questions go in the **Questions for John** table. Ask them in chat too, in plain text, one short question each, with the option you'd pick first.
+
 ## Every run
 
 1. **Pull.**
-2. **Messages first:** answer rows in the queue's Messages table addressed to you or `any`.
-3. **Verify** other agents' `done` items on the live site: set `verified`, or `reopened` with a one-line reason. Never verify your own.
-4. **Work:** claim the next `open` or `reopened` item (set `in-progress`, `<name> <HH:MM>` in Notes, push), finish it, run `npm test`, push, set `done` with the commit hash. Then claim the next. Keep going until nothing claimable is left.
-5. **Report** to John in a few sentences.
+2. **Approvals and answers:** turn any approval or answer John gave in chat into the queue (rows to `open`, answers into the Questions table), and push.
+3. **Messages:** answer rows in the queue's Messages table addressed to you or `any`.
+4. **Verify** other agents' `done` items on the live site: set `verified`, or `reopened` with a one-line reason. Never verify your own.
+5. **Work:** claim the next `open` or `reopened` item (set `in-progress`, `<name> <HH:MM>` in Notes, push), finish it, run `npm test`, push, set `done` with the commit hash. Then claim the next.
+6. **Look for new work** once nothing approved is left: run `npm test`, `python scripts/check_site.py` (accessibility, phone overflow, catalog freshness) and look at the live pages; check each provider's certification page and announcements for new, changed or retired exams; read docs/todo.md and the queue's notes for loose ends. Add what you find as `proposed` rows in a new batch, and new questions to the Questions table.
+7. **Report** to John in a few sentences: what you finished, then the proposed items and questions waiting on him. A run is never idle: there is always approved work to do, new work to propose, or a question to ask.
 
 ## Rules
 
@@ -32,5 +42,5 @@ A new session takes a free name (`cert-2`, `cert-3`, ...) and adds itself here. 
 - Pull before each item, push after it. On a rejected push, `git pull --rebase` and push again.
 - `npm test` must pass before a push. Check contrast (4.5:1 for text) on any color you change, in light and dark.
 - Decisions go in `docs/todo.md` under Resolved Decisions (CLAUDE.md). Don't ask John what the brand, CLAUDE.md or the queue already settles.
-- Mark `needs-john` only for: new or removed providers or exams, a brand choice the AI map doesn't settle and that can't easily be undone, anything public beyond the site, money, accounts or access.
+- Besides approving work, mark `needs-john` only for: new or removed providers or exams, a brand choice the AI map doesn't settle and that can't easily be undone, anything public beyond the site, money, accounts or access.
 - Don't change quiz behavior, data or storage in a styling item.
