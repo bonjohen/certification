@@ -53,6 +53,8 @@ No build step — pure static site. Tests use vitest + jsdom (configured in `vit
 
 Exam data is JSON at `data/{provider}/{exam-code}.json`, validated against `data/schema/certification.schema.json`.
 
+`data/catalog.json` holds the editorial metadata for every exam: display code, title, description, level, `status` (`active`, `beta`, `updating`, `retiring`, `retired`, `course`), `gaDate`, `retireDate`, `replacedBy`, `note`, `source` URL and `checked` date. "New" is computed from `gaDate` (`newDays`, default 180), never stored. Provider pages, the index counts and the quiz status banner all render from it (`js/catalog.js`, `js/catalog-page.js`, `js/catalog-index.js`, `js/catalog-quiz.js`). Retired exams are hidden unless the visitor turns on "Show retired"; their banks are kept. `tests/unit/catalog.test.js` fails if an exam file has no catalog entry.
+
 ### Key pages
 
 - `index.html` — Provider selection landing page
@@ -62,10 +64,15 @@ Exam data is JSON at `data/{provider}/{exam-code}.json`, validated against `data
 
 ### Adding a New Provider
 
-1. Create `{provider}.html` (copy an existing provider page, update branding)
+1. Create `{provider}.html` (copy an existing provider page, update branding and `data-provider` on the `#catalog` div)
 2. Add provider card to `index.html`
 3. Register in `js/app.js`: add prefix matching to `getProviderFromExam()`, add entries to `setBackLinks()` and `updateExamInfo()`
 4. Create `data/{provider}/` with JSON exam files matching `data/schema/certification.schema.json`
+5. Add an entry per exam to `data/catalog.json` (with its source URL and check date)
+
+### Adding or retiring an exam
+
+Add the bank under `data/{provider}/` and its row in `data/catalog.json`. To retire one, set `status: "retired"`, `retireDate` and `replacedBy`; never delete the bank (saved progress points at it).
 
 ### Scripts (`scripts/`)
 
