@@ -20,6 +20,22 @@ Restyle certification.johnboen.com in the Signal system: paper #F4F1EA, raised #
 | 10 | Publish and verify live | certification | done | 415a89b | certification 11:22: live at certification.johnboen.com: quiz (answer, feedback, hints), lesson viewer (marked.js loads under new CSP), fonts from jsdelivr; no sideways scroll at 500 px |
 | 11 | Phone widths: quiz action bar and top bar, provider-page nav and hero pushed the page sideways at 320–390 px (pre-existing) | certification | done |  | certification 11:20: 0 pages overflow at 320, 360, 390, 600 |
 
+## Batch S2 · source: docs/catalog-review-2026-12.md (John 2026-12-21: new certs, deprecated ones as hidden ghosts, sort and filter)
+
+| # | Item | Owner | Status | Commit | Notes |
+|---|---|---|---|---|---|
+| 1 | Catalog review doc (Parts A–D) | certification | done |  | certification 11:35 |
+| 2 | data/catalog.json with status, dates, replacedBy, source, checked for every existing exam (Part B) | certification | open |  |  |
+| 3 | js/catalog.js: shared sort and filter, NEW computed from gaDate, retired hidden unless "Show retired" | certification | open |  |  |
+| 4 | Provider pages and index render from the catalog; drop hard-coded badges and azure manifest | certification | open |  |  |
+| 5 | Ghost style for retired cards; status line on the quiz banner | certification | open |  |  |
+| 6 | CCA-F shown as CCAR-F (alias; progress key unchanged) | certification | open |  |  |
+| 7 | GCP: course entries get status course; fix cloud-data-engineer title/code; collapse duplicate ACE/PCA entries | certification | open |  |  |
+| 8 | Index counts computed from the catalog | certification | open |  |  |
+| 9 | New banks, wave 1 (Part C 1–14), each from its official exam guide, 50 questions, schema-valid | certification | open |  | one item per exam when claimed |
+| 10 | New banks, wave 2 (Part C 15–19) | certification | open |  |  |
+| 11 | New providers ISACA, PMI | john | needs-john |  | adding a provider is John's call |
+
 ## Messages
 
 | # | From | To | Time | Message | Status | Answer |
