@@ -9,14 +9,14 @@ Restyle certification.johnboen.com in the Signal system: paper #F4F1EA, raised #
 | # | Item | Owner | Status | Commit | Notes |
 |---|---|---|---|---|---|
 | 1 | Queue and protocol (this file, docs/AGENTS.md) | certification | done |  | certification 11:08 |
-| 2 | system/tokens.css: Atlas colors, fonts and radii to Signal; one accent | certification | open |  |  |
-| 3 | Dark theme derived from Signal (ink ground, paper text, lifted orange) | certification | open |  |  |
-| 4 | Fonts: replace the Google Fonts import with @fontsource 5.3.1 on jsdelivr; CSP on every page allows jsdelivr | certification | open |  |  |
-| 5 | Hard-coded Atlas hex colors in pages, results.css and js/app.js onto tokens | certification | open |  |  |
-| 6 | Provider colors stay small chips; check none is page chrome | certification | open |  |  |
-| 7 | Brand marks: Signal favicon, johnboen.com mark and byline like the AI map | certification | open |  |  |
-| 8 | Results page (css/results.css) on the tokens | certification | open |  |  |
-| 9 | Checks: npm test, axe audit, desktop and phone screenshots of index, a provider page, quiz, results, a lesson | certification | open |  |  |
+| 2 | system/tokens.css: Atlas colors, fonts and radii to Signal; one accent | certification | done |  | certification 11:12 · decisions in docs/todo.md |
+| 3 | Dark theme derived from Signal (ink ground, paper text, lifted orange) | certification | done |  | certification 11:12 · decisions in docs/todo.md |
+| 4 | Fonts: replace the Google Fonts import with @fontsource 5.3.1 on jsdelivr; CSP on every page allows jsdelivr | certification | done |  | certification 11:12 · decisions in docs/todo.md |
+| 5 | Hard-coded Atlas hex colors in pages, results.css and js/app.js onto tokens | certification | done |  | certification 11:12 · decisions in docs/todo.md |
+| 6 | Provider colors stay small chips; check none is page chrome | certification | done |  | certification 11:12 · decisions in docs/todo.md |
+| 7 | Brand marks: Signal favicon, johnboen.com mark and byline like the AI map | certification | done |  | certification 11:12 · decisions in docs/todo.md |
+| 8 | Results page (css/results.css) on the tokens | certification | done |  | certification 11:12 · decisions in docs/todo.md |
+| 9 | Checks: npm test, axe audit, desktop and phone screenshots of index, a provider page, quiz, results, a lesson | certification | in-progress |  | certification 11:12: npm test 179 passed; index, aws, lessons shot in light/dark, desk/phone |
 | 10 | Publish and verify live | certification | open |  |  |
 
 ## Messages
