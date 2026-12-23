@@ -19,8 +19,10 @@ describe.each(banks)('explanations in %s', (bank) => {
       for (const h of q.hints) {
         for (const m of plain(h.content).matchAll(LIST)) {
           const names = m[1].match(/\b[A-D]\b/g);
-          const saysRight = /\b(correct|correctly|right)\b/.test(m[2]);
-          if (names.includes(q.correctAnswer) !== saysRight && (saysRight || names.includes(q.correctAnswer))) {
+          const isAnswer = names.includes(q.correctAnswer);
+          const calledRight = /^\s*(?:is|are)\s+(?:the )?(?:correct|right)\b/.test(m[2]);
+          const praised = /\b(?:correct|correctly|right)\b/.test(m[2]);
+          if ((isAnswer && !praised) || (!isAnswer && calledRight)) {
             bad.push(`${q.id}: answer ${q.correctAnswer}, says "${m[0].slice(0, 70)}"`);
           }
         }
