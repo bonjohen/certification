@@ -98,6 +98,7 @@ When facing architectural or implementation choices:
 ## Invariants
 
 - Never delete user data; only move or rename
+- Never reorder a question's choices without updating the letters in its hints; name options by content in new explanations
 - Processing must be idempotent and restart-safe
 - Completed outputs must never be silently overwritten
 - New providers must not introduce provider-specific rendering, storage, or navigation logic

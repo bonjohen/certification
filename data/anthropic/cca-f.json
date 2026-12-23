@@ -256,7 +256,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "An append-only log with document IDs provides restart safety because progress is persisted after each document is processed. On restart, the agent reads the log to determine what has already been completed and resumes from where it left off. Writing a checkpoint only at batch completion (option A) loses all progress on preemption. A database transaction wrapping the entire batch (option B) would roll back all work on interruption, which is the opposite of what we want. Random ordering (option C) does not solve the fundamental problem of duplicate processing and produces unpredictable results."
+          "content": "An append-only log with document IDs provides restart safety because progress is persisted after each document is processed. On restart, the agent reads the log to determine what has already been completed and resumes from where it left off. Writing a checkpoint only at batch completion loses all progress on preemption. A database transaction wrapping the entire batch would roll back all work on interruption, which is the opposite of what we want. Random ordering does not solve the fundamental problem of duplicate processing and produces unpredictable results."
         },
         {
           "level": 3,
@@ -306,7 +306,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The streaming API using server-sent events (SSE) is designed exactly for this use case. It sends content_block_delta events as Claude generates each chunk of text, allowing the frontend to display tokens as they arrive. This provides genuine reduced time-to-first-token, not just a visual trick. A client-side typing animation (option C) still requires waiting for the full response before displaying anything, so actual latency is unchanged. Options B and D are wasteful anti-patterns that make multiple API calls, increasing cost and adding complexity without the benefits of true streaming."
+          "content": "The streaming API using server-sent events (SSE) is designed exactly for this use case. It sends content_block_delta events as Claude generates each chunk of text, allowing the frontend to display tokens as they arrive. This provides genuine reduced time-to-first-token, not just a visual trick. A client-side typing animation still requires waiting for the full response before displaying anything, so actual latency is unchanged. Options B and C are wasteful anti-patterns that make multiple API calls, increasing cost and adding complexity without the benefits of true streaming."
         },
         {
           "level": 3,
@@ -355,7 +355,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Prompt caching is designed for exactly this pattern: a large, repeated prefix (the system prompt with extraction rules) followed by a small, variable suffix (the invoice text). By placing a cache_control breakpoint with ephemeral type at the end of the system prompt, subsequent requests reuse the cached system prompt tokens at a 90% discount on input token cost. Caching the variable user message (option B) is counterproductive since each invoice is different. Batching all invoices into one call (option D) risks hitting context limits and makes error handling much harder. There is no implicit cache at 1,024 tokens (option A) — prompt caching requires explicit cache_control markers."
+          "content": "Prompt caching is designed for exactly this pattern: a large, repeated prefix (the system prompt with extraction rules) followed by a small, variable suffix (the invoice text). By placing a cache_control breakpoint with ephemeral type at the end of the system prompt, subsequent requests reuse the cached system prompt tokens at a 90% discount on input token cost. Caching the variable user message is counterproductive since each invoice is different. Batching all invoices into one call risks hitting context limits and makes error handling much harder. There is no implicit cache at 1,024 tokens — prompt caching requires explicit cache_control markers."
         },
         {
           "level": 3,
@@ -404,7 +404,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The Batch API offers a 50% discount on input and output tokens compared to standard API pricing, in exchange for a 24-hour processing window (though results often arrive sooner). Each request within a batch is independent and can have its own system prompt, model, and parameters — they are essentially standard Messages API requests grouped for cost efficiency. This is ideal for the described workload: 50,000 independent, non-time-sensitive classifications that feed a weekly report. Option A is wrong because requests can differ. Option C misstates both the discount and the SLA. Option D is wrong about the batch size limit — batches can contain up to 10,000 requests (with multiple batches possible)."
+          "content": "The Batch API offers a 50% discount on input and output tokens compared to standard API pricing, in exchange for a 24-hour processing window (though results often arrive sooner). Each request within a batch is independent and can have its own system prompt, model, and parameters — they are essentially standard Messages API requests grouped for cost efficiency. This is ideal for the described workload: 50,000 independent, non-time-sensitive classifications that feed a weekly report. Option B is wrong because requests can differ. Option D misstates both the discount and the SLA. Option C is wrong about the batch size limit — one batch can hold up to 100,000 requests, so this backlog fits in a single batch."
         },
         {
           "level": 3,
@@ -453,7 +453,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A sliding window with summarized context is the standard production pattern for long conversations. Recent turns are kept verbatim (they contain the most relevant details and maintain conversational flow), while older turns are periodically summarized into a compact digest. This summary is injected into the system prompt or as an early user message, preserving key facts (customer name, issue description, actions taken) without the full token cost. Naive truncation (option C) risks losing critical context. Sending full history (option B) does not address the cost and latency concerns. Forcing users to repeat context (option A) is a poor user experience."
+          "content": "A sliding window with summarized context is the standard production pattern for long conversations. Recent turns are kept verbatim (they contain the most relevant details and maintain conversational flow), while older turns are periodically summarized into a compact digest. This summary is injected into the system prompt or as an early user message, preserving key facts (customer name, issue description, actions taken) without the full token cost. Naive truncation risks losing critical context. Sending full history does not address the cost and latency concerns. Forcing users to repeat context is a poor user experience."
         },
         {
           "level": 3,
@@ -552,7 +552,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The is_error field in the tool result content block is specifically designed for this scenario. When set to true, it signals to Claude that the tool call failed and the result should be treated as an error message, not as data. Combined with a structured error message that specifies the error type (timeout, permission denied, malformed query) and explicitly states that no customer data was retrieved, this gives Claude the information it needs to respond honestly — e.g., \"I wasn't able to look up your account due to a system issue.\" Returning raw stack traces (option B) is a security risk and provides no useful signal to the model. Silent retries (option C) add latency and don't solve the signaling problem when retries are exhausted. Removing the tool (option D) does not address the fundamental issue."
+          "content": "The is_error field in the tool result content block is specifically designed for this scenario. When set to true, it signals to Claude that the tool call failed and the result should be treated as an error message, not as data. Combined with a structured error message that specifies the error type (timeout, permission denied, malformed query) and explicitly states that no customer data was retrieved, this gives Claude the information it needs to respond honestly — e.g., \"I wasn't able to look up your account due to a system issue.\" Returning raw stack traces is a security risk and provides no useful signal to the model. Silent retries add latency and don't solve the signaling problem when retries are exhausted. Removing the tool does not address the fundamental issue."
         },
         {
           "level": 3,
@@ -601,7 +601,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "By setting tool_choice to {\"type\": \"tool\", \"name\": \"run_linter\"} on the first orchestrator turn, you guarantee the linter runs before anything else — the model has no choice but to call it. On subsequent turns, switching to {\"type\": \"auto\"} gives Claude the flexibility to read files, run the linter again, or post comments as it sees fit. This enforces the \"linter first\" invariant without rigidly scripting the entire review process. Relying on system prompt instructions alone (option A) is not reliable for hard requirements. Using \"any\" (option B) forces tool use on every turn but doesn't control which tool. Running the linter outside the loop (option C) works but loses the ability for the agent to run the linter selectively on specific files it identifies during review."
+          "content": "By setting tool_choice to {\"type\": \"tool\", \"name\": \"run_linter\"} on the first orchestrator turn, you guarantee the linter runs before anything else — the model has no choice but to call it. On subsequent turns, switching to {\"type\": \"auto\"} gives Claude the flexibility to read files, run the linter again, or post comments as it sees fit. This enforces the \"linter first\" invariant without rigidly scripting the entire review process. Relying on system prompt instructions alone is not reliable for hard requirements. Using \"any\" forces tool use on every turn but doesn't control which tool. Running the linter outside the loop works but loses the ability for the agent to run the linter selectively on specific files it identifies during review."
         },
         {
           "level": 3,
@@ -651,7 +651,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Date parsing with zero error tolerance is a textbook case for using a tool rather than prompting. Deterministic date parsing libraries handle edge cases that LLMs can get wrong: leap year calculations, day-of-week to date resolution for relative dates, timezone-aware conversions, and ambiguous formats like \"01/02/2025\" (January 2nd vs February 1st depending on locale). Claude is good at date parsing but not perfect — and \"good but not perfect\" is unacceptable when downstream financial calculations depend on exact correctness. The hybrid approach (option B) adds complexity without benefit — if you have a correct tool, just use it. Fine-tuning (option C) is massive overkill for a well-solved deterministic problem."
+          "content": "Date parsing with zero error tolerance is a textbook case for using a tool rather than prompting. Deterministic date parsing libraries handle edge cases that LLMs can get wrong: leap year calculations, day-of-week to date resolution for relative dates, timezone-aware conversions, and ambiguous formats like \"01/02/2025\" (January 2nd vs February 1st depending on locale). Claude is good at date parsing but not perfect — and \"good but not perfect\" is unacceptable when downstream financial calculations depend on exact correctness. The hybrid approach adds complexity without benefit — if you have a correct tool, just use it. Fine-tuning is massive overkill for a well-solved deterministic problem."
         },
         {
           "level": 3,
@@ -700,7 +700,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Phase-based orchestration is the right approach: the orchestrator divides the workflow into phases where within each phase, tool calls are independent and can run in parallel, but phases execute sequentially. Phase 1: search_papers (returns IDs). Phase 2: multiple get_paper calls in parallel using the IDs from phase 1. Phase 3: get_citations calls in parallel using data from phase 2. This preserves the latency benefits of parallelism (fetching 5 papers simultaneously) while ensuring data dependencies are respected. Disabling parallelism entirely (option A) sacrifices significant latency gains. Server-side dependency tracking (option D) is complex and the server doesn't have the semantic understanding of which calls depend on which. Pre-fetching (option C) is impossible when you don't know which papers are relevant until after the search."
+          "content": "Phase-based orchestration is the right approach: the orchestrator divides the workflow into phases where within each phase, tool calls are independent and can run in parallel, but phases execute sequentially. Phase 1: search_papers (returns IDs). Phase 2: multiple get_paper calls in parallel using the IDs from phase 1. Phase 3: get_citations calls in parallel using data from phase 2. This preserves the latency benefits of parallelism (fetching 5 papers simultaneously) while ensuring data dependencies are respected. Disabling parallelism entirely sacrifices significant latency gains. Server-side dependency tracking is complex and the server doesn't have the semantic understanding of which calls depend on which. Pre-fetching is impossible when you don't know which papers are relevant until after the search."
         },
         {
           "level": 3,
@@ -749,7 +749,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "An MCP server acts as a security and abstraction boundary between Claude and the external system. Authentication credentials stay in the server's environment — they are never exposed to the model or included in prompts. Rate limiting logic is implemented in server-side code where it can be properly enforced with counters and backoff, rather than relying on the model to manage request pacing. The server can also sanitize responses, removing sensitive fields before they reach Claude. Option A is incorrect — MCP uses JSON-RPC, not a binary protocol. Option B is wrong because Claude Desktop could theoretically use other integration methods. Option D is wrong because MCP does not automatically cache responses."
+          "content": "An MCP server acts as a security and abstraction boundary between Claude and the external system. Authentication credentials stay in the server's environment — they are never exposed to the model or included in prompts. Rate limiting logic is implemented in server-side code where it can be properly enforced with counters and backoff, rather than relying on the model to manage request pacing. The server can also sanitize responses, removing sensitive fields before they reach Claude. Option A is incorrect — MCP uses JSON-RPC, not a binary protocol. Option D is wrong because Claude Desktop could theoretically use other integration methods. Option C is wrong because MCP does not automatically cache responses."
         },
         {
           "level": 3,
@@ -798,7 +798,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "MCP supports two primary transport mechanisms. The stdio transport is designed for local servers: the MCP client (Claude Code or Claude Desktop) spawns the server as a child process and communicates via stdin/stdout. This is ideal for the local development tools server — it's simple, requires no network configuration, and the server lifecycle is managed by the client. The Streamable HTTP transport (which supersedes the older HTTP+SSE transport) is designed for network-accessible servers: it uses HTTP POST for client-to-server messages and optional SSE for server-to-client streaming. This is correct for the shared analytics server that multiple users connect to over the network. MCP does not natively support WebSocket or gRPC (option C). Piping stdio over SSH (option D) is an impractical hack for a multi-user shared server."
+          "content": "MCP supports two primary transport mechanisms. The stdio transport is designed for local servers: the MCP client (Claude Code or Claude Desktop) spawns the server as a child process and communicates via stdin/stdout. This is ideal for the local development tools server — it's simple, requires no network configuration, and the server lifecycle is managed by the client. The Streamable HTTP transport (which supersedes the older HTTP+SSE transport) is designed for network-accessible servers: it uses HTTP POST for client-to-server messages and optional SSE for server-to-client streaming. This is correct for the shared analytics server that multiple users connect to over the network. MCP does not natively support WebSocket or gRPC. Piping stdio over SSH is an impractical hack for a multi-user shared server."
         },
         {
           "level": 3,
@@ -848,7 +848,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "MCP's primary value is providing a standardized protocol for tool and resource sharing across multiple AI clients. When you build an MCP server, any MCP-compatible client (Claude Desktop, Claude Code, other AI tools) can use it without custom integration. However, in this scenario, there is exactly one client application — the startup's hosted web app. The team controls both the client and the server. The additional abstraction layer of MCP adds protocol overhead, deployment complexity (a separate server process), and debugging indirection without providing meaningful benefit. Direct tool integration — defining tools in the application's Messages API calls and implementing the handlers in the same codebase — is simpler, easier to debug, and perfectly adequate. MCP is not universally superior (option A), OAuth works fine without MCP (option B), and Claude's Messages API supports tools natively without MCP (option D)."
+          "content": "MCP's primary value is providing a standardized protocol for tool and resource sharing across multiple AI clients. When you build an MCP server, any MCP-compatible client (Claude Desktop, Claude Code, other AI tools) can use it without custom integration. However, in this scenario, there is exactly one client application — the startup's hosted web app. The team controls both the client and the server. The additional abstraction layer of MCP adds protocol overhead, deployment complexity (a separate server process), and debugging indirection without providing meaningful benefit. Direct tool integration — defining tools in the application's Messages API calls and implementing the handlers in the same codebase — is simpler, easier to debug, and perfectly adequate. MCP is not universally superior, OAuth works fine without MCP, and Claude's Messages API supports tools natively without MCP."
         },
         {
           "level": 3,
@@ -897,7 +897,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Server-side access controls are the only reliable security boundary because they cannot be bypassed by prompt injection or model misbehavior. The MCP server should: (1) restrict the write_file tool to only accept paths within a designated output directory, rejecting any path traversal attempts; (2) validate all paths against an allowlist of permitted directories; (3) leverage Claude Desktop's built-in consent UI that prompts the user before executing tool calls, giving the analyst a chance to review and reject suspicious operations. Relying on system prompt instructions (option A) is ineffective against prompt injection — a malicious document could override those instructions. Running with elevated permissions and relying on post-hoc logging (option C) allows damage to occur before detection. Disabling the server entirely (option D) eliminates the productivity benefit."
+          "content": "Server-side access controls are the only reliable security boundary because they cannot be bypassed by prompt injection or model misbehavior. The MCP server should: (1) restrict the write_file tool to only accept paths within a designated output directory, rejecting any path traversal attempts; (2) validate all paths against an allowlist of permitted directories; (3) leverage Claude Desktop's built-in consent UI that prompts the user before executing tool calls, giving the analyst a chance to review and reject suspicious operations. Relying on system prompt instructions is ineffective against prompt injection — a malicious document could override those instructions. Running with elevated permissions and relying on post-hoc logging allows damage to occur before detection. Disabling the server entirely eliminates the productivity benefit."
         },
         {
           "level": 3,
@@ -1796,7 +1796,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The most effective approach combines system prompt hardening (explicitly instructing Claude to never disclose its instructions) with an input classification layer that detects and flags suspicious injection-style messages. Regex-based blocklists (A) are trivially bypassed through paraphrasing, encoding, or foreign languages. Removing the system prompt (C) sacrifices the most powerful control mechanism and does not prevent extraction of few-shot examples. Rate limiting (D) slows attackers but does not prevent successful injection on the very first attempt. Layered defense addresses both the model's behavior and the input pipeline."
+          "content": "The most effective approach combines system prompt hardening (explicitly instructing Claude to never disclose its instructions) with an input classification layer that detects and flags suspicious injection-style messages. Regex-based blocklists are trivially bypassed through paraphrasing, encoding, or foreign languages. Removing the system prompt sacrifices the most powerful control mechanism and does not prevent extraction of few-shot examples. Rate limiting slows attackers but does not prevent successful injection on the very first attempt. Layered defense addresses both the model's behavior and the input pipeline."
         },
         {
           "level": 3,
@@ -1845,7 +1845,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "An allowlist-based approach with safe defaults (read-only by default, explicit escalation for writes/deletes) directly addresses the incident while preserving autonomy for known-safe operations. Logging without restrictions (B) detects problems only after damage occurs. Full read-only mode (C) eliminates the agent's ability to fix bugs autonomously, defeating its purpose. A sandbox with auto-approve (D) still allows destructive operations within the container and does not teach the agent boundaries -- if the sandbox includes the real repo checkout, the damage is real. The allowlist approach provides the principle of least privilege while maintaining useful autonomy."
+          "content": "An allowlist-based approach with safe defaults (read-only by default, explicit escalation for writes/deletes) directly addresses the incident while preserving autonomy for known-safe operations. Logging without restrictions detects problems only after damage occurs. Full read-only mode eliminates the agent's ability to fix bugs autonomously, defeating its purpose. A sandbox with auto-approve still allows destructive operations within the container and does not teach the agent boundaries -- if the sandbox includes the real repo checkout, the damage is real. The allowlist approach provides the principle of least privilege while maintaining useful autonomy."
         },
         {
           "level": 3,
@@ -1895,7 +1895,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A post-generation output classifier provides a deterministic, auditable safety layer that catches non-compliant outputs regardless of how or why the model generated them. System prompt improvements (A) reduce but cannot eliminate violations because language models are probabilistic. Lower temperature (B) reduces randomness but does not prevent systematic patterns. Fine-tuning (D) is expensive, unavailable for Claude through the standard API, and still cannot guarantee zero violations. The output classifier approach is the industry standard for regulated environments because it provides a hard boundary that is independent of model behavior."
+          "content": "A post-generation output classifier provides a deterministic, auditable safety layer that catches non-compliant outputs regardless of how or why the model generated them. System prompt improvements reduce but cannot eliminate violations because language models are probabilistic. Lower temperature reduces randomness but does not prevent systematic patterns. Fine-tuning is expensive, unavailable for Claude through the standard API, and still cannot guarantee zero violations. The output classifier approach is the industry standard for regulated environments because it provides a hard boundary that is independent of model behavior."
         },
         {
           "level": 3,
@@ -1944,7 +1944,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Moving the escalation decision into deterministic code in the orchestration layer ensures that policy rules (refund amount thresholds, fraud signals) are enforced consistently regardless of conversational pressure. Claude's role becomes extracting structured data (refund amount, reason, fraud indicators) which the orchestrator then evaluates against hard-coded rules. Emphatic prompting (A) is unreliable against persistent or cleverly phrased requests. Removing all autonomy (B) eliminates the agent's value proposition. Training with examples (D) may help but cannot guarantee deterministic policy compliance. The key insight is that business rules should live in code, not in prompts."
+          "content": "Moving the escalation decision into deterministic code in the orchestration layer ensures that policy rules (refund amount thresholds, fraud signals) are enforced consistently regardless of conversational pressure. Claude's role becomes extracting structured data (refund amount, reason, fraud indicators) which the orchestrator then evaluates against hard-coded rules. Emphatic prompting is unreliable against persistent or cleverly phrased requests. Removing all autonomy eliminates the agent's value proposition. Training with examples may help but cannot guarantee deterministic policy compliance. The key insight is that business rules should live in code, not in prompts."
         },
         {
           "level": 3,
@@ -1994,7 +1994,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Exponential backoff with jitter is the correct approach because it gradually increases the wait time between retries (reducing pressure on an overloaded service) while the jitter component prevents multiple clients from retrying in synchronized bursts (the \"thundering herd\" problem). Immediate retries (A) worsen the overload. Failing immediately (B) provides poor user experience for a transient condition. Fixed 60-second waits (C) are unnecessarily slow for transient issues and still lack jitter. The combination of exponential backoff, jitter, and a reasonable retry cap balances reliability with responsible API usage."
+          "content": "Exponential backoff with jitter is the correct approach because it gradually increases the wait time between retries (reducing pressure on an overloaded service) while the jitter component prevents multiple clients from retrying in synchronized bursts (the \"thundering herd\" problem). Immediate retries worsen the overload. Failing immediately provides poor user experience for a transient condition. Fixed 60-second waits are unnecessarily slow for transient issues and still lack jitter. The combination of exponential backoff, jitter, and a reasonable retry cap balances reliability with responsible API usage."
         },
         {
           "level": 3,
@@ -2044,7 +2044,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Assigning unique idempotency keys to each tool call and persisting their execution state creates a checkpoint system that allows safe resumption. On recovery, the orchestrator checks each tool call's key: if already executed, it reuses the stored result; if not, it executes normally. Re-running from scratch (A) is unsafe because Claude is not deterministic (even at temperature 0, outputs are not guaranteed identical) and because external APIs may create duplicates. Temperature 0 (B) does not guarantee determinism due to batching and floating-point differences, and even if it did, the external API calls would still duplicate. Skipping potentially-executed calls (C) loses data integrity."
+          "content": "Assigning unique idempotency keys to each tool call and persisting their execution state creates a checkpoint system that allows safe resumption. On recovery, the orchestrator checks each tool call's key: if already executed, it reuses the stored result; if not, it executes normally. Re-running from scratch is unsafe because Claude is not deterministic (even at temperature 0, outputs are not guaranteed identical) and because external APIs may create duplicates. Temperature 0 does not guarantee determinism due to batching and floating-point differences, and even if it did, the external API calls would still duplicate. Skipping potentially-executed calls loses data integrity."
         },
         {
           "level": 3,
@@ -2094,7 +2094,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Falling back to a simpler local suggestion engine maintains the developer's workflow with reduced quality rather than complete disruption. Queuing requests (A) is pointless for real-time suggestions -- by the time they are processed, the developer has moved on, and the context is stale. Showing error dialogs on every keystroke (B) is disruptive and provides no value. Maintaining hot-standby connections to alternative providers (D) adds significant complexity, cost, and prompt compatibility challenges, and is typically not justified for a suggestion feature. The best degradation maintains the user experience at reduced quality while clearly communicating the temporary limitation."
+          "content": "Falling back to a simpler local suggestion engine maintains the developer's workflow with reduced quality rather than complete disruption. Queuing requests is pointless for real-time suggestions -- by the time they are processed, the developer has moved on, and the context is stale. Showing error dialogs on every keystroke is disruptive and provides no value. Maintaining hot-standby connections to alternative providers adds significant complexity, cost, and prompt compatibility challenges, and is typically not justified for a suggestion feature. The best degradation maintains the user experience at reduced quality while clearly communicating the temporary limitation."
         },
         {
           "level": 3,
@@ -2144,7 +2144,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Saving partial results with a clear status marker and retrying only the failed step is the optimal approach. It preserves the work already done (avoiding redundant API calls and costs), maintains data integrity through explicit status tracking, and keeps the pipeline moving for other contracts. Discarding all results (A) wastes successful work and increases API costs. Marking incomplete data as complete (C) silently loses information and violates data integrity. Halting the entire pipeline (D) lets one failure block all other processing, which is unacceptable at high throughput. The checkpoint pattern enables both efficiency and correctness."
+          "content": "Saving partial results with a clear status marker and retrying only the failed step is the optimal approach. It preserves the work already done (avoiding redundant API calls and costs), maintains data integrity through explicit status tracking, and keeps the pipeline moving for other contracts. Discarding all results wastes successful work and increases API costs. Marking incomplete data as complete silently loses information and violates data integrity. Halting the entire pipeline lets one failure block all other processing, which is unacceptable at high throughput. The checkpoint pattern enables both efficiency and correctness."
         },
         {
           "level": 3,
@@ -2194,7 +2194,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Security best practices dictate that the approval requirement should be based on the risk and reversibility of each action, not on time-of-day or blanket policies. Read-only queries have zero blast radius and password resets are easily reversible and self-service -- both are safe for autonomous execution. Account provisioning creates new access surfaces and ACL modifications can escalate privileges, making both high-risk actions that warrant human review. Full autonomy (A) exposes the organization to agent errors on critical operations. Full manual mode (B) negates the agent's value. Time-based policies (D) have no security rationale -- a misconfigured ACL is equally dangerous at 2 PM and 2 AM."
+          "content": "Security best practices dictate that the approval requirement should be based on the risk and reversibility of each action, not on time-of-day or blanket policies. Read-only queries have zero blast radius and password resets are easily reversible and self-service -- both are safe for autonomous execution. Account provisioning creates new access surfaces and ACL modifications can escalate privileges, making both high-risk actions that warrant human review. Full autonomy exposes the organization to agent errors on critical operations. Full manual mode negates the agent's value. Time-based policies have no security rationale -- a misconfigured ACL is equally dangerous at 2 PM and 2 AM."
         },
         {
           "level": 3,
@@ -2244,7 +2244,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Asymmetric thresholds correctly reflect the asymmetric costs in legal review. Missing a genuinely high-risk clause (false negative) could expose the company to significant legal liability, so the bar for escalation should be low -- even moderate suspicion warrants human eyes. Conversely, the bar for autonomously clearing a contract should be high, because incorrectly skipping review is the dangerous failure mode. A single high threshold (A) optimizes for reviewer efficiency at the cost of safety. Escalating everything medium+ (B) overwhelms reviewers and defeats the purpose of automation. Deferring entirely to per-type manual configuration (D) provides no safe default and risks misconfiguration."
+          "content": "Asymmetric thresholds correctly reflect the asymmetric costs in legal review. Missing a genuinely high-risk clause (false negative) could expose the company to significant legal liability, so the bar for escalation should be low -- even moderate suspicion warrants human eyes. Conversely, the bar for autonomously clearing a contract should be high, because incorrectly skipping review is the dangerous failure mode. A single high threshold optimizes for reviewer efficiency at the cost of safety. Escalating everything medium+ overwhelms reviewers and defeats the purpose of automation. Deferring entirely to per-type manual configuration provides no safe default and risks misconfiguration."
         },
         {
           "level": 3,
@@ -2294,7 +2294,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Analyzing edit patterns to identify systematic issues and then updating prompt instructions is the most effective and sustainable approach. It converts raw data (individual edits) into actionable insights (instruction improvements) and targeted examples. Dumping all edits as few-shot examples (A) does not scale -- prompt context is limited, and raw examples without analysis may contain contradictions or noise. Fine-tuning (B) is not available through Claude's standard API, is expensive, and creates a static improvement that does not adapt to changing needs. Tracking unedited drafts (C) only identifies when the agent is \"good enough\" but does not provide direction for improvement."
+          "content": "Analyzing edit patterns to identify systematic issues and then updating prompt instructions is the most effective and sustainable approach. It converts raw data (individual edits) into actionable insights (instruction improvements) and targeted examples. Dumping all edits as few-shot examples does not scale -- prompt context is limited, and raw examples without analysis may contain contradictions or noise. Fine-tuning is not available through Claude's standard API, is expensive, and creates a static improvement that does not adapt to changing needs. Tracking unedited drafts only identifies when the agent is \"good enough\" but does not provide direction for improvement."
         },
         {
           "level": 3,
@@ -2344,7 +2344,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Having Claude classify communications and routing only regulated content to compliance review directly addresses both constraints: it satisfies the regulatory requirement by ensuring regulated communications are reviewed before sending, while respecting the team's 50-review-per-day capacity by filtering out routine messages. The sampling-based audit of auto-sent messages provides a safety net to catch classification errors. Reviewing everything (A) is infeasible at current capacity. Weekly batch reviews (C) violate the \"before being sent\" requirement. Self-certification with a low threshold (D) provides no human oversight and would not satisfy regulators -- the compliance officer review is the requirement, not optional."
+          "content": "Having Claude classify communications and routing only regulated content to compliance review directly addresses both constraints: it satisfies the regulatory requirement by ensuring regulated communications are reviewed before sending, while respecting the team's 50-review-per-day capacity by filtering out routine messages. The sampling-based audit of auto-sent messages provides a safety net to catch classification errors. Reviewing everything is infeasible at current capacity. Weekly batch reviews violate the \"before being sent\" requirement. Self-certification with a low threshold provides no human oversight and would not satisfy regulators -- the compliance officer review is the requirement, not optional."
         },
         {
           "level": 3,
@@ -2394,7 +2394,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The optimal strategy avoids unnecessary chunking (single-pass for documents that fit) and uses intelligent, structure-aware chunking when needed. Chunking by logical sections preserves the semantic coherence of individual clauses. Including the table of contents and referenced sections in the overlap provides the cross-reference context that fixed-size chunking (B) destroys. Very small chunks (C) maximize the risk of splitting related content and lose cross-reference context entirely. Skipping middle sections (D) guarantees missing critical contract terms. The reconciliation step across chunks catches any extraction inconsistencies or duplicates from the overlap."
+          "content": "The optimal strategy avoids unnecessary chunking (single-pass for documents that fit) and uses intelligent, structure-aware chunking when needed. Chunking by logical sections preserves the semantic coherence of individual clauses. Including the table of contents and referenced sections in the overlap provides the cross-reference context that fixed-size chunking destroys. Very small chunks maximize the risk of splitting related content and lose cross-reference context entirely. Skipping middle sections guarantees missing critical contract terms. The reconciliation step across chunks catches any extraction inconsistencies or duplicates from the overlap."
         },
         {
           "level": 3,
@@ -2444,7 +2444,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The three-phase map-reduce approach is the only option that maintains citation provenance throughout the entire pipeline. Phase 1 (map) creates structured, citable extractions from each paper with verbatim quotes that can be verified. Phase 2 (reduce) organizes findings without losing their source attribution. Phase 3 (synthesis) generates prose from verified extractions rather than from memory, dramatically reducing hallucination risk. Abstract-only analysis (A) loses the supporting evidence and nuance in the full papers. Batch processing with iterative merging (C) degrades citation accuracy at each merge step as context is compressed. A single massive call (D) exceeds Claude's context window by orders of magnitude -- 500 papers at 10-30 pages each is roughly 5,000-15,000 pages of text."
+          "content": "The three-phase map-reduce approach is the only option that maintains citation provenance throughout the entire pipeline. Phase 1 (map) creates structured, citable extractions from each paper with verbatim quotes that can be verified. Phase 2 (reduce) organizes findings without losing their source attribution. Phase 3 (synthesis) generates prose from verified extractions rather than from memory, dramatically reducing hallucination risk. Abstract-only analysis loses the supporting evidence and nuance in the full papers. Batch processing with iterative merging degrades citation accuracy at each merge step as context is compressed. A single massive call exceeds Claude's context window by orders of magnitude -- 500 papers at 10-30 pages each is roughly 5,000-15,000 pages of text."
         },
         {
           "level": 3,
@@ -2494,7 +2494,7 @@
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A running summary document acts as a \"memory\" that persists across chunk boundaries, giving Claude the context it needs to provide consistent feedback. This summary captures the essential information (characters, plot, style decisions, prior feedback) in a compact form that fits alongside each new chunk. Independent processing (B) guarantees inconsistency and pushes the burden to the human. Reverse processing (C) does not solve the coherence problem -- it simply moves the inconsistencies to different chapters. Maximizing chunk size (D) reduces but does not eliminate boundaries, and the largest chunks may leave too little room for the summary context and instructions in the prompt."
+          "content": "A running summary document acts as a \"memory\" that persists across chunk boundaries, giving Claude the context it needs to provide consistent feedback. This summary captures the essential information (characters, plot, style decisions, prior feedback) in a compact form that fits alongside each new chunk. Independent processing guarantees inconsistency and pushes the burden to the human. Reverse processing does not solve the coherence problem -- it simply moves the inconsistencies to different chapters. Maximizing chunk size reduces but does not eliminate boundaries, and the largest chunks may leave too little room for the summary context and instructions in the prompt."
         },
         {
           "level": 3,
