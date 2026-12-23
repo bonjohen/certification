@@ -34,7 +34,7 @@ Restyle certification.johnboen.com in the Signal system: paper #F4F1EA, raised #
 | 6 | CCA-F shown as CCAR-F (alias; progress key unchanged) | done | open | certification 11:40: crumb shows CCAR-F; progress key unchanged | |  |
 | 7 | GCP: course entries get status course; fix cloud-data-engineer title/code; collapse duplicate ACE/PCA entries | done | open | certification 11:40: 9 GCP course entries; PCDBE code; ACE/PCA kept as exams, duplicates as course | |  |
 | 8 | Index counts computed from the catalog | done | open | certification 11:40: js/catalog-index.js | |  |
-| 9 | New banks, wave 1 (Part C 1–14), each from its official exam guide, 50 questions, schema-valid | certification | proposed |  | one item per exam once approved; see Q1 |
+| 9 | New banks, wave 1 (Part C 1–14), each from its official exam guide, 50 questions, schema-valid | certification | open |  | approved by John 2026-12-23 14:15 (chat); worked as S4 4 and S4 5 |
 | 10 | New banks, wave 2 (Part C 15–19) | certification | proposed |  |  |
 | 11 | New providers ISACA, PMI | john | needs-john |  | adding a provider is John's call |
 
@@ -51,11 +51,23 @@ Restyle certification.johnboen.com in the Signal system: paper #F4F1EA, raised #
 | 7 | Lessons (29) were last touched May 13; add lessons from this session's work (catalog status model, Signal restyle, phone layout) | certification | proposed |  |  |
 | 8 | Monthly catalog check as a scheduled task: re-check every provider's certification page and propose status changes | certification | proposed |  | would run unattended and only add `proposed` rows |
 
+## Batch S4 · source: John 2026-12-23 14:15 (chat): rework the pages, refresh the questions, add exams
+
+Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only `data/`. The certification card on the new johnboen.com goes live after 2 and 3; it doesn't wait for 4 or 5.
+
+| # | Item | Owner | Status | Commit | Notes |
+|---|---|---|---|---|---|
+| 1 | Design one exam list page, one quiz page and the results page, phone and desktop, in the Signal brand. Inputs: today's pages, the brand tokens, real exam data. Output: a design John approves | certification | in-progress |  | chat session 14:15; layout, not only colors |
+| 2 | Build the approved design into all provider pages, the quiz, results and the index. Quiz behavior, data and storage unchanged | certification | blocked |  | waits on John approving S4 1 |
+| 3 | Refresh every active bank against its current official exam guide: fix or replace outdated questions, answers and hints. Output per exam: the corrected bank and a list of what changed, with sources | certification | open |  | keep question ids stable: saved progress points at them |
+| 4 | New banks, first eight: Anthropic CCAR-P, CCDV-F, CCAO-F; Google Cloud Agentic Architect; GitHub GH-600; NVIDIA NCP-AAI; AWS SAP-C03 and DVA-C03 | certification | open |  | 50 original questions each, written from the official guide, never copied from a real exam |
+| 5 | New banks, next six: SY0-801, DP-750, DP-800, Databricks Context Engineer, AWS AI Business Strategist (beta), MLA-C02 (beta) | certification | open |  | after S4 4 |
+
 ## Questions for John
 
 | # | Question | Suggested | Status | Answer |
 |---|---|---|---|---|
-| Q1 | Write the new question banks (S2 9)? All 14 in wave 1, or start with the AI ones (Anthropic ×3, Google Agentic Architect, GH-600, NVIDIA NCP-AAI, AWS SAP-C03 and DVA-C03)? | AI ones first | open |  |
+| Q1 | Write the new question banks (S2 9)? All 14 in wave 1, or start with the AI ones (Anthropic ×3, Google Agentic Architect, GH-600, NVIDIA NCP-AAI, AWS SAP-C03 and DVA-C03)? | AI ones first | answered | John 2026-12-23 14:15: AI ones first (those eight), then the other six |
 | Q2 | Add ISACA (AAISM) and PMI (PMI-CPMAI) as providers? | yes, after wave 1 | open |  |
 | Q3 | Keep the name "Atlas" on the site, or rename it? | keep | open |  |
 | Q4 | Approve S3 1 (site check script) first, since it's what lets every run find work on its own? | yes | open |  |
