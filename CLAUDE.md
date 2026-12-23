@@ -37,17 +37,27 @@ No build step — pure static site. Tests use vitest + jsdom (configured in `vit
 
 ### Core JS modules (all ES modules in `js/`)
 
+- **`quiz-page.js`** — The live quiz (`quiz.html`), a plain script. Saves to `atlas:<exam id>:state`; `?q=<question id>` opens one question. The last question links to results.
+- **`results-page.js`**, **`results.js`** — Results page and its scoring (pure). **`progress.js`** reads saved progress (pure). **`ui.js`** has the resume bar. **`theme.js`** applies light or dark.
+- **`catalog-page.js`**, **`catalog-index.js`**, **`catalog-quiz.js`** — draw the exam lists, front page counts and exam status from `data/catalog.json`.
+
+Not loaded by any page since 2026-12-23 (removal proposed as S4 7):
+
 - **`app.js`** — Quiz page controller. `getProviderFromExam()` maps exam-code prefixes to provider keys (used for back-links, branding, data paths). `QuizApp` class orchestrates DOM, engine, loader, and progress tracker. Also exports `sanitizeHTML()` for safe innerHTML rendering.
 - **`exam-loader.js`** — Fetches JSON exam files, validates against `data/schema/certification.schema.json` using Ajv 2020-12 (loaded from esm.sh in browser, aliased in vitest). Caches schema after first load.
 - **`quiz-engine.js`** — Stateless quiz logic: scoring, answer checking, hint progression, question navigation. No DOM dependency.
 - **`progress-tracker.js`** — localStorage persistence. Saves/restores quiz state keyed by exam code. Handles migration of old storage formats.
 - **`results-app.js`** — Results page controller (`results.html`). Shows score, category/difficulty breakdowns, timeline, and per-question detail.
 
-### Design system: Atlas (`system/`)
+### Design system: Signal (`system/`; tokens keep their old `--atlas-` names)
 
 - `system/tokens.css` — CSS custom properties (colors, spacing, typography, radii)
 - `system/system.css` — Base component styles (nav, cards, buttons, layout)
-- All pages use Atlas tokens. Provider pages bridge legacy CSS vars to Atlas tokens where needed.
+- All pages use these tokens. Provider pages have no styles of their own.
+
+### Site files
+
+Every page head carries a description, link preview tags, icons (`favicon.ico`, `favicon.svg`, `icons/site/`) and `site.webmanifest`. Copy the whole head from an existing page when adding one, and add the page to `sitemap.xml`.
 
 ### Data format
 

@@ -1,26 +1,20 @@
-// Index page: provider card counts and the hero totals come from data/catalog.json.
-// Retired exams don't count; training courses count as study guides.
+// Index page: provider counts, the totals line and the resume bar come from data/catalog.json.
+// Retired exams don't count; training courses count.
 import { loadCatalog } from './catalog.js';
+import { lastUnfinished } from './progress.js';
+import { resumeHtml } from './ui.js';
 
 async function main() {
   let doc;
   try { doc = await loadCatalog(); } catch { return; }
   const live = doc.exams.filter(e => e.status !== 'retired');
   const fmt = n => n.toLocaleString('en-US');
-  for (const card of document.querySelectorAll('a.pcard[href$=".html"]')) {
-    const provider = card.getAttribute('href').replace(/\.html$/, '');
-    const mine = live.filter(e => e.provider === provider);
-    if (!mine.length) continue;
-    const count = card.querySelector('.exam-count');
-    if (count) count.textContent = `${mine.length} exam${mine.length === 1 ? '' : 's'}`;
-    const q = card.querySelector('.pmeta span');
-    if (q) q.textContent = `${fmt(mine.reduce((n, e) => n + (e.questions || 0), 0))} questions`;
+  for (const row of document.querySelectorAll('a[data-provider]')) {
+    const n = live.filter(e => e.provider === row.dataset.provider).length;
+    row.querySelector('.exam-count').textContent = `${n} exam${n === 1 ? '' : 's'}`;
   }
-  const stats = document.querySelectorAll('.hero-stats .stat b');
-  if (stats.length >= 3) {
-    stats[0].textContent = fmt(new Set(live.map(e => e.provider)).size);
-    stats[1].textContent = fmt(live.length);
-    stats[2].textContent = fmt(live.reduce((n, e) => n + (e.questions || 0), 0));
-  }
+  document.getElementById('totals').textContent =
+    `${fmt(live.length)} exams, ${fmt(live.reduce((n, e) => n + (e.questions || 0), 0))} questions, ${new Set(live.map(e => e.provider)).size} providers.`;
+  document.getElementById('resume').innerHTML = resumeHtml(lastUnfinished(live));
 }
 main();

@@ -57,11 +57,14 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 
 | # | Item | Owner | Status | Commit | Notes |
 |---|---|---|---|---|---|
-| 1 | Design one exam list page, one quiz page and the results page, phone and desktop, in the Signal brand. Inputs: today's pages, the brand tokens, real exam data. Output: a design John approves | certification | in-progress |  | chat session 14:15; layout, not only colors · 14:30 design ready for John: https://claude.ai/artifact/Bj8M6m85L1WWA62fxbeA9j |
-| 2 | Build the approved design into all provider pages, the quiz, results and the index. Quiz behavior, data and storage unchanged | certification | blocked |  | waits on John approving S4 1 · found while designing: on the last question "Finish" does nothing (quiz.html submitOrNext), nothing links to results.html, and results-app.js reads `cert-quiz-<code>` while the quiz saves `atlas:<exam>:state`. The new results page must read what the quiz saves |
-| 3 | Refresh every active bank against its current official exam guide: fix or replace outdated questions, answers and hints. Output per exam: the corrected bank and a list of what changed, with sources | certification | open |  | keep question ids stable: saved progress points at them |
+| 1 | Design one exam list page, one quiz page and the results page, phone and desktop, in the Signal brand. Inputs: today's pages, the brand tokens, real exam data. Output: a design John approves | certification | done |  | chat session 14:15; layout, not only colors · 14:30 design ready for John: https://claude.ai/artifact/Bj8M6m85L1WWA62fxbeA9j · approved by John 14:22, with "make sure it has an icon" |
+| 2 | Build the approved design into all provider pages, the quiz, results and the index. Quiz behavior, data and storage unchanged | certification | done |  | built 2026-12-23, any other agent please verify live · found while designing: on the last question "Finish" does nothing (quiz.html submitOrNext), nothing links to results.html, and results-app.js reads `cert-quiz-<code>` while the quiz saves `atlas:<exam>:state`. The new results page must read what the quiz saves |
+| 3 | Refresh every active bank against its current official exam guide: fix or replace outdated questions, answers and hints. Output per exam: the corrected bank and a list of what changed, with sources | certification | open |  | keep question ids stable: saved progress points at them · FIRST: answers were shuffled but explanations kept the old letters. 408 questions in 17 banks name options by letter in the explanation, and at least 70 call the correct answer wrong (32 of them in azure/ai-300; e.g. cca-f 8 and 15, gcp-networks 1). Rewrite those explanations to name the option by its content, never by letter, and add a test that fails on "Option [A-D]" in hints |
 | 4 | New banks, first eight: Anthropic CCAR-P, CCDV-F, CCAO-F; Google Cloud Agentic Architect; GitHub GH-600; NVIDIA NCP-AAI; AWS SAP-C03 and DVA-C03 | certification | open |  | 50 original questions each, written from the official guide, never copied from a real exam |
 | 5 | New banks, next six: SY0-801, DP-750, DP-800, Databricks Context Engineer, AWS AI Business Strategist (beta), MLA-C02 (beta) | certification | open |  | after S4 4 |
+| 6 | Site files: phone and tablet icons, favicon.ico, web manifest, page descriptions, link preview image, 404 page, robots.txt, sitemap.xml | certification | done |  | John 14:22: "make sure that it has an icon" |
+| 7 | Remove code nothing loads any more: js/app.js, js/results-app.js, js/quiz-engine.js, js/exam-loader.js, js/progress-tracker.js, css/results.css and their tests | certification | proposed |  | the live quiz is js/quiz-page.js and results is js/results-page.js; deleting needs John's yes |
+| 8 | Lessons pages: only the header, footer and title match the redesign; the card grid still has the old small capitals | certification | proposed |  |  |
 
 ## Questions for John
 
@@ -69,7 +72,7 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 |---|---|---|---|---|
 | Q1 | Write the new question banks (S2 9)? All 14 in wave 1, or start with the AI ones (Anthropic ×3, Google Agentic Architect, GH-600, NVIDIA NCP-AAI, AWS SAP-C03 and DVA-C03)? | AI ones first | answered | John 2026-12-23 14:15: AI ones first (those eight), then the other six |
 | Q2 | Add ISACA (AAISM) and PMI (PMI-CPMAI) as providers? | yes, after wave 1 | open |  |
-| Q3 | Keep the name "Atlas" on the site, or rename it? | keep | open |  |
+| Q3 | Keep the name "Atlas" on the site, or rename it? | keep | answered | John approved the design that replaces it, 2026-12-23: header is his name and pulse mark, the site is "Certification study" |
 | Q4 | Approve S3 1 (site check script) first, since it's what lets every run find work on its own? | yes | open |  |
 
 ## Messages
