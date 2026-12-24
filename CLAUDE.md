@@ -88,6 +88,7 @@ Add the bank under `data/{provider}/` and its row in `data/catalog.json`. To ret
 
 - `accessibility-audit.js` — Runs axe-core accessibility checks
 - `refresh.py` — Claims, checks and builds one exam bank at a time from a draft. Method: `docs/refresh/PRIMER.md`
+- `live_check.cjs` — Compares the published site with the checkout and answers questions in a browser. `.github/workflows/live-check.yml` runs it after each publish
 
 ## Decision-Making
 
@@ -102,6 +103,7 @@ When facing architectural or implementation choices:
 - Questions must not be guessable from their form: `tests/unit/guessing.test.js` limits it. Never raise a ceiling in `tests/fixtures/guessing-ceilings.json`; fix the choices
 - Bank text may use `code`, `em` and `strong` tags; the quiz shows other markup as text (`rich()` in `js/quiz-page.js`)
 - `tests/unit/answer-keys.test.js` fails when a bank's keys don't fit its explanations. Fix the keys, never the limit
+- After a deliberate change to a right answer, run `python3 scripts/refresh.py seal <id>` and read what it prints. Never seal to make a test pass
 - Never reorder a question's choices without updating the letters in its hints; name options by content in new explanations
 - Processing must be idempotent and restart-safe
 - Completed outputs must never be silently overwritten

@@ -8,6 +8,7 @@
   check <id>             guessing scores and letters of a bank
   blind <id>             the questions without key, hints or category, for a review
   grade <id> <file>      compare answers {"1": "B", ...} with the key
+  seal <id|all>          store fingerprints of the right answers, after a deliberate change to them
   set <id> <status>      open | claimed | done | reviewed | skipped
 
 Input:   docs/refresh/queue.json, data/<provider>/<id>.json, a draft (format in the primer)
@@ -15,12 +16,13 @@ Process: letters are dealt from the exam id, so the same draft always gives the 
 Output:  the files named above; nothing is written when a check fails
 No dependencies. Run from the repo root.
 """
-import datetime, json, pathlib, random, re, sys
+import datetime, hashlib, json, pathlib, random, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 QUEUE = ROOT / "docs/refresh/queue.json"
 CATALOG = ROOT / "data/catalog.json"
 CEILINGS = ROOT / "tests/fixtures/guessing-ceilings.json"
+PRINTS = ROOT / "tests/fixtures/answer-fingerprints.json"
 LIMIT = {"longest": 36, "shortest": 36, "letter": 36, "absolutes": 34}  # as in tests/unit/guessing.test.js
 ABSOLUTE = re.compile(r"\b(?:always|never|only|all|none|every|completely)\b", re.I)
 STATUSES = ("open", "claimed", "done", "reviewed", "skipped")
@@ -139,6 +141,26 @@ def cmd_check(exam):
     print(exam, s, "OK" if all(s[k] <= LIMIT[k] for k in LIMIT) else f"over the limit {LIMIT}")
 
 
+def fingerprint(q):
+    # The same rule is in tests/unit/answer-keys.test.js.
+    right = next(c["text"] for c in q["choices"] if c["letter"] == q["correctAnswer"])
+    return hashlib.sha256(f"{q['id']}|{right}".encode("utf-8")).hexdigest()[:12]
+
+
+def cmd_seal(exam):
+    prints = load(PRINTS) if PRINTS.exists() else {}
+    for e in load(CATALOG)["exams"] if exam == "all" else [{"id": exam}]:
+        path = bank_path(e["id"])
+        key, questions = f"{path.parent.name}/{path.name}", load(path)["questions"]
+        new, old = {str(q["id"]): fingerprint(q) for q in questions}, prints.get(key, {})
+        for q in questions:
+            if str(q["id"]) in old and old[str(q["id"])] != new[str(q["id"])]:
+                right = next(c["text"] for c in q["choices"] if c["letter"] == q["correctAnswer"])
+                print(f"{key} {q['id']}: right answer is now {q['correctAnswer']}  {right}")
+        prints[key] = new
+    PRINTS.write_text("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(prints.items())) + "\n}\n", encoding="utf-8")
+
+
 def cmd_blind(exam):
     for q in load(bank_path(exam))["questions"]:
         print(f"\n{q['id']}. {q['scenario']}\n   {q['questionText']}")
@@ -246,11 +268,12 @@ def cmd_build(path):
     ceilings = load(CEILINGS)
     if ceilings.pop(f"{target.parent.name}/{exam}.json", None):
         save(CEILINGS, ceilings)
+    cmd_seal(exam)
     print(f"wrote {target.relative_to(ROOT)}: {len(questions)} questions, guessing scores {s}")
 
 
 COMMANDS = {"status": (cmd_status, 0), "next": (cmd_next, 0), "show": (cmd_show, 1), "build": (cmd_build, 1),
-            "check": (cmd_check, 1), "blind": (cmd_blind, 1), "grade": (cmd_grade, 2), "set": (cmd_set, 2)}
+            "check": (cmd_check, 1), "blind": (cmd_blind, 1), "grade": (cmd_grade, 2), "seal": (cmd_seal, 1), "set": (cmd_set, 2)}
 
 if __name__ == "__main__":
     name, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]

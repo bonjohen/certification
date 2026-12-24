@@ -73,8 +73,8 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 |---|---|---|---|---|---|
 | 1 | Quiz: show `code`, `em` and `strong` in scenarios, questions, choices, hints and explanations, or take the tags out of the banks and let `scripts/refresh.py build` refuse them (53 questions show raw tags: gh-200 44, gh-300 6, gcp-cloud-eng 3) | certification | done |  | approved by John 2026-12-24 (chat) · the page shows the tags, banks unchanged; tests/unit/quiz-markup.test.js. Not seen on the live site |
 | 2 | Test that compares each answer key with its explanation (dea-c01 was live with 37 wrong keys on 2026-12-24, and all tests passed) | certification | done |  | approved by John 2026-12-24 (chat) · tests/unit/answer-keys.test.js: at least 60 percent of the keys in a bank must fit their explanation. Fails on the broken dea-c01 (34 percent). Finds mixed-up banks, not a single wrong key |
-| 3 | New bank AZ-401, reusing AZ-400 questions that fit its guide (AZ-400 retires 2027-02-01) | certification | proposed |  |  |
-| 4 | Open the live site and check a few refreshed questions per provider, on phone and desktop (the refresh sessions couldn't reach it) | certification | proposed |  |  |
+| 3 | New bank AZ-401, reusing AZ-400 questions that fit its guide (AZ-400 retires 2027-02-01) | certification | in-progress |  | approved by John 2026-12-24 (chat) · one session writes, lighter models read pages and answer the blind check |
+| 4 | Open the live site and check a few refreshed questions per provider, on phone and desktop (the refresh sessions couldn't reach it) | certification | in-progress |  | approved by John 2026-12-24 (chat) · scripts/live_check.cjs, run by .github/workflows/live-check.yml after each publish and daily |
 | 5 | Google page: table of old and new product names (asked for in 13 findings) | certification | proposed |  |  |
 | 6 | Quiz: questions with several right answers (real AWS, Microsoft and Databricks exams have them) | certification | proposed |  |  |
 | 7 | Quiz: a shared case study text next to several questions, and code blocks | certification | proposed |  |  |
@@ -85,7 +85,7 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 | 12 | Replace questions on ended products when the guides drop them: ai-103 33 (Sora 2), gh-300 20 (GitHub Spark) | certification | proposed |  |  |
 | 13 | Drop the course gcp-db-devops from the list, bank kept (its course teaches three services that are closed or gone) | certification | proposed |  |  |
 | 14 | Consider new banks: NVIDIA NCA-AMAD, Google Professional Cloud Network Engineer | certification | proposed |  |  |
-| 15 | Store a fingerprint of each right answer when a bank is built, and test it, so that a single key or choice changed by accident fails (S5 2 can't see that) | certification | proposed |  |  |
+| 15 | Store a fingerprint of each right answer when a bank is built, and test it, so that a single key or choice changed by accident fails (S5 2 can't see that) | certification | done |  | approved by John 2026-12-24 (chat) · tests/fixtures/answer-fingerprints.json; build stores them, `python3 scripts/refresh.py seal <id>` after a deliberate change |
 
 ## Questions for John
 
