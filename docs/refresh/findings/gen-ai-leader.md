@@ -30,3 +30,9 @@ The answers use the guide's names. The hints give the current ones.
 
 ## Questions for John
 None.
+
+## Review
+- Agreement on 50 of 50 questions, answered without the key.
+- Ten explanations read again, and the product facts looked up where a page could be opened: 14, 15, 17, 18, 19, 22, 25, 26, 27, 31. Confirmed: what Agent Assist, CX Insights and CX Agent Studio do, files in a Gem, and that Veo 3.1 is the current Veo model (list of October 2026). Not looked up: 17, 18, 22, 31, and Veo starting from an image.
+- Fixed in 19: Google began in November 2026 to replace Gems with skills in personal accounts. The hint now says so. The answer stays right for the exam, whose guide names Gems.
+- To watch: Veo 3.1 can be retired at any time after November 17, 2026. Questions 14 and 15 name it.
