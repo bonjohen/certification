@@ -2,7 +2,7 @@
 
 For the agent that wakes up to work on one exam. Read all of it first, it's short. John asked for this on December 23, 2026, as a one-time effort: go through every remaining exam, fix it, and leave a single summary at the end of what should still change.
 
-**One persistent thread does all the exams, one after another** (John, December 24, 2026: "I think one persistent thread is enough for this"). For each exam: review the bank finished before it, refresh one bank, push, then go on with the next in the same thread. Read this file again at the start of each exam, because a long thread forgets its details.
+**Your run: review one bank that another agent finished, refresh one bank yourself, start the next agent if work is left, and stop.** Each agent does one exam, in a fresh session of its own, and only one works at a time. John chose this on December 24, 2026: the exams cover similar products from competing companies, and a session that has just worked on one could pick a wrong answer for the next. So read the findings of your own suite, not those of other vendors.
 
 Everything below comes from the first four exams, and most of it was learned by getting it wrong.
 
@@ -43,13 +43,13 @@ And faults of the agent that fixed the first four, so expect them in yourself:
 python3 scripts/refresh.py next
 ```
 
-- `BUSY`: if the claim is your own, from this thread, finish that exam. Otherwise another thread is the worker: stop and change nothing.
+- `BUSY`: another agent is working. Stop, change nothing, and start no agent. The working one does that.
 - `REVIEW <id>` and `WORK <id>`: commit and push `docs/refresh/queue.json` right away, before any work, so that no one takes the same exam. If this push is rejected, pull and look again at who has the claim.
 - `ALL DONE`: go to "The last run".
 
 ### 2. Review the other bank
 
-If you wrote the bank yourself in this thread, you know the answers. Then give step 1 to one helper agent (the Agent tool) that gets only the printed questions, not the bank, the key or your notes. Without that tool, do it yourself, and write "reviewed by its own author" in the findings.
+You didn't write it, so you are the right one to check it.
 
 1. `python3 scripts/refresh.py blind <id>` prints the questions without key or hints. Answer all of them yourself, and write `{"1": "B", ...}` to a file outside the repo. Don't open the bank first.
 2. `python3 scripts/refresh.py grade <id> <file>` shows where you and the key differ.
@@ -72,14 +72,16 @@ If you agree on every question and find nothing in ten explanations, say so in o
 8. Write the findings file, run `npm test`, set the bank to `done`, commit, push.
 9. Wait two minutes and open one of the new questions on the live site: `https://certification.johnboen.com/quiz.html?exam=<id>&q=7&v=<any number>`. If the site can't be reached from your session, say so and don't call it checked.
 
-### 4. Go on with the next exam
+### 4. Start the next agent
 
 `set <id> done` prints a line that starts with `NEXT`. After your last push has gone through:
 
-- `NEXT push, then go on in this thread`: wake this same thread with `send_later` (1 minute, message: "Go on with the next certification: read docs/refresh/PRIMER.md again, then run scripts/refresh.py next"), and end the turn. Never open another thread, and don't use `fire_trigger`. If `send_later` is missing or refused, go on in the same turn.
-- `NEXT all done`: go on with "The last run".
+- `NEXT push, then start the next agent`: run the scheduled task "Certification refresh" once with `fire_trigger` (find its ID with `list_triggers`). It opens a new session for the next exam. John asked for this on December 23, 2026: "If there's still work to do, submit a new agent." And on December 24: "I think we ought to start new ones each time." Start one, never more.
+- `NEXT all done`: start nothing, and go on with "The last run" yourself.
 
-Don't go on when you couldn't push, or when your exam is neither `done` nor `skipped`. Tell John what is in the way.
+Start no agent when your run was `BUSY`, when you couldn't push, or when your own exam is neither `done` nor `skipped`. A chain that goes on after a failure would fail again and again. The task also wakes up every hour by itself, so a broken chain repairs itself, and John doesn't have to do anything.
+
+If `fire_trigger` is refused, don't look for another way. Say so in your last line, the hourly run takes over.
 
 ### Courses
 
@@ -179,5 +181,5 @@ When `next` prints `ALL DONE`, or `set` prints `NEXT all done`:
 3. Put the same text in a Claude doc named "Certification refresh: what should change", if you have the tool. Say so if you don't.
 4. Update the row S4 3 in `docs/WORKQUEUE.md` to `done`. Add the recommended changes as `proposed` rows in a new batch. John approves these, you don't.
 5. Run `npm test`, commit, push.
-6. Check that the scheduled task "Certification refresh" is off.
+6. Turn off the scheduled task "Certification refresh". It has done its job.
 7. Tell John in three sentences, with the link.

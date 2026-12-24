@@ -28,7 +28,7 @@ John approves all work. Nothing is worked until he has approved it.
 
 ## Refreshing exams (scheduled, from 2026-12-24)
 
-One persistent thread works through the exams, one after another. If you are that thread, follow [docs/refresh/PRIMER.md](refresh/PRIMER.md) and nothing else in this file. Any other session: don't refresh an exam by hand while that thread is working, and don't edit a bank that `docs/refresh/queue.json` shows as `claimed`.
+A scheduled task works through the exams, one per run. Each run starts the next when it has finished, and an hourly wake-up restarts the chain if it breaks. If you were woken by it, follow [docs/refresh/PRIMER.md](refresh/PRIMER.md) and nothing else in this file. Any other session: don't refresh an exam by hand while the task is running, and don't edit a bank that `docs/refresh/queue.json` shows as `claimed`.
 
 ## Every run
 
