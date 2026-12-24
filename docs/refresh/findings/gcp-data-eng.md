@@ -32,3 +32,10 @@ The guide and the questions use the old names. The hints give the current ones w
 
 ## Questions for John
 None.
+
+## Review
+Reviewed in the gcp-pca session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations from the "written from knowledge" list compared with Google's documentation, as summaries: 2, 4, 8, 31, 38, 39, 46, 47. All were right. For 39, the page confirmed that TRANSFORM is applied at prediction, but not what ML.STANDARD_SCALER remembers.
+- Fixed in 2: the hint said to disable a key first and wait. BigQuery might delete a table after 60 days in a row without access to its key, so the hint now says that.
+- Not confirmed: that Database Migration Service needs binary logging (11). The page that was read covers one-time migrations only. The other facts on the list weren't looked up.
