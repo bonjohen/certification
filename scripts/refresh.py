@@ -110,6 +110,13 @@ def cmd_set(exam, status):
     row.update(status=status, at=now().isoformat())
     save_queue(rows)
     print(f"{exam}: {status}")
+    left = {s: [r["id"] for r in rows if r["status"] == s] for s in STATUSES}
+    if left["claimed"]:
+        print(f"NEXT finish {' '.join(left['claimed'])}")
+    elif left["open"] or left["done"]:
+        print(f"NEXT push, then start the next agent: {len(left['open'])} to refresh, {len(left['done'])} to review")
+    else:
+        print("NEXT all done: write the summary now, and start no agent")
 
 
 def cmd_show(exam):

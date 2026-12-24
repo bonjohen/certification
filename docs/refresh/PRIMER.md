@@ -2,7 +2,7 @@
 
 For the agent that wakes up to work on one exam. Read all of it first, it's short. John asked for this on December 23, 2026, as a one-time effort: go through every remaining exam, fix it, and leave a single summary at the end of what should still change.
 
-**Your run: review one bank that another agent finished, then refresh one bank yourself. Then stop.** The next agent takes the next one.
+**Your run: review one bank that another agent finished, refresh one bank yourself, start the next agent if work is left, and stop.** Each agent does one exam, in a session of its own.
 
 Everything below comes from the first four exams, and most of it was learned by getting it wrong.
 
@@ -43,7 +43,7 @@ And faults of the agent that fixed the first four, so expect them in yourself:
 python3 scripts/refresh.py next
 ```
 
-- `BUSY`: another agent is working. Stop, change nothing.
+- `BUSY`: another agent is working. Stop, change nothing, and start no agent. The working one does that.
 - `REVIEW <id>` and `WORK <id>`: commit and push `docs/refresh/queue.json` right away, before any work, so that no one takes the same exam. If this push is rejected, pull and look again at who has the claim.
 - `ALL DONE`: go to "The last run".
 
@@ -62,7 +62,7 @@ If you agree on every question and find nothing in ten explanations, say so in o
 
 ### 3. Refresh your bank
 
-1. **Read the official exam guide first**, all sections and weights, before you look at the bank. Starting points are below. If you can't find an official guide, stop: set the bank to `open` again, write down what you tried, and end the run.
+1. **Read the official exam guide first**, all sections and weights, before you look at the bank. Starting points are below. If you can't find an official guide, set the bank to `skipped`, write down what you tried in its findings file, and go to step 4.
 2. `python3 scripts/refresh.py show <id>`, and compare. Give each question a place in the guide. Note the objectives without a question.
 3. **Decide per question**: keep, correct or replace. In the first four banks, almost everything was replaced. That is a result, not a rule. Keep a question that fits the guide, has the right level and can't be guessed.
 4. **Look up every product fact** that a right answer or an explanation depends on, in the vendor's current documentation. Read the page, not only the search result. Pay attention to: names, limits, defaults, retired features, "legacy" and "preview".
@@ -71,6 +71,19 @@ If you agree on every question and find nothing in ten explanations, say so in o
 7. **Read your own questions once as a test-taker.** Is a second answer defensible? Does the scenario give away the answer? Is there anything you wouldn't bet on? Look that up, or take it out.
 8. Write the findings file, run `npm test`, set the bank to `done`, commit, push.
 9. Wait two minutes and open one of the new questions on the live site: `https://certification.johnboen.com/quiz.html?exam=<id>&q=7&v=<any number>`. If the site can't be reached from your session, say so and don't call it checked.
+
+### 4. Start the next agent
+
+`set <id> done` prints a line that starts with `NEXT`. After your last push has gone through:
+
+- `NEXT push, then start the next agent`: run the scheduled task "Certification refresh" once with `fire_trigger` (find its ID with `list_triggers`). It opens a new session for the next exam. John asked for this on December 23, 2026: "If there's still work to do, submit a new agent." Start one, never more.
+- `NEXT all done`: start nothing, and go on with "The last run" yourself.
+
+Start no agent when your run was `BUSY`, when you couldn't push, or when your own exam is neither `done` nor `skipped`. A chain that goes on after a failure would fail again and again. The task also wakes up every hour by itself, so a broken chain repairs itself, and John doesn't have to do anything.
+
+If `fire_trigger` is refused, don't look for another way. Say so in your last line, the hourly run takes over.
+
+### Courses
 
 Courses (`kind: course`) have no exam guide. Use the course's official page and its modules as the outline. Keep good questions, and concentrate on facts, guessable answers and outdated names. If the course no longer exists, change nothing, say so in the findings, and set it to `skipped`.
 
@@ -161,7 +174,7 @@ Read the findings of the other exams in your suite before you start. A renamed p
 
 ## The last run
 
-When `next` prints `ALL DONE`:
+When `next` prints `ALL DONE`, or `set` prints `NEXT all done`:
 
 1. Read every file in `docs/refresh/findings/`.
 2. Write `docs/refresh/SUMMARY.md`. This is a one-time document, for John, and he reads it on his phone. Lead with the few changes that matter most and why. Then: what was wrong across all exams, with numbers; what should change on the site and in the quiz; exams to add, retire or drop; what was never checked; and the questions that only he can answer. Merge what several agents found, and say how many found it. Two pages at most.
