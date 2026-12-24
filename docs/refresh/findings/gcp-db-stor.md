@@ -33,3 +33,9 @@ Result: 0 kept, 0 corrected, 50 replaced. 30 questions on the first module, 20 o
 
 ## Questions for John
 - Should the Google page list courses by other companies at all? If yes, a heading of their own would make clear that they aren't Google's.
+
+## Review
+Reviewed in the gcp-exam-prep-ace session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 7, 11, 21, 33, 40. All were right, and nothing had to be fixed. For 21, the columns of the view were confirmed, but not the 180 days.
+- Read again without a look at the documentation: 3, 5, 6, 14, 23, 24, 26, 45, 47. No contradiction found, but these facts are still from knowledge.
