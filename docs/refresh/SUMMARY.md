@@ -1,10 +1,10 @@
 # Certification refresh: what should change
 
-December 24, 2026. For John. 42 banks were rewritten and then checked by a second session: 33 exams and 9 Google courses. MLA-C01 was skipped, because it ends on January 14. The details are in `docs/refresh/findings/`, and the work below waits as batch S5 in `docs/WORKQUEUE.md`.
+December 24, 2026. For John. 42 banks were rewritten and then checked by a second session: 33 exams and 9 courses on Google Cloud. MLA-C01 was skipped, because it ends on January 14. The details are in `docs/refresh/findings/`, and the work below waits as batch S5 in `docs/WORKQUEUE.md`.
 
 ## Do these first
 
-1. **Show code correctly in the quiz.** 53 questions show tags like `<code>` as plain text: 44 in GH-200, 6 in GH-300, 3 in Associate Cloud Engineer. Fix the page, or take the tags out. Found by 4 sessions.
+1. **Show code correctly in the quiz.** 53 questions show code tags as plain text: 44 in GH-200, 6 in GH-300, 3 in Associate Cloud Engineer. Fix the page, or take the tags out. Found by 4 sessions.
 2. **Add a test that compares each answer key with its explanation.** For about 100 minutes today, 37 of 50 answers in DEA-C01 were wrong on the live site, and all tests passed. The cause was never found. The second check caught it, and it's fixed. Anyone who took that exam between about 3:26 and 5:05 a.m. Pacific got a wrong score.
 3. **Add AZ-401.** AZ-400 retires on February 1, and AZ-401 replaces it. Many of the new AZ-400 questions should fit it.
 4. **Look at the live site once.** No session could open it, so the new questions were seen only in tests or a local copy.
