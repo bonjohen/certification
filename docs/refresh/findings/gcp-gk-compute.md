@@ -31,3 +31,11 @@ Result: 0 kept, 0 corrected, 50 replaced. 24 questions on the first module, 26 o
 
 ## Questions for John
 - As in gcp-db-stor: should the Google page list courses by other companies at all? This is the fourth one, after gcp-db-stor, gcp-db-devops and gcp-exam-prep-ace.
+
+## Review
+Reviewed in the gcp-networks session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 3 (partly), 4, 14, 23, 42, 46, 48 (partly). The answers were right.
+- Corrected in 46: a task of a Cloud Run job is stopped after 10 minutes by default, and the explanation speaks of tasks of 12 minutes. The limit is now mentioned.
+- Corrected in 42: the maximum of instances counts per revision, and Cloud Run can exceed it for a short time. This is now in the deep points.
+- Read again without a look at the documentation: 6, 11, 18, 24, 31, 33, 36. No contradiction found, but these facts are still from knowledge. The page on canary updates (24) couldn't be opened. So seven explanations were checked, not the ten that the primer asks for.
