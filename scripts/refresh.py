@@ -89,11 +89,17 @@ def cmd_next():
             if age < datetime.timedelta(hours=STALE_HOURS):
                 print(f"BUSY {r['id']} was claimed at {r['at']}. Another agent is working: stop here.")
                 return
-            r["status"] = "open"
-            print(f"note: the claim on {r['id']} from {r['at']} is stale, so it is open again")
-    review = next((r["id"] for r in rows if r["status"] == "done"), None)
-    print(f"REVIEW {review or 'nothing'}")
+            r["status"] = r.pop("was", "open")
+            print(f"note: the claim on {r['id']} from {r['at']} is stale, so it is {r['status']} again")
     task = next((r for r in rows if r["status"] == "open"), None)
+    # One vendor per session: another vendor's products must not color the answers (John, 2026-12-24).
+    # Banks without a later exam from their vendor get a review-only session at the end.
+    vendor = lambda r: bank_path(r["id"]).parent.name
+    row = next((r for r in rows if r["status"] == "done" and (not task or vendor(r) == vendor(task))), None)
+    review = row and row["id"]
+    print(f"REVIEW {review or 'nothing'}")
+    if row and not task:
+        row.update(status="claimed", was="done", at=now().isoformat())
     if task:
         task.update(status="claimed", at=now().isoformat())
         print(f"WORK {task['id']} ({task['kind']}){' · ' + task['note'] if task.get('note') else ''}")
@@ -107,6 +113,7 @@ def cmd_set(exam, status):
         die(f"status must be one of {', '.join(STATUSES)}")
     rows = load(QUEUE)
     row = next((r for r in rows if r["id"] == exam), None) or die(f"{exam} is not in the queue")
+    row.pop("was", None)
     row.update(status=status, at=now().isoformat())
     save_queue(rows)
     print(f"{exam}: {status}")

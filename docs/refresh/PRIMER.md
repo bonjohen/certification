@@ -2,7 +2,7 @@
 
 For the agent that wakes up to work on one exam. Read all of it first, it's short. John asked for this on December 23, 2026, as a one-time effort: go through every remaining exam, fix it, and leave a single summary at the end of what should still change.
 
-**Your run: review one bank that another agent finished, refresh one bank yourself, start the next agent if work is left, and stop.** Each agent does one exam, in a fresh session of its own, and only one works at a time. John chose this on December 24, 2026: the exams cover similar products from competing companies, and a session that has just worked on one could pick a wrong answer for the next. So read the findings of your own suite, not those of other vendors.
+**Your run: review one bank from the same vendor if `next` names one, refresh one bank yourself, start the next agent if work is left, and stop.** Each agent does one exam, in a fresh session of its own, and only one works at a time. John chose this on December 24, 2026: the exams cover similar products from competing companies, and a session that has just worked on one could pick a wrong answer for the next. So read the findings of your own suite, not those of other vendors.
 
 Everything below comes from the first four exams, and most of it was learned by getting it wrong.
 
@@ -45,6 +45,8 @@ python3 scripts/refresh.py next
 
 - `BUSY`: another agent is working. Stop, change nothing, and start no agent. The working one does that.
 - `REVIEW <id>` and `WORK <id>`: commit and push `docs/refresh/queue.json` right away, before any work, so that no one takes the same exam. If this push is rejected, pull and look again at who has the claim.
+- `REVIEW nothing`: no finished bank from your vendor is waiting. Skip step 2.
+- `WORK nothing` with a `REVIEW`: your run is only that review. Do step 2, push, then step 4.
 - `ALL DONE`: go to "The last run".
 
 ### 2. Review the other bank
@@ -74,12 +76,12 @@ If you agree on every question and find nothing in ten explanations, say so in o
 
 ### 4. Start the next agent
 
-`set <id> done` prints a line that starts with `NEXT`. After your last push has gone through:
+`set` prints a line that starts with `NEXT`. After your last push has gone through:
 
 - `NEXT push, then start the next agent`: run the scheduled task "Certification refresh" once with `fire_trigger` (find its ID with `list_triggers`). It opens a new session for the next exam. John asked for this on December 23, 2026: "If there's still work to do, submit a new agent." And on December 24: "I think we ought to start new ones each time." Start one, never more.
 - `NEXT all done`: start nothing, and go on with "The last run" yourself.
 
-Start no agent when your run was `BUSY`, when you couldn't push, or when your own exam is neither `done` nor `skipped`. A chain that goes on after a failure would fail again and again. The task also wakes up every hour by itself, so a broken chain repairs itself, and John doesn't have to do anything.
+Start no agent when your run was `BUSY`, when you couldn't push, or when your own exam is not `done`, `skipped` or, in a review-only run, `reviewed`. A chain that goes on after a failure would fail again and again. The task also wakes up every hour by itself, so a broken chain repairs itself, and John doesn't have to do anything.
 
 If `fire_trigger` is refused, don't look for another way. Say so in your last line, the hourly run takes over.
 
