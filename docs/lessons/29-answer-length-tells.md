@@ -23,8 +23,8 @@ A certification quiz application had 50 question banks with 50 questions each. T
 - **The correct answer grows because it has to be defensible.** Authors add conditions until nobody can argue with it. The wrong choices get no such care, so they stay short.
 - **Passing one check can end the search.** "The distribution is balanced" was true. It was about letters, and it was read as being about guessing.
 - **Test the strategy, not the statistic.** Ask what score someone gets by always picking the longest choice, or by avoiding every choice that says "only". That number is easy to understand, and it covers patterns that a letter count never will.
-- **A check that isn't in the build stops protecting you.** The shuffle script was run by hand and deleted in May with the old file format. After that, nothing measured even the letters.
-- **Knowing about it isn't enough.** Two banks were rewritten in December by an author who knew the problem. The longest choice was still right 24 and 30 times out of 50. The big gaps were gone from the first of these, but not the lean.
+- **A check that isn't in the build stops protecting you.** The shuffle script was run by hand and deleted in May with the old file format. After that, nothing measured even the letters. The build now has a test that scores each bank by guessing rule, and a bank may never become easier to guess than it is today.
+- **Knowing about it isn't enough.** Two banks were rewritten in December by an author who knew the problem. The longest choice was still right 24 and 30 times out of 50. It took a second pass over the choices, with the numbers in view, to bring both down to 12.
 
 ## How to Measure It
 

@@ -98,6 +98,7 @@ When facing architectural or implementation choices:
 ## Invariants
 
 - Never delete user data; only move or rename
+- Questions must not be guessable from their form: `tests/unit/guessing.test.js` limits it. Never raise a ceiling in `tests/fixtures/guessing-ceilings.json`; fix the choices
 - Never reorder a question's choices without updating the letters in its hints; name options by content in new explanations
 - Processing must be idempotent and restart-safe
 - Completed outputs must never be silently overwritten
