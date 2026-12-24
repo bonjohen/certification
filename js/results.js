@@ -5,7 +5,8 @@ export function score(exam, state) {
   const names = exam.metadata?.categories || {}, topics = new Map(), missed = [];
   let right = 0, checked = 0;
   for (const q of exam.questions) {
-    if (!state.revealed[q.id]) continue;
+    // An answer with another number of letters belongs to an older question with this id
+    if (!state.revealed[q.id] || (state.answers[q.id] || '').length !== q.correctAnswer.length) continue;
     checked++;
     const name = names[q.categoryRef] || q.categoryRef || 'Other';
     const t = topics.get(name) || { name, right: 0, total: 0 };

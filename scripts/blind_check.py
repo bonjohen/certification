@@ -13,8 +13,9 @@ import json, pathlib, re, subprocess, sys, tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEMA = {"type": "object", "required": ["answers"], "properties": {"answers": {"type": "array", "items": {
     "type": "object", "required": ["id", "letter", "doubt"],
-    "properties": {"id": {"type": "integer"}, "letter": {"enum": list("ABCD")}, "doubt": {"type": "string"}}}}}}
-PROMPT = """Answer these certification practice questions. Pick the one best letter for each.
+    "properties": {"id": {"type": "integer"}, "letter": {"type": "string", "pattern": "^[A-F]{1,3}$"}, "doubt": {"type": "string"}}}}}}
+PROMPT = """Answer these certification practice questions. Pick the one best letter for each,
+or as many letters as the question says, in alphabetical order, for example BD.
 In "doubt", name in one short sentence a second choice that is just as defensible, or a fact in the question that you
 believe is wrong. Leave it empty if there is none. Judge the content, not the length or form of a choice.
 
@@ -37,6 +38,8 @@ def main(exam, model="sonnet", effort="low"):
             got.update({a["id"]: a for a in reply["structured_output"]["answers"]})
         except (ValueError, KeyError, TypeError):
             sys.exit(f"blind_check: no usable answer: {run.stdout[:400]} {run.stderr[:400]}")
+        for a in got.values():
+            a["letter"] = "".join(sorted(a["letter"]))
         cost += reply.get("total_cost_usd", 0)
     missing = [i for i in key if i not in got]
     if missing:

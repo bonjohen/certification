@@ -33,3 +33,7 @@ None.
 ## Review
 December 24, 2026, by a lighter model (Sonnet, low effort) without the key: 50 of 50 agree, no doubts.
 The facts listed above as not confirmed were not looked up again.
+
+## Questions with several right answers
+Added December 24, 2026 (S5 6). They replace the questions 4, 8, 17, 20, 33, 36, 48, 49, so notes above on these numbers are about the old ones. Blind check by Sonnet: 50 of 50. All eight were also read for a second pair that would work, and none was found.
+From knowledge, not looked up: the session revoke and the metadata token in detail (20), RDS Proxy after a switchover (36), Glacier retrieval times and delete markers (33), Volume Gateway as block storage (8), hybrid access mode (17), task behavior behind the wrong choices (49).

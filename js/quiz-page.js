@@ -52,6 +52,7 @@
       const want = questions.findIndex(q => String(q.id) === params.get('q'));
       if (want >= 0) state.idx = want;
       if (!questions[state.idx]) state.idx = 0;
+      setAsideOldAnswers();
       window.__categories = meta.categories || {};
       render();
     })
@@ -72,6 +73,19 @@
     localStorage.setItem(STATE_KEY, JSON.stringify(state));
   }
 
+  // A question can be replaced by one with another number of right answers. The old answer doesn't fit
+  // any more, so the question is open again. The answer is kept under `replaced`, never deleted.
+  function setAsideOldAnswers(){
+    const old = questions.filter(q => state.revealed[q.id] && (state.answers[q.id] || '').length !== q.correctAnswer.length);
+    if (!old.length) return;
+    old.forEach(q => {
+      state.replaced = { ...state.replaced, [q.id]: state.answers[q.id] };
+      delete state.answers[q.id];
+      delete state.revealed[q.id];
+    });
+    saveState();
+  }
+
   // ---- Render ----
   const root = document.getElementById('qroot');
   const progNum = document.getElementById('prog-num');
@@ -87,10 +101,26 @@
     }).length;
   }
 
+  // `correctAnswer` and a saved answer are letters in order: "C", or "BD" when two answers are right.
+  const NUMBER = ['none', 'one', 'two', 'three'];
+  const listed = letters => [...letters].join(', ').replace(/, (\w)$/, ' and $1');
+  let full = false; // the visitor tapped one more answer than the question takes
+
+  function pick(q, letter){
+    const had = state.answers[q.id] || '', need = q.correctAnswer.length;
+    full = false;
+    if (need === 1) state.answers[q.id] = letter;
+    else if (had.includes(letter)) state.answers[q.id] = had.replace(letter, '');
+    else if (had.length < need) state.answers[q.id] = [...had, letter].sort().join('');
+    else full = true;
+    saveState();
+    render();
+  }
+
   function render(){
     if (!questions.length) return;
     const q = questions[state.idx];
-    const picked = state.answers[q.id];
+    const picked = state.answers[q.id] || '', need = q.correctAnswer.length, several = need > 1, left = need - picked.length;
     const revealed = !!state.revealed[q.id];
     const hintsOpen = state.hintsOpen[q.id] || [];
 
@@ -103,25 +133,28 @@
     document.title = `${window.__examCode || 'Exam'}, question ${state.idx + 1} · Certification study`;
 
     const choicesHtml = q.choices.map(c => {
-      const right = revealed && c.letter === q.correctAnswer, mine = revealed && c.letter === picked;
-      const mark = right ? (mine ? 'Correct, your answer' : 'Correct answer') : mine ? 'Your answer' : '';
+      const on = picked.includes(c.letter), right = revealed && q.correctAnswer.includes(c.letter), mine = revealed && on;
+      const mark = right ? (mine ? 'Correct, your answer' : several ? 'Correct, you missed this one' : 'Correct answer') : mine ? 'Your answer' : '';
       return `
-        <button type="button" class="choice" data-letter="${c.letter}" aria-pressed="${picked === c.letter}"${right ? ' data-state="correct"' : mine ? ' data-state="wrong"' : ''}${revealed ? ' disabled' : ''}>
-          <b class="key">${c.letter}</b>
+        <button type="button" class="choice" data-letter="${c.letter}" aria-pressed="${on}"${right ? ' data-state="correct"' : mine ? ' data-state="wrong"' : ''}${revealed ? ' disabled' : ''}>
+          ${several ? '<i class="box" aria-hidden="true"></i>' : ''}<b class="key">${c.letter}</b>
           <span>${mark ? `<b class="mark">${mark}</b>` : ''}${rich(c.text)}</span>
         </button>`;
     }).join('');
 
     const cat = (window.__categories && window.__categories[q.categoryRef]) || q.categoryRef || '';
     const brief = hint(1), why = hint(2), deep = hint(3);
+    const hits = [...picked].filter(l => q.correctAnswer.includes(l)).length;
     root.innerHTML = `
       <p class="topic-line">${escapeHtml(cat)}${q.difficulty ? `, ${escapeHtml(q.difficulty)}` : ''}</p>
       <p class="scenario">${rich(q.scenario || '')}</p>
       <h1>${rich(q.questionText)}</h1>
-      <div class="choices" role="group" aria-label="Answers">${choicesHtml}</div>
+      ${several ? `<p class="howmany"><b>Choose ${NUMBER[need]}.</b> ${need === 2 ? 'Both' : `All ${NUMBER[need]}`} have to be right to count.</p>` : ''}
+      <div class="choices" role="group" aria-label="Answers${several ? `, choose ${NUMBER[need]}` : ''}">${choicesHtml}</div>
+      ${full && !revealed ? `<p class="full" role="status">You\u2019ve already chosen ${NUMBER[need]}. Tap one of them to take it back.</p>` : ''}
       ${!revealed && brief && hintsOpen.includes(1) ? `<div class="hint-text" role="status">${body(brief)}</div>` : ''}
       ${revealed ? `<section class="why">
-        <div role="status"><h2>${picked === q.correctAnswer ? 'That\u2019s right' : `Why it\u2019s ${escapeHtml(q.correctAnswer)}`}</h2></div>
+        <div role="status"><h2>${picked === q.correctAnswer ? 'That\u2019s right' : `Why it\u2019s ${escapeHtml(listed(q.correctAnswer))}`}</h2>${several && hits && hits < need ? `<p class="partly">You had ${NUMBER[hits]} of the ${NUMBER[need]}. The question counts as missed.</p>` : ''}</div>
         ${why ? body(why) : ''}
         ${deep ? `<details class="deep" data-level="3"${hintsOpen.includes(3) ? ' open' : ''}><summary>Go deeper</summary>${body(deep)}</details>` : ''}
       </section>` : ''}`;
@@ -130,9 +163,7 @@
     root.querySelectorAll('.choice').forEach(btn => {
       btn.addEventListener('click', () => {
         if (revealed) return;
-        state.answers[q.id] = btn.dataset.letter;
-        saveState();
-        render();
+        pick(q, btn.dataset.letter);
         root.querySelector(`.choice[data-letter="${btn.dataset.letter}"]`).focus();
       });
     });
@@ -143,8 +174,8 @@
 
     prevBtn.disabled = state.idx === 0;
     hintBtn.hidden = revealed || !brief || hintsOpen.includes(1);
-    nextBtn.textContent = !revealed ? 'Check answer' : last ? 'See your results' : 'Next question';
-    nextBtn.disabled = !revealed && !picked;
+    nextBtn.textContent = !revealed ? (several && left ? `Choose ${left}${picked ? ' more' : ''}` : 'Check answer') : last ? 'See your results' : 'Next question';
+    nextBtn.disabled = !revealed && left > 0;
   }
 
   function setHint(qid, level, open){
@@ -163,13 +194,13 @@
   function submitOrNext(){
     const q = questions[state.idx];
     if (!state.revealed[q.id]) {
-      if (!state.answers[q.id]) return;
+      if ((state.answers[q.id] || '').length !== q.correctAnswer.length) return;
       state.revealed[q.id] = true;
       saveState();
       render();
     } else {
       if (state.idx < questions.length - 1) {
-        state.idx += 1;
+        state.idx += 1; full = false;
         saveState();
         render();
         window.scrollTo({ top: 0 });
@@ -180,7 +211,7 @@
   }
   function prev(){
     if (state.idx > 0) {
-      state.idx -= 1;
+      state.idx -= 1; full = false;
       saveState();
       render();
       window.scrollTo({ top: 0 });
@@ -197,10 +228,8 @@
     if (!questions.length) return;
     const k = e.key.toLowerCase();
     const q = questions[state.idx];
-    if (['a','b','c','d'].includes(k) && !state.revealed[q.id]) {
-      state.answers[q.id] = k.toUpperCase();
-      saveState();
-      render();
+    if (q.choices.some(c => c.letter === k.toUpperCase()) && !state.revealed[q.id]) {
+      pick(q, k.toUpperCase());
     } else if (e.key === 'Enter') {
       if (e.target.closest('a, summary, #prev-btn, #hint-btn, #next-btn')) return; // the control handles its own Enter
       e.preventDefault();
@@ -209,7 +238,7 @@
       prev();
     } else if (e.key === 'ArrowRight') {
       if (state.revealed[q.id] && state.idx < questions.length - 1) {
-        state.idx += 1; saveState(); render(); window.scrollTo({top:0});
+        state.idx += 1; full = false; saveState(); render(); window.scrollTo({top:0});
       }
     } else if (k === '1') {
       openHint();

@@ -38,6 +38,10 @@ describe('results', () => {
     expect(r.missed.map(m => m.id)).toEqual([2]);
     expect(advice(r)).toContain('2 of 3');
   });
+  it('counts two right answers only together, and leaves out answers to an older question', () => {
+    const b = { metadata: {}, questions: [1, 2, 3].map(id => ({ id, categoryRef: 'a', title: 't', correctAnswer: 'BD' })) };
+    expect(score(b, { answers: { 1: 'BD', 2: 'BE', 3: 'B' }, revealed: { 1: true, 2: true, 3: true } })).toMatchObject({ right: 1, checked: 2 });
+  });
   it('says what to study, or that all was right', () => {
     const all = { 1: true, 2: true, 3: true };
     expect(advice(score(bank, { answers: { 1: 'A', 2: 'A', 3: 'A' }, revealed: all }))).toBe('Study Beta and Alpha next. Those were your weakest topics.');

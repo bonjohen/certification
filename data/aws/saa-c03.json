@@ -215,50 +215,54 @@
     {
       "id": 5,
       "categoryRef": "cat-secure",
-      "difficulty": "basic",
-      "title": "Rules Between Two Tiers",
-      "scenario": "A web application has web servers in an Auto Scaling group and application servers in private subnets. The application servers should accept traffic on port 8080 from the web servers and from nothing else. The IP addresses of the web servers change several times a day as the group scales.",
-      "questionText": "Which inbound rule should the security group of the application servers have?",
+      "difficulty": "intermediate",
+      "title": "Encrypted on Disk and on the Way",
+      "scenario": "A clinic runs an Amazon RDS for PostgreSQL instance that was created without encryption. A new rule demands that the data is encrypted at rest and that the database refuses connections without TLS. Some old clients still connect without TLS today. The application servers already have encrypted volumes, and the database may be offline for four hours on Sunday.",
+      "questionText": "Which two steps meet the rule?",
       "choices": [
         {
           "letter": "A",
-          "text": "All ports from the public subnets of the web servers"
+          "text": "Encrypt the volumes of the application servers again with a customer managed KMS key"
         },
         {
           "letter": "B",
-          "text": "Port 8080 from the security group of the web servers"
+          "text": "Restore a snapshot to a new instance with a KMS key, and move the clients to it"
         },
         {
           "letter": "C",
-          "text": "Port 8080 from the current private IP addresses of the web servers"
+          "text": "Set rds.force_ssl to 1 in the parameter group that the database uses"
         },
         {
           "letter": "D",
-          "text": "Port 8080 from the CIDR range of the whole VPC"
+          "text": "Import a certificate into AWS Certificate Manager, and attach it to the database"
+        },
+        {
+          "letter": "E",
+          "text": "Modify the existing instance, and turn on storage encryption in its settings"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "BC",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "What can a security group rule name as its source, apart from addresses?"
+          "content": "One step is for the stored data, the other for the connections. Which of them can't be done on the existing instance?"
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A security group rule can refer to another security group. Each instance that belongs to the web servers' group is then allowed, whatever its address is. The range of the VPC would admit all other servers too. A list of addresses would be out of date after the next scaling event. The rule with the public subnets opens ports that aren't needed, and it admits everything else in those subnets."
+          "content": "Restoring a snapshot to a new instance with a KMS key gives the clinic a database that is encrypted at rest. Setting rds.force_ssl to 1 makes the database refuse connections without TLS. The existing instance can't be modified to turn on storage encryption: this always needs a new instance. A certificate from AWS Certificate Manager can't be attached to an RDS instance, which has its own server certificate. The volumes of the application servers are already encrypted, and a new key for them changes nothing in the database."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Security groups are stateful. The answer to an allowed request goes out without a rule of its own.</li><li>Security groups have allow rules, but no deny rules. To block a certain address in a subnet, use a network ACL.</li><li>In the same way, let the database's security group admit the group of the application servers.</li></ul>"
+          "content": "<ul><li>If four hours offline are too long, use a blue/green deployment or an encrypted read replica in the same Region. Both can now turn an unencrypted instance into an encrypted one.</li><li>The default of rds.force_ssl is 1 from PostgreSQL 15 on, and 0 in older versions. A default parameter group can't be changed, so create your own.</li><li>Refusing plain connections isn't the whole job. With sslmode=verify-full, the client also checks that it talks to the right server.</li></ul>"
         }
       ],
       "tags": [
-        "Security Groups",
-        "VPC",
-        "Multi-Tier"
+        "Amazon RDS",
+        "Encryption",
+        "TLS"
       ]
     },
     {
@@ -558,50 +562,54 @@
     {
       "id": 12,
       "categoryRef": "cat-secure",
-      "difficulty": "intermediate",
-      "title": "The Certificate That Isn't Listed",
-      "scenario": "A company runs its website in eu-west-1 behind an Application Load Balancer, with a certificate from AWS Certificate Manager (ACM) in the same Region. Now it places Amazon CloudFront in front of the website and wants to use its own domain name. The certificate doesn't appear in the list for the distribution.",
-      "questionText": "What should the team do?",
+      "difficulty": "advanced",
+      "title": "Allowed to Read, Still Denied",
+      "scenario": "A role in an analytics account reads objects from an Amazon S3 bucket in a data account. The bucket policy and the role's IAM policy both allow s3:GetObject. The objects are encrypted with a customer managed AWS KMS key of the data account, and its key policy names principals of the data account alone. Each read ends with an error that kms:Decrypt is denied. The objects must stay encrypted with a key that the data account controls.",
+      "questionText": "Which two changes together solve the problem?",
       "choices": [
         {
           "letter": "A",
-          "text": "Export the certificate from eu-west-1 to the origin's web servers"
+          "text": "In the role's IAM policy, allow kms:Decrypt on the key of the data account"
         },
         {
           "letter": "B",
-          "text": "Request a certificate for the domain in ACM in us-east-1"
+          "text": "In the key policy, allow the role of the analytics account to call kms:Decrypt"
         },
         {
           "letter": "C",
-          "text": "Create a copy of the load balancer and its certificate in each edge location"
+          "text": "In the bucket's settings, change the default encryption to the AWS managed key aws/s3"
         },
         {
           "letter": "D",
-          "text": "Change the load balancer's certificate to one from AWS Private CA"
+          "text": "In the bucket's settings, turn on ACLs and give the analytics account read access"
+        },
+        {
+          "letter": "E",
+          "text": "In the analytics account, create a customer managed key with the same alias"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "AB",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "In which Region does CloudFront look for certificates?"
+          "content": "The permission for the object is there. Who has to agree when a principal uses a key of another account?"
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "For the connection between viewers and CloudFront, an ACM certificate must be in US East (N. Virginia), whatever Region the origin is in. The certificate in eu-west-1 stays in use for the connection between CloudFront and the load balancer. A certificate on the web servers does nothing for the distribution. Load balancers run in Regions, not in edge locations. Browsers don't trust certificates from a private authority by default."
+          "content": "The key policy has to allow the role of the analytics account, because the data account decides who may use its key. The role's IAM policy has to allow kms:Decrypt on that key too, because access across accounts needs a yes from both sides. The AWS managed key aws/s3 can't be shared with another account, and a new default wouldn't change the existing objects. ACLs give access to objects, which the bucket policy already does, and not to the key. A key in the analytics account with the same alias is a different key and can't decrypt these objects."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>ACM renews its certificates automatically as long as the DNS validation record stays in place.</li><li>Set the protocol policy to redirect HTTP to HTTPS, and use HTTPS to the origin too.</li><li>An imported certificate isn't renewed by ACM. Watch its end date, for example with Amazon EventBridge.</li></ul>"
+          "content": "<ul><li>A key policy can also name the whole other account. Then the administrators of that account decide which of their roles may use the key.</li><li>A role that also writes to the bucket needs kms:GenerateDataKey, for multipart uploads together with kms:Decrypt.</li><li>S3 Bucket Keys can cut the cost of KMS requests by up to 99 percent. The encryption context is then the ARN of the bucket instead of the object, so check policies that use it as a condition.</li></ul>"
         }
       ],
       "tags": [
-        "ACM",
-        "CloudFront",
-        "TLS"
+        "AWS KMS",
+        "Amazon S3",
+        "Cross-account access"
       ]
     },
     {
@@ -754,50 +762,54 @@
     {
       "id": 16,
       "categoryRef": "cat-resilient",
-      "difficulty": "intermediate",
-      "title": "Uploads That Overload the Workers",
-      "scenario": "Users upload videos to a website. The web servers convert each video right away. At peak times, the servers run out of CPU, uploads fail, and videos are lost. A video may take up to an hour to be finished. The number of uploads changes a lot during the day.",
-      "questionText": "Which design solves the problem?",
+      "difficulty": "advanced",
+      "title": "One Zone Failed, All Zones Suffered",
+      "scenario": "A payment application runs six Amazon EC2 instances in private subnets, two in each of three Availability Zones. All six are needed for the load, which is the same day and night. The instances call a card network on the internet through one NAT gateway in the first zone. When this zone failed, no instance could reach the card network. After the route was repaired, the four instances left were overloaded for 20 minutes, until new ones were ready.",
+      "questionText": "Which two changes keep the application working when a zone fails?",
       "choices": [
         {
           "letter": "A",
-          "text": "Send videos through Amazon SNS to the workers, and scale the workers by their average memory use"
+          "text": "Create a second NAT gateway in the first zone, and split the subnets between the two"
         },
         {
           "letter": "B",
-          "text": "Save videos on the web servers, and add larger instances to the Auto Scaling group at peak times"
+          "text": "Create a NAT gateway in each zone, and route each private subnet to its own"
         },
         {
           "letter": "C",
-          "text": "Save videos in Amazon S3, and let each web server search the bucket for new videos every minute"
+          "text": "Move the six instances into the first zone, next to the NAT gateway"
         },
         {
           "letter": "D",
-          "text": "Save videos in Amazon S3, queue a job in Amazon SQS, and scale workers by the backlog per instance"
+          "text": "Add a predictive scaling policy that starts instances ahead of the forecast load"
+        },
+        {
+          "letter": "E",
+          "text": "Run nine instances, three in each of the three zones"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "BE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "What keeps the work safe while no worker is free?"
+          "content": "Look for two things that were missing at the moment of the failure: a way out, and enough servers."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The queue separates accepting a video from converting it. A job waits in the queue until a worker takes it, and it becomes visible again if the worker fails. The backlog per instance shows how much work is waiting, so the group grows and shrinks with demand. Larger web servers still lose videos when one fails. SNS passes messages on and doesn't store them for workers. If all servers search the bucket, several may convert the same video."
+          "content": "A NAT gateway in each zone, with a route from each private subnet to its own, keeps the way to the card network open when another zone fails. Nine instances, three in each zone, leave six running after a failure, and six are enough for the load. A second NAT gateway in the first zone fails together with the first one. Predictive scaling learns from patterns of the load, but this load is constant, and a failed zone can't be forecast. With all six instances in the first zone, its failure would stop the whole application."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>The visibility timeout must be longer than the conversion, or a second worker gets the job. The maximum is 12 hours.</li><li>A dead-letter queue catches videos that fail again and again.</li><li>A message can hold up to 1 MiB, so send the location of the video, not the video.</li></ul>"
+          "content": "<ul><li>AWS calls this static stability: the system keeps working without having to start anything during the failure.</li><li>Since November 2025, there is also a regional NAT gateway that spreads over the zones by itself. It can take up to 60 minutes to expand into a new zone.</li><li>With three zones, you pay for 50 percent more servers than the load needs. With two zones, it would be 100 percent.</li></ul>"
         }
       ],
       "tags": [
-        "Amazon SQS",
-        "Decoupling",
-        "Auto Scaling"
+        "NAT gateway",
+        "Availability Zones",
+        "Static stability"
       ]
     },
     {
@@ -1245,49 +1257,53 @@
       "id": 26,
       "categoryRef": "cat-resilient",
       "difficulty": "intermediate",
-      "title": "An Old Program With Shared Files",
-      "scenario": "A company moves an old Linux application to AWS. Its servers read and write the same directory over NFS, and the source code can't be changed. The application should run on several EC2 instances in three Availability Zones and survive the failure of one zone.",
-      "questionText": "Which storage should the architect choose?",
+      "title": "A Container That Can Fail Without Harm",
+      "scenario": "A document service runs as one container on one Amazon EC2 instance and keeps its files in a directory on the local disk. The company wants several copies in three Availability Zones that all read and write the same directory, and the service must survive the failure of a zone. The program comes from a vendor and can't be changed. The team no longer wants to patch servers.",
+      "questionText": "Which two steps should the architect take?",
       "choices": [
         {
           "letter": "A",
-          "text": "Instance store volumes, with a script that copies the files between the instances"
+          "text": "Mount an Amazon EFS file system of the type Regional in the task definition"
         },
         {
           "letter": "B",
-          "text": "An Amazon S3 bucket, with the application's file paths changed to API calls"
+          "text": "Store the files in an Amazon S3 bucket, and have the program call the S3 API"
         },
         {
           "letter": "C",
-          "text": "An Amazon EBS volume with Multi-Attach, attached to all the instances"
+          "text": "Attach an Amazon EBS volume to each task for the directory with the files"
         },
         {
           "letter": "D",
-          "text": "An Amazon EFS file system of the type Regional, mounted by all the instances"
+          "text": "Run the container as an Amazon ECS service on AWS Fargate, with tasks in three zones"
+        },
+        {
+          "letter": "E",
+          "text": "Run the container as an Amazon ECS service on EC2 instances in a cluster placement group"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "AD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Which storage speaks NFS and spans several zones?"
+          "content": "Decide first where the containers run, then where the shared directory lives."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A Regional EFS file system stores data in several Availability Zones, and instances in each zone mount it over NFS. The application sees a normal directory. An EBS volume belongs to one Availability Zone, and Multi-Attach needs a file system that is made for shared access. API calls to S3 would need a change of the source code. Instance store volumes lose their data when an instance stops, and copies would soon differ."
+          "content": "An Amazon ECS service on AWS Fargate keeps tasks running in three zones and leaves no servers for the team to patch. A Regional Amazon EFS file system, mounted in the task definition, gives all tasks the same directory and stores the files across several zones. An Amazon EBS volume belongs to one task, so the copies wouldn't see each other's files. Calls to the S3 API would need a change to the vendor's program. A cluster placement group keeps its instances in one zone, and the team would still have servers to patch."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Create a mount target in each Availability Zone, so that instances don't depend on another zone.</li><li>The type One Zone is cheaper, but it doesn't survive the loss of its zone.</li><li>For Windows applications with SMB, the matching service is Amazon FSx for Windows File Server.</li></ul>"
+          "content": "<ul><li>EBS volumes of tasks that a service manages are deleted when the task ends. They suit scratch data, not files that have to last.</li><li>Transit encryption for EFS is off by default in the task definition. An access point or IAM authorization requires it to be on.</li><li>EFS needs a mount target in each zone, and its security group has to allow NFS on port 2049 from the tasks.</li></ul>"
         }
       ],
       "tags": [
-        "Amazon EFS",
-        "Shared Storage",
-        "Multi-AZ"
+        "Amazon ECS",
+        "AWS Fargate",
+        "Amazon EFS"
       ]
     },
     {
@@ -1539,49 +1555,53 @@
       "id": 32,
       "categoryRef": "cat-performance",
       "difficulty": "intermediate",
-      "title": "One Product, a Million Readers",
-      "scenario": "An online shop reads product data from Amazon DynamoDB. During a sale, a handful of products receive nearly all the requests, and reads of these items are throttled. The team wants answers in microseconds and as few changes to the code as possible. Data that is a few seconds old is fine. Writes are rare.",
-      "questionText": "What should the architect add?",
+      "title": "The Same Answer a Thousand Times",
+      "scenario": "A public Amazon API Gateway REST API delivers a timetable through AWS Lambda from a database. Most calls are GET requests for the same few lines, and the data changes once an hour. The functions start quickly but wait for the overloaded database. One partner also sends bursts of new searches from thousands of changing IP addresses, and other callers then get errors. The partner can send an API key.",
+      "questionText": "Which two measures solve these problems?",
       "choices": [
         {
           "letter": "A",
-          "text": "A second table that holds a copy of the popular products"
+          "text": "Turn on the cache of the API stage for the GET methods"
         },
         {
           "letter": "B",
-          "text": "Strongly consistent reads for requests to the popular items"
+          "text": "Add an AWS WAF rate-based rule that counts by IP address"
         },
         {
           "letter": "C",
-          "text": "A global secondary index with the same key as the table"
+          "text": "Set provisioned concurrency for the Lambda functions"
         },
         {
           "letter": "D",
-          "text": "DynamoDB Accelerator (DAX) in front of the table"
+          "text": "Raise the throttling limit of the account for the Region"
+        },
+        {
+          "letter": "E",
+          "text": "Give the partner a usage plan with its own throttling limit"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "AE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Which cache speaks the same API as the table?"
+          "content": "One measure keeps repeated questions away from the database. The other has to recognize the partner without its addresses."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "DAX is a cache for DynamoDB with a compatible API. The application uses the DAX client, and repeated reads of the same items come from memory in microseconds. The table sees few of them. An index with the same key has the same hot items. A second table has to be kept up to date by code, and it answers in milliseconds. Strongly consistent reads cost twice the capacity, so the throttling gets worse."
+          "content": "The cache of the API stage answers repeated GET requests, so they no longer reach the database. A usage plan with its own throttling limit slows down the partner by its API key and leaves room for the other callers. A higher limit for the account would let even more requests through to the overloaded database. Provisioned concurrency shortens the start of functions, but these already start quickly. A rate-based rule that counts by IP address sees few requests from each of the thousands of changing addresses."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>DAX passes strongly consistent reads on to the table and doesn't cache them.</li><li>Run at least three nodes in different Availability Zones for production.</li><li>DAX suits read-heavy tables with repeated reads. For data from several sources, look at Amazon ElastiCache.</li></ul>"
+          "content": "<ul><li>The cache keeps an answer for 300 seconds by default and for 3,600 seconds at most. It's billed by the hour and by size, even without traffic.</li><li>Query parameters have to be part of the cache key. Without this, callers who ask for different lines could get the same answer.</li><li>Limits in usage plans are applied on a best-effort basis. An API key also isn't a sign-in: use IAM, Amazon Cognito or a Lambda authorizer for that.</li></ul>"
         }
       ],
       "tags": [
-        "DynamoDB",
-        "DAX",
-        "Caching"
+        "Amazon API Gateway",
+        "Caching",
+        "Throttling"
       ]
     },
     {
@@ -1784,49 +1804,53 @@
       "id": 37,
       "categoryRef": "cat-performance",
       "difficulty": "intermediate",
-      "title": "Fixed Addresses for a TCP Service",
-      "scenario": "A company offers a service for measuring devices. The devices send data over plain TCP on port 9000 with a protocol of its own, and there can be millions of connections at once. Customers have to enter fixed IP addresses in their firewalls. The servers run in one Region in two Availability Zones.",
-      "questionText": "Which load balancer should the architect choose?",
+      "title": "Five Columns Out of Two Hundred",
+      "scenario": "Analysts use Amazon Athena on three years of logs in Amazon S3 in the same Region. The logs are gzip-compressed JSON files of about 200 MB, all under one prefix. A record has 200 fields. A typical query needs five fields of a single day, but reads the full three years and takes many minutes. Queries start at once and don't wait in a queue.",
+      "questionText": "Which two changes make these queries read far less data?",
       "choices": [
         {
           "letter": "A",
-          "text": "An Application Load Balancer with a listener on port 9000"
+          "text": "Merge the files of each month into one large gzip file"
         },
         {
           "letter": "B",
-          "text": "A Classic Load Balancer with sticky sessions turned on"
+          "text": "Partition the table by date, and filter on the date in queries"
         },
         {
           "letter": "C",
-          "text": "A Network Load Balancer with an Elastic IP address per zone"
+          "text": "Turn on S3 Transfer Acceleration for the bucket of the logs"
         },
         {
           "letter": "D",
-          "text": "A Gateway Load Balancer with an endpoint in each zone"
+          "text": "Convert the files to Apache Parquet with an AWS Glue job"
+        },
+        {
+          "letter": "E",
+          "text": "Assign provisioned capacity in Athena to the workgroup"
         }
       ],
-      "correctAnswer": "C",
+      "correctAnswer": "BD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Which load balancer works at layer 4?"
+          "content": "The query reads too many days and too many fields. Each needs its own remedy."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A Network Load Balancer passes on TCP and UDP connections, handles millions of them with low latency, and can have one Elastic IP address in each Availability Zone. An Application Load Balancer understands HTTP, HTTPS and gRPC, not a protocol of your own, and its addresses can change. A Gateway Load Balancer sends traffic through firewalls and similar appliances. A Classic Load Balancer is the previous generation and offers no fixed addresses."
+          "content": "Apache Parquet stores data by column, so a query reads five fields instead of 200. A table that is partitioned by date lets Athena read a single day instead of three years. One large gzip file per month makes things worse, because Athena can't split it between workers. Provisioned capacity helps when queries wait for their turn, but these start at once and would read just as much data. S3 Transfer Acceleration speeds up transfers over long distances, and here the bucket and Athena are in the same Region."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Set the Elastic IP addresses when you create the load balancer or add a subnet.</li><li>Cross-zone load balancing is off by default for this type. Each node then serves the targets in its own zone.</li><li>If you need fixed addresses and rules for HTTP, place an Application Load Balancer behind a Network Load Balancer as its target.</li></ul>"
+          "content": "<ul><li>With the price per query, Athena charges for the data it scans. Both changes therefore make the queries cheaper as well as faster.</li><li>Don't cut partitions too small. Many tiny files slow down queries, and Parquet's own row groups are 128 MB by default.</li><li>Partition projection works out the partitions from rules in the table's properties, so no one has to add each new day to the catalog.</li></ul>"
         }
       ],
       "tags": [
-        "Network Load Balancer",
-        "Elastic IP",
-        "Layer 4"
+        "Amazon Athena",
+        "AWS Glue",
+        "Data lake"
       ]
     },
     {
@@ -2127,49 +2151,53 @@
       "id": 44,
       "categoryRef": "cat-cost",
       "difficulty": "intermediate",
-      "title": "A Commitment That Allows Change",
-      "scenario": "A company spends a steady amount on Amazon EC2, AWS Fargate and AWS Lambda. Over the next year, it plans to move part of its instances to Graviton types and some applications from EC2 to Fargate. It also wants to open a second Region. It is willing to commit for one year to save money.",
-      "questionText": "Which option should it choose?",
+      "title": "A Steady Service and a Nightly Job",
+      "scenario": "A company runs a booking service on 40 Amazon EC2 instances day and night. On some days, which no one can predict, it needs up to 100 for a few hours. Customers notice each instance that stops without a long warning. At night, separate instances convert videos: this work saves its progress and can continue at any time before the next evening. The company can commit for one year, and will move to other instance families during that year.",
+      "questionText": "Which two purchases lower the cost without harming the service?",
       "choices": [
         {
           "letter": "A",
-          "text": "Standard Reserved Instances"
+          "text": "Spot Instances of several types for the nightly conversion of videos"
         },
         {
           "letter": "B",
-          "text": "EC2 Instance Savings Plans"
+          "text": "A Compute Savings Plan sized for the 40 instances of the booking service"
         },
         {
           "letter": "C",
-          "text": "On-Demand Capacity Reservations"
+          "text": "Spot Instances of several types for the 40 instances of the booking service"
         },
         {
           "letter": "D",
-          "text": "Compute Savings Plans"
+          "text": "A Compute Savings Plan sized for the peak of 100 instances of the booking service"
+        },
+        {
+          "letter": "E",
+          "text": "An EC2 Instance Savings Plan for the current family of the booking service"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "AB",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Which discount follows the usage across services, families and Regions?"
+          "content": "Which part of the use is certain for a year, and which part can bear an interruption?"
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Compute Savings Plans apply to EC2 regardless of family, size and Region, and to Fargate and Lambda. So the discount stays when the company changes its architecture. EC2 Instance Savings Plans give a higher discount but are tied to one instance family in one Region, and they don't cover Fargate or Lambda. Standard Reserved Instances are tied to EC2 in the same way. Capacity Reservations keep capacity available and give no discount by themselves."
+          "content": "A Compute Savings Plan for the 40 instances covers the use that is certain, and the discount stays when the instance family changes. Spot Instances suit the conversion of videos, because this work saves its progress and can continue later. A plan for the peak of 100 instances would be paid for every hour, although the peak lasts a few hours on some days. Spot Instances for the booking service could be taken back with two minutes' notice, and customers would notice. An EC2 Instance Savings Plan is tied to one family in one Region, and the company will leave this family during the year."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>The discounts go up to 66 percent for Compute and up to 72 percent for EC2 Instance Savings Plans.</li><li>Commit to the part of the usage that is there around the clock. Usage above it is billed at On-Demand prices.</li><li>For databases such as Aurora, RDS and DynamoDB, there are Database Savings Plans.</li></ul>"
+          "content": "<ul><li>The unpredictable part above 40 instances stays On-Demand. That costs more per hour, but only for the hours that are used.</li><li>An EC2 Instance Savings Plan gives a higher discount than a Compute Savings Plan. It pays off when family and Region are fixed.</li><li>With several instance types and zones, and the price-capacity-optimized strategy, Spot interruptions become rarer.</li></ul>"
         }
       ],
       "tags": [
         "Savings Plans",
-        "Fargate",
-        "Purchasing Options"
+        "Spot Instances",
+        "Cost optimization"
       ]
     },
     {
@@ -2224,50 +2252,54 @@
     {
       "id": 46,
       "categoryRef": "cat-cost",
-      "difficulty": "intermediate",
-      "title": "Popular Downloads",
-      "scenario": "A software company offers installation files in a public Amazon S3 bucket. They are between 200 MB and 2 GB in size and change once a month. Customers all over the world download 300 TB per month, mostly the same ten files. The cost of data transfer to the internet is too high, and downloads in Asia are slow.",
-      "questionText": "What should the architect recommend?",
+      "difficulty": "advanced",
+      "title": "Two Networks That Talk All Day",
+      "scenario": "A company connects 42 VPCs in one Region through AWS Transit Gateway and wants to keep this central routing for them. Two of the VPCs cause nearly all of the bill: servers in one read 300 TB per month from storage servers in the other. The two groups of servers run in different Availability Zones. Their work can be repeated at any time, so it may stop when a zone fails.",
+      "questionText": "Which two changes together remove the charges for this traffic?",
       "choices": [
         {
           "letter": "A",
-          "text": "Deliver the files through Amazon CloudFront, with the bucket as the origin"
+          "text": "Peer all 42 VPCs with each other, and delete the transit gateway"
         },
         {
           "letter": "B",
-          "text": "Turn on S3 Transfer Acceleration, and give the new address to customers"
+          "text": "Attach the two VPCs to a second transit gateway of their own"
         },
         {
           "letter": "C",
-          "text": "Turn on Requester Pays for the bucket, so that customers pay for transfers"
+          "text": "Peer the two VPCs, and route their traffic over the peering connection"
         },
         {
           "letter": "D",
-          "text": "Copy the files to a bucket in each Region with Cross-Region Replication"
+          "text": "Place both groups of servers in the same Availability Zone"
+        },
+        {
+          "letter": "E",
+          "text": "Spread both groups of servers evenly over three Availability Zones"
         }
       ],
-      "correctAnswer": "A",
+      "correctAnswer": "CD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Where should a file come from when thousands of people download it?"
+          "content": "Two things are charged per gigabyte here: a device on the way, and a border that the traffic crosses."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "CloudFront keeps the ten files in edge locations close to the customers. Transfers from S3 to CloudFront are free of charge, and delivery from the edge usually costs less than from S3, with lower prices for large volumes. Copies in each Region still cause the full transfer price, plus storage and replication, and customers have to find the nearest copy. Transfer Acceleration adds a fee. With Requester Pays, each customer needs an AWS account, so a public download is no longer possible."
+          "content": "With a peering connection between the two VPCs, the traffic no longer passes the transit gateway, which charges for each gigabyte. With both groups in the same Availability Zone, the traffic over the peering connection is free, while traffic between zones is charged. A second transit gateway charges the same price per gigabyte as the first. Peering all 42 VPCs would need 861 connections and end the central routing that the company wants to keep. Servers spread over three zones would still send most of their data across zones, and this work doesn't need to survive the failure of a zone."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Put the version number in the file name. Then new files are available at once, and no invalidation is needed.</li><li>A price class limits the edge locations that are used, which lowers the price and may raise the latency in some areas.</li><li>Close the bucket to the public, and allow the distribution through origin access control.</li></ul>"
+          "content": "<ul><li>In US East, a transit gateway costs $0.02 per GB sent to it, plus $0.05 per hour for each attached VPC.</li><li>The name us-east-1a can mean different zones in different accounts. Compare the zone IDs, such as use1-az1, when the VPCs belong to two accounts.</li><li>The route for the peer's address range has to be more specific than the route to the transit gateway. The longest matching prefix wins.</li></ul>"
         }
       ],
       "tags": [
-        "CloudFront",
-        "Data Transfer",
-        "Caching"
+        "AWS Transit Gateway",
+        "VPC peering",
+        "Data transfer"
       ]
     },
     {

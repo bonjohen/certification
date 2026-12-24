@@ -19,7 +19,7 @@ describe.each(banks)('explanations in %s', (bank) => {
       for (const h of q.hints) {
         for (const m of plain(h.content).matchAll(LIST)) {
           const names = m[1].match(/\b[A-D]\b/g);
-          const isAnswer = names.includes(q.correctAnswer);
+          const isAnswer = names.some((n) => q.correctAnswer.includes(n));
           const calledRight = /^\s*(?:is|are)\s+(?:the )?(?:correct|right)\b/.test(m[2]);
           const praised = /\b(?:correct|correctly|right)\b/.test(m[2]);
           if ((isAnswer && !praised) || (!isAnswer && calledRight)) {

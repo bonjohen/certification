@@ -11,13 +11,13 @@ const MINIMUM = 0.6;
 const words = (text) => new Set((text.replace(/<[^>]+>/g, '').toLowerCase().match(/[a-z0-9]{4,}/g) || []).map((w) => w.slice(0, 6)));
 
 export function supported(q) {
-  const why = words(q.hints.find((h) => h.level === 2).content.split(/(?<=[.!?])\s/).slice(0, 2).join(' '));
+  const why = words(q.hints.find((h) => h.level === 2).content.split(/(?<=[.!?])\s/).slice(0, 1 + q.correctAnswer.length).join(' '));
   const score = (choice) => {
     const own = words(choice.text);
     return own.size ? [...own].filter((w) => why.has(w)).length / Math.sqrt(own.size) : 0;
   };
-  const best = Math.max(...q.choices.map(score));
-  return score(q.choices.find((c) => c.letter === q.correctAnswer)) >= best;
+  const right = q.choices.filter((c) => q.correctAnswer.includes(c.letter)), wrong = q.choices.filter((c) => !right.includes(c));
+  return right.reduce((sum, c) => sum + score(c), 0) / right.length >= Math.max(...wrong.map(score));
 }
 const share = (questions) => questions.filter(supported).length / questions.length;
 
@@ -28,7 +28,7 @@ const banks = readdirSync('data')
 // Same rule as fingerprint() in scripts/refresh.py. After a deliberate change: python3 scripts/refresh.py seal <id>
 const prints = JSON.parse(readFileSync('tests/fixtures/answer-fingerprints.json', 'utf8'));
 const print = (q) => createHash('sha256')
-  .update(`${q.id}|${q.choices.find((c) => c.letter === q.correctAnswer).text}`).digest('hex').slice(0, 12);
+  .update(`${q.id}|${q.choices.filter((c) => q.correctAnswer.includes(c.letter)).map((c) => c.text).join('|')}`).digest('hex').slice(0, 12);
 
 describe.each(banks)('answer keys in %s', (bank) => {
   const { questions } = JSON.parse(readFileSync(join('data', bank), 'utf8'));
@@ -42,7 +42,9 @@ describe.each(banks)('answer keys in %s', (bank) => {
   });
 
   it('would fail this test if the keys were shifted', () => {
-    const shifted = questions.map((q) => ({ ...q, correctAnswer: 'BCDA'['ABCD'.indexOf(q.correctAnswer)] }));
+    const shifted = questions.map((q) => ({
+      ...q, correctAnswer: [...q.correctAnswer].map((l) => q.choices[(l.charCodeAt(0) - 64) % q.choices.length].letter).sort().join(''),
+    }));
     expect(share(shifted)).toBeLessThan(MINIMUM);
   });
 });

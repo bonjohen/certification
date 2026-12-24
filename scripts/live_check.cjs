@@ -3,7 +3,7 @@
 //   node scripts/live_check.cjs [base url]      default https://certification.johnboen.com
 // Input:   data/catalog.json, the banks, js/quiz-page.js of this checkout
 // Process: 1. every bank and the quiz script on the site equal the files here
-//          2. one question per provider and up to three with code tags: answer it, on a desktop and a phone width
+//          2. one question per provider and up to three each with code tags and with several right answers: answer it, on a desktop and a phone width
 // Output:  one line per problem; exit code 1 if there is any. Nothing is written.
 // Needs playwright, which isn't a dependency of the site: npm install --no-save playwright
 const { readFileSync } = require('node:fs');
@@ -31,7 +31,7 @@ async function answer(browser, exam, q, width) {
     await page.waitForSelector('.choice', { timeout: 15000 });
     const scenario = (await page.textContent('.scenario')).replace(/\s+/g, ' ').trim();
     if (scenario !== plain(q.scenario)) problems.push(`${where}: shows another scenario`);
-    await page.click(`.choice[data-letter="${q.correctAnswer}"]`);
+    for (const letter of q.correctAnswer) await page.click(`.choice[data-letter="${letter}"]`);
     await page.click('#next-btn');
     const mark = await page.textContent('.choice[data-state="correct"] .mark', { timeout: 5000 });
     if (mark !== 'Correct, your answer') problems.push(`${where}: the right answer isn't accepted`);
@@ -56,11 +56,14 @@ async function answer(browser, exam, q, width) {
   const tagged = exams.map((e) => [e.id, JSON.parse(readFileSync(`data/${e.provider}/${e.id}.json`, 'utf8')).questions
     .find((q) => TAG.test(q.scenario))]).filter(([, q]) => q).slice(0, 3);
 
+  const several = exams.map((e) => [e.id, JSON.parse(readFileSync(`data/${e.provider}/${e.id}.json`, 'utf8')).questions
+    .find((q) => q.correctAnswer.length > 1)]).filter(([, q]) => q).slice(0, 3);
+
   const browser = await chromium.launch();
-  for (const [exam, q] of [...picks, ...tagged]) for (const width of [1100, 360]) await answer(browser, exam, q, width);
+  for (const [exam, q] of [...picks, ...tagged, ...several]) for (const width of [1100, 360]) await answer(browser, exam, q, width);
   await browser.close();
 
   problems.forEach((p) => console.log(p));
-  console.log(`${base}: ${exams.length} banks compared, ${(picks.length + tagged.length) * 2} questions answered, ${problems.length} problems`);
+  console.log(`${base}: ${exams.length} banks compared, ${(picks.length + tagged.length + several.length) * 2} questions answered, ${problems.length} problems`);
   process.exit(problems.length ? 1 : 0);
 })();

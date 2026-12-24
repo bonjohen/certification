@@ -30,3 +30,7 @@ None.
 ## Review
 December 24, 2026, by a lighter model (Sonnet, low effort) without the key: 50 of 50 agree. Its one remark, on 11, supports the key.
 The facts listed above as not confirmed were not looked up again.
+
+## Questions with several right answers
+Added December 24, 2026 (S5 6). They replace the questions 6, 7, 15, 20, 29, 36, 42, 46, so notes above on these numbers are about the old ones. Blind check by Sonnet: 50 of 50. All eight were also read for a second pair that would work, and none was found.
+From knowledge, not looked up: 90 days of CloudTrail event history (42), session limits and the delay of long-term memory in AgentCore (29), the place of the metadata file (6), which vector stores have hybrid search (15), Flink writing to Feature Store, seen in an AWS blog with an older service (7).

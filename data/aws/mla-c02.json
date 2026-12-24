@@ -262,96 +262,106 @@
       "id": 6,
       "categoryRef": "cat-data",
       "difficulty": "intermediate",
-      "title": "The Mean Knew the Test Data",
-      "scenario": "A team standardizes 60 features. It computes the mean and standard deviation of the whole data set, transforms it, and then splits it into training and test data. A reviewer says that the test score can't be trusted.",
-      "questionText": "How should the team change the preparation?",
+      "title": "Lost Tables, Mixed Models",
+      "scenario": "A maker of pumps loads its PDF manuals into a custom knowledge base in Amazon Bedrock with the default parser. The pressure limits stand in tables and charts, and answers about them are wrong or missing. Answers also mix up the pumps, because the manuals of all 40 pump models use nearly the same words. Users pick their pump model in the application before they ask. The chunks of normal text are complete, with one step in each.",
+      "questionText": "Which two steps fix both problems?",
       "choices": [
         {
           "letter": "A",
-          "text": "Compute the statistics on the test data, and apply them to both parts before training"
+          "text": "Store the pump model as metadata of each file, and let each query filter on this value"
         },
         {
           "letter": "B",
-          "text": "Compute the statistics on the whole set, split it, and repeat this with new random seeds"
+          "text": "Embed the chunks again with an embedding model that has more dimensions"
         },
         {
           "letter": "C",
-          "text": "Split first, compute the statistics on the training data, and apply them to both parts"
+          "text": "Parse the manuals with a foundation model that also reads tables and charts"
         },
         {
           "letter": "D",
-          "text": "Split first, compute separate statistics for each part, and apply each to its own part"
+          "text": "Return more chunks for each query, so that the model sees more manuals"
+        },
+        {
+          "letter": "E",
+          "text": "Split the manuals into larger chunks, with more overlap between the neighbors"
         }
       ],
-      "correctAnswer": "C",
+      "correctAnswer": "AC",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Which data may the preparation learn from?"
+          "content": "One problem starts when the files are read. The other one starts when a search looks through all manuals."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The statistics have to come from the training data after the split, and are then applied to both parts unchanged. Otherwise the test data influences the preparation, and the score no longer shows how the model does on new data. Separate statistics give the same raw value two different meanings. New random seeds repeat the leak, and statistics from the test data make it worse."
+          "content": "A foundation model as the parser reads tables and charts, which the default parser doesn't handle because it only takes the text. The pump model as metadata lets each query filter on the pump that the user picked, so passages from other manuals stay out. Larger chunks don't help, because the text chunks are already complete, and a chart that was never read isn't in any chunk. More chunks for each query bring in even more passages from the wrong manuals. A new embedding model can't embed charts that the parser left out, and passages with nearly the same words still get nearly the same vectors."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Save the statistics with the model, so that inference uses the same numbers.</li><li>The same rule holds for filling gaps, for target encoding and for the selection of features.</li><li>In cross-validation, compute the statistics again inside each fold.</li></ul>"
+          "content": "<ul><li>Amazon Bedrock Data Automation is the other parser for tables, charts and figures. It's billed by page, while a foundation model is billed by tokens.</li><li>With one of these parsers, all PDF files in the data source go through it, even those with plain text. Put simple files in a data source of their own to save money.</li><li>For files in Amazon S3, the metadata is in a file next to the document, with the ending <code>.metadata.json</code>. Sync the data source after you add it.</li></ul>"
         }
       ],
       "tags": [
-        "Feature scaling",
-        "Data leakage"
+        "Bedrock Knowledge Bases",
+        "Parsing",
+        "Metadata filters"
       ]
     },
     {
       "id": 7,
       "categoryRef": "cat-data",
-      "difficulty": "intermediate",
-      "title": "Copies on Both Sides",
-      "scenario": "In a data set of machine readings, 1 percent of the rows are failures. An engineer copies the failure rows until both classes have the same size, and then splits the data at random into training and validation sets. Recall for failures is 99 percent in validation and 41 percent in production.",
-      "questionText": "What went wrong, and what fixes it?",
+      "difficulty": "advanced",
+      "title": "Fresh Counts and a Long Archive",
+      "scenario": "A shop sends 3,000 click events a second as JSON to Amazon Kinesis Data Streams. A fraud model reads its features from the online store of SageMaker Feature Store. It needs the number of clicks of each customer in the last 10 minutes, and this number may be just a few seconds old. For training, all raw events should also be in Amazon S3 as Parquet, where a delay of 15 minutes is fine. The team doesn't want to run servers.",
+      "questionText": "Which two steps meet both needs?",
       "choices": [
         {
           "letter": "A",
-          "text": "The two classes have the same size now, so copy the failure rows more often and train the model again"
+          "text": "Compute the counts with an AWS Glue job every hour, and write them to the online store"
         },
         {
           "letter": "B",
-          "text": "Copies of the same rows are in both sets, so split first and oversample the training set"
+          "text": "Deliver the raw events with Amazon Data Firehose, and convert them to Parquet"
         },
         {
           "letter": "C",
-          "text": "The validation set is too large, so move most of its rows into the training set"
+          "text": "Compute the counts with an Amazon Athena query on the files in S3 before each prediction"
         },
         {
           "letter": "D",
-          "text": "The model is too simple for the data, so add layers and train it for longer"
+          "text": "Deliver the raw events with a consumer application on Amazon EC2 that writes Parquet files"
+        },
+        {
+          "letter": "E",
+          "text": "Compute the counts with Amazon Managed Service for Apache Flink, and write them to the online store"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "BE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Where do the copies of one failure end up after a random split?"
+          "content": "The two needs have very different time limits. Look at what each path has to do with the events."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Because the rows were copied before the split, copies of the same failure are in the training set and in the validation set, and the model just recognizes them. Split first, and then oversample the training set alone. More copies make the overlap larger. A smaller validation set or a larger model doesn't remove the rows that both sets share."
+          "content": "Managed Service for Apache Flink computes the counts over a moving window while the events arrive, and writes them to the online store within seconds. Data Firehose delivers the raw events to Amazon S3 and can convert JSON to Parquet on the way, without servers to run. A Glue job every hour gives counts that are up to an hour old, but the model needs them within seconds. The files in S3 may be 15 minutes behind, so an Athena query on them misses the newest clicks. A consumer application on EC2 means servers, which the team doesn't want."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Leave the validation and test sets at the real class ratio, so that precision shows what production will see.</li><li>Class weights are an alternative without copies. In XGBoost, <code>scale_pos_weight</code> raises the weight of the rare class.</li><li>If several rows come from one machine, keep them in the same set. Otherwise the leak comes back in another form.</li></ul>"
+          "content": "<ul><li>Firehose takes the columns for the Parquet files from a table in the AWS Glue Data Catalog. The input has to be JSON.</li><li>Compute the training features with the same 10-minute window on the raw events. If training and live use count differently, the model gets numbers it has never seen.</li><li>The Flink application writes its results with the <code>PutRecord</code> call of Feature Store, for example through an AWS Lambda function.</li></ul>"
         }
       ],
       "tags": [
-        "Class imbalance",
-        "Dataset splitting"
+        "Managed Service for Apache Flink",
+        "Data Firehose",
+        "Streaming"
       ]
     },
     {
@@ -693,49 +703,54 @@
     {
       "id": 15,
       "categoryRef": "cat-model",
-      "difficulty": "basic",
-      "title": "Forty Columns and One Yes or No",
-      "scenario": "A telecom company wants to predict which customers will leave. It has 300,000 labeled rows with 40 numeric and categorical columns. The model has to answer in a few milliseconds, train at low cost and show which columns matter.",
-      "questionText": "Which approach should the team try first?",
+      "difficulty": "advanced",
+      "title": "The Exact Code and the Twentieth Place",
+      "scenario": "A support assistant uses a custom knowledge base in Amazon Bedrock on Amazon OpenSearch Serverless, with semantic search. A question about error code \"E-4417\" returns passages about similar codes, though one passage contains exactly this code. For other questions, the right passage is usually found, but at about place 20. The prompt has room for just five passages. The stored vectors have to stay as they are.",
+      "questionText": "Which two changes fix both faults?",
       "choices": [
         {
           "letter": "A",
-          "text": "XGBoost, a built-in algorithm of SageMaker AI"
+          "text": "Use a new embedding model with more dimensions, and index the passages again"
         },
         {
           "letter": "B",
-          "text": "K-means, a built-in algorithm of SageMaker AI"
+          "text": "Use a larger model for the answers, and keep the first five passages of the search"
         },
         {
           "letter": "C",
-          "text": "A foundation model with the rows in the prompt"
+          "text": "Retrieve 30 passages, and let a reranking model choose the best five"
         },
         {
           "letter": "D",
-          "text": "A convolutional network trained from scratch"
+          "text": "Use hybrid search, which looks for the exact words of the question as well as its meaning"
+        },
+        {
+          "letter": "E",
+          "text": "Retrieve 30 passages, and put all of them into the prompt in the order of their score"
         }
       ],
-      "correctAnswer": "A",
+      "correctAnswer": "CD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Look at the kind of data and at the labels."
+          "content": "One fault is about what the search can find. The other is about the order of what it has found."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "XGBoost is a strong first choice for labeled data in rows and columns: it trains quickly on CPUs, answers in milliseconds and reports the importance of each feature. It's a built-in algorithm of SageMaker AI, so no training code is needed. A foundation model would be slower and cost more for each prediction. A convolutional network is made for images, and K-means finds groups without using the labels."
+          "content": "Hybrid search also looks for the exact words of the question, so it finds the passage with the code E-4417, which looks like any other code to a semantic search. A reranking model compares the question with each of the 30 passages and chooses the best five, so a passage from place 20 can reach the prompt. All 30 passages don't fit, because the prompt has room for five. A new embedding model would need new vectors, and these have to stay as they are. A larger model for the answers still doesn't see the right passage, because it isn't among the first five."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Start with something simple, such as a logistic regression, as a baseline. It shows what the extra effort brings.</li><li>The importance of a feature shows its use in the model, not that it causes the result.</li><li>Most customers stay, so accuracy alone says little here. Look at precision and recall too.</li></ul>"
+          "content": "<ul><li>Reranking can't bring back a passage that the search didn't return. So first check that the right one is among the candidates.</li><li>Hybrid search depends on the vector store of a custom knowledge base. A managed knowledge base in Amazon Bedrock always uses hybrid search.</li><li>A reranking model adds a call with its own price and delay to each question. Test how many candidates you really need.</li></ul>"
         }
       ],
       "tags": [
-        "XGBoost",
-        "Algorithm selection"
+        "Hybrid search",
+        "Reranking",
+        "RAG"
       ]
     },
     {
@@ -935,48 +950,53 @@
       "id": 20,
       "categoryRef": "cat-model",
       "difficulty": "intermediate",
-      "title": "Too Large for One GPU",
-      "scenario": "A team wants to train a language model. The weights alone need more memory than one GPU has, even with a batch size of one and mixed precision. An instance with eight GPUs is available.",
-      "questionText": "Which approach makes the training possible?",
+      "title": "Waiting to Start, Waiting for Images",
+      "scenario": "An engineer improves a training script and starts about 15 On-Demand training jobs a day in SageMaker AI, a few minutes apart. Each uses the same role and one GPU instance of the same type with 16 vCPUs. Each job first waits several minutes for its instance. During training, the GPU is just 35 percent busy, because it waits for images that a single process decodes on one vCPU. The other vCPUs are idle.",
+      "questionText": "Which two steps remove both delays?",
       "choices": [
         {
           "letter": "A",
-          "text": "Gradient accumulation, which adds up several small batches"
+          "text": "Move the jobs to an instance type with a faster GPU and the same number of vCPUs"
         },
         {
           "letter": "B",
-          "text": "Early stopping, which ends the training after a few epochs"
+          "text": "Decode the images in the data loader with several worker processes"
         },
         {
           "letter": "C",
-          "text": "Data parallelism, which puts a full copy on each GPU"
+          "text": "Run the jobs on managed spot capacity, and save checkpoints to Amazon S3"
         },
         {
           "letter": "D",
-          "text": "Model parallelism, which splits the model across the GPUs"
+          "text": "Keep the instance in a managed warm pool after each job, for use by the next one"
+        },
+        {
+          "letter": "E",
+          "text": "Spread each job over two GPU instances, with a full copy of the model on each"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "BD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "What exactly doesn't fit, the batch or the model?"
+          "content": "Neither delay has to do with the speed of the GPU. Look at the time before the first step, and at the idle vCPUs."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Model parallelism splits the model across the GPUs, so that no single GPU has to hold all weights. With data parallelism, each GPU holds a full copy of the model, and this copy doesn't fit. Gradient accumulation lowers the memory for a batch, but the batch is already as small as it can be. Early stopping shortens the training and changes nothing about memory."
+          "content": "A managed warm pool keeps the instance after a job, so the next one with the same settings starts without the wait. Several worker processes in the data loader decode images on the idle vCPUs at the same time, so the GPU no longer waits for them. Spot capacity costs less, but each job still has to wait for an instance, and warm pools don't work with it. A second GPU instance also has to be started, and on each of them one process would still hold up the GPU. A faster GPU would just wait longer, because the images still arrive at the same speed."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Sharded data parallelism is a mix: the GPUs share the weights, gradients and optimizer states and still work on different data.</li><li>If the model does fit on one GPU, data parallelism is simpler and usually faster.</li><li>GPUs that share a model exchange data all the time. Fast connections between them matter a lot.</li></ul>"
+          "content": "<ul><li>The next job has to match the warm pool, for example in role, instance type, instance count, volume size and VPC settings. Otherwise it starts a new cluster.</li><li>A warm pool is billed while it waits. The keep-alive period is at most 60 minutes for each job, so choose it to fit the usual pause.</li><li>A warm pool also has a cache folder that survives between jobs. It can hold Python packages, so they don't have to be downloaded each time.</li></ul>"
         }
       ],
       "tags": [
-        "Distributed training",
-        "GPU memory"
+        "Warm pools",
+        "Data loading",
+        "Training time"
       ]
     },
     {
@@ -1368,48 +1388,53 @@
       "id": 29,
       "categoryRef": "cat-deploy",
       "difficulty": "intermediate",
-      "title": "Two Steps for Each Request",
-      "scenario": "A model expects 80 scaled numbers. The scaling code uses scikit-learn, and the model runs in a PyTorch container. Today each client application does the scaling, and two of them do it differently. Each request needs both steps, with low latency.",
-      "questionText": "What should the team deploy?",
+      "title": "Shared Tools and a Short Memory",
+      "scenario": "A travel company runs an agent on Amazon Bedrock AgentCore Runtime. Its booking functions are 12 AWS Lambda functions. Three more agents, built with other frameworks, should call the same functions through the Model Context Protocol (MCP). The functions have to stay in one place. Customers also complain: when they come back weeks later, the agent asks again for their favorite seat and meal. Within one conversation it remembers everything.",
+      "questionText": "Which two steps solve both problems?",
       "choices": [
         {
           "letter": "A",
-          "text": "A serial inference pipeline with both containers on one endpoint"
+          "text": "Add the Lambda functions as targets to a gateway in AgentCore Gateway"
         },
         {
           "letter": "B",
-          "text": "A batch transform job that scales the inputs before each request"
+          "text": "Use long-term memory in AgentCore Memory for the preferences of each customer"
         },
         {
           "letter": "C",
-          "text": "Two endpoints that each client application calls one after the other"
+          "text": "Use short-term memory in AgentCore Memory for the turns of each session"
         },
         {
           "letter": "D",
-          "text": "A multi-model endpoint with both artifacts in the same S3 folder"
+          "text": "Copy the Lambda functions as local tools into the image of each agent"
+        },
+        {
+          "letter": "E",
+          "text": "Raise the idle timeout of the sessions in AgentCore Runtime to its maximum"
         }
       ],
-      "correctAnswer": "A",
+      "correctAnswer": "AB",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The output of the first step is the input of the second, for each request."
+          "content": "Find one part that speaks MCP for existing functions, and one that keeps facts after a session has ended."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A serial inference pipeline runs the containers in order on one endpoint: the first scales the input, and the second makes the prediction. Clients send raw data in one call, and all of them get the same scaling. A multi-model endpoint picks one model per request and doesn't chain them. Two calls leave the order to the clients and add latency, and a batch job isn't made for single live requests."
+          "content": "AgentCore Gateway takes the Lambda functions as targets and offers them as MCP tools, so all four agents can call them in one place. Long-term memory extracts facts such as preferences from conversations and keeps them for later sessions. Copies in the image of each agent break the rule that the functions stay in one place. Short-term memory covers the turns within a single session, and there the agent already remembers everything. A longer idle timeout keeps a session open for hours at best, but the customers come back after weeks."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>A pipeline can have 2 to 15 containers. All of them run on the same instance, so there is little delay between them.</li><li>Fit the scaler during training, and deploy the saved object. This keeps training and inference the same.</li><li>You can use the same pipeline model for batch transform.</li></ul>"
+          "content": "<ul><li>The gateway gives the agents one combined list of tools. With many tools, its semantic search helps an agent to find the few that fit.</li><li>The gateway checks who calls it, for example with OAuth or IAM. It calls the Lambda functions with its own execution role, so give this role just the rights it needs.</li><li>Extraction into long-term memory needs time after a conversation. Don't expect a new preference to be there in the next second.</li></ul>"
         }
       ],
       "tags": [
-        "Inference pipeline",
-        "Preprocessing"
+        "AgentCore Gateway",
+        "AgentCore Memory",
+        "MCP"
       ]
     },
     {
@@ -1705,49 +1730,58 @@
     {
       "id": 36,
       "categoryRef": "cat-deploy",
-      "difficulty": "intermediate",
-      "title": "No Way to the Bucket",
-      "scenario": "For security reasons, SageMaker training jobs now run in private subnets of a VPC without internet access. Since then, they fail because they can't load the data from Amazon S3. The execution role is unchanged and has the right permissions. The company won't allow a way to the internet.",
-      "questionText": "What should the team add?",
+      "difficulty": "advanced",
+      "title": "Registered Here, Deployed There",
+      "scenario": "A company registers its models in SageMaker Model Registry in a tooling account. A pipeline in the production account should create endpoints from them, but gets \"access denied\". The model artifacts are in Amazon S3 and the inference image is in a private Amazon ECR repository, both in the tooling account. The pipeline's role already has the IAM permissions on its side, and the KMS key allows it to decrypt. Copies of models and shared credentials are forbidden.",
+      "questionText": "Which three steps in the tooling account are needed?",
       "choices": [
         {
           "letter": "A",
-          "text": "A gateway VPC endpoint for Amazon S3, with a route in the subnets"
+          "text": "Create an access key for a user, and store it in the production account"
         },
         {
           "letter": "B",
-          "text": "A second execution role, with full access to Amazon S3"
+          "text": "Allow the production account in the policy of the ECR repository"
         },
         {
           "letter": "C",
-          "text": "A NAT gateway, with an outbound rule in the security group"
+          "text": "Allow the production account in a resource policy on the model package group"
         },
         {
           "letter": "D",
-          "text": "An internet gateway, with a public IP address for each instance"
+          "text": "Copy each approved model to a second registry in the production account"
+        },
+        {
+          "letter": "E",
+          "text": "Allow the production account in the policy of the S3 bucket"
+        },
+        {
+          "letter": "F",
+          "text": "Connect the VPCs of the two accounts with a peering connection"
         }
       ],
-      "correctAnswer": "A",
+      "correctAnswer": "BCE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The permissions are fine. What about the path in the network?"
+          "content": "Access between accounts needs a yes from both sides. Which resources does the deployment read?"
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A gateway VPC endpoint gives the subnets a route to Amazon S3 without the internet. Jobs in a VPC use the network of its subnets, and without such a route they can't reach the bucket. An internet gateway and a NAT gateway both open a way to the internet, which the company forbids. More rights in the role don't help when the request never arrives."
+          "content": "The policy on the model package group lets the production account read the model versions and create a model from them. The policy of the ECR repository lets it pull the inference image. The policy of the S3 bucket lets it read the model artifacts. An access key of a user is a shared credential, which is forbidden. A second registry would hold copies of the models, which are forbidden too. A peering connection opens a network path, but the error is about permissions."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>A policy on the endpoint can limit it to certain buckets, and a bucket policy can accept just this endpoint.</li><li>Other services, such as CloudWatch Logs or Amazon ECR, need interface endpoints.</li><li>For distributed training, the security group must allow traffic between its own members.</li></ul>"
+          "content": "<ul><li>If the artifacts are encrypted, use a customer managed KMS key. The other account needs a grant or a key policy to decrypt with it, as it has in this case.</li><li>The examples in the AWS documentation allow <code>s3:*</code> and <code>ecr:*</code>. For production, narrow this to the actions for reading.</li><li>One registry for all stages keeps versions and approvals in one place. Production then deploys exactly the version that was approved.</li></ul>"
         }
       ],
       "tags": [
-        "Amazon VPC",
-        "SageMaker training"
+        "Model Registry",
+        "Cross-account access",
+        "Resource policies"
       ]
     },
     {
@@ -1994,48 +2028,53 @@
       "id": 42,
       "categoryRef": "cat-operate",
       "difficulty": "intermediate",
-      "title": "A GPU With Nothing to Do",
-      "scenario": "A small XGBoost model runs on an endpoint with the instance type ml.g5.xlarge. The GPU utilization is below 2 percent, the CPU is at 30 percent, and the latency is well below the limit. The team wants to lower the cost without losing speed.",
-      "questionText": "What should the team do?",
+      "title": "Two Questions From the Auditor",
+      "scenario": "An insurer calls models in Amazon Bedrock with the Converse API on the <code>bedrock-runtime</code> endpoint. Nothing has been set up for audits. From now on, an auditor wants to be able to look up two things for two years: the full text of each prompt and answer, and who changed the settings of a guardrail, and when.",
+      "questionText": "Which two steps meet both requests?",
       "choices": [
         {
           "letter": "A",
-          "text": "Move to an AWS Trainium instance, because it's made for machine learning"
+          "text": "Turn on model invocation logging in Amazon Bedrock, with an S3 bucket as the target"
         },
         {
           "letter": "B",
-          "text": "Move to a larger GPU instance, so that each request ends sooner than now"
+          "text": "Look up both in the event history of AWS CloudTrail when the auditor asks for them"
         },
         {
           "letter": "C",
-          "text": "Keep the instance type, and add a second one to spread the requests"
+          "text": "Create a dashboard in Amazon CloudWatch with the calls and tokens of each model"
         },
         {
           "letter": "D",
-          "text": "Load test CPU instance types, and move to the cheapest that meets the limit"
+          "text": "Create an AWS CloudTrail trail that stores management events in S3"
+        },
+        {
+          "letter": "E",
+          "text": "Turn on AWS CloudTrail data events for the <code>ApplyGuardrail</code> calls of the application"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "AD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Which part of the instance is the team paying for without using it?"
+          "content": "One request is about the content of calls. The other is about changes to a resource."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Small tree models run well on CPU instances, so a load test shows which is the cheapest type that still meets the latency limit. The team pays for a GPU that does almost nothing. A larger GPU instance costs more and would be even less busy. Trainium is built for deep learning, and a second instance doubles the cost."
+          "content": "Model invocation logging stores the full request and response of each Converse call, which covers the text of prompts and answers. A CloudTrail trail stores management events in S3 for as long as needed, and a change to a guardrail is such an event, with the identity and the time. The event history of CloudTrail goes back just 90 days, not two years, and doesn't hold the text of the answers. Data events for <code>ApplyGuardrail</code> show the use of a guardrail, not changes to its settings. A dashboard shows numbers of calls and tokens, but no text and no names."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>SageMaker Inference Recommender can run such load tests on several instance types.</li><li>AWS Inferentia suits deep learning models with steady traffic. The model has to be compiled for it.</li><li>Look at the cost per 1,000 predictions, not at the price per hour. A faster instance can be cheaper in the end.</li></ul>"
+          "content": "<ul><li>Model invocation logging is off by default, and you turn it on for each Region. The bucket has to be in the same account and Region.</li><li>It covers calls on the <code>bedrock-runtime</code> endpoint. Calls through <code>bedrock-mantle</code> aren't logged this way.</li><li>The logs hold the original input, even if a guardrail masks personal data in the answer. So limit who can read the bucket, and set a lifecycle rule for the end of the two years.</li></ul>"
         }
       ],
       "tags": [
-        "Instance selection",
-        "Cost"
+        "Invocation logging",
+        "CloudTrail",
+        "Audit"
       ]
     },
     {
@@ -2186,48 +2225,53 @@
       "id": 46,
       "categoryRef": "cat-operate",
       "difficulty": "intermediate",
-      "title": "Not Authorized to Pass the Role",
-      "scenario": "A data scientist may call <code>sagemaker:CreateTrainingJob</code>. The call names the execution role \"TrainRole\", which can read the training data. It fails with the message that the user is not authorized to perform <code>iam:PassRole</code>.",
-      "questionText": "What is the right fix with the fewest rights?",
+      "title": "Invented Fees and Private Numbers",
+      "scenario": "A bank's assistant answers single questions from passages that it retrieves. Tests show two faults. Some answers name fees that aren't in the passages. Others repeat private phone numbers of employees, which do stand in the passages. The passages can't be changed. Customers may ask about fees, and an answer with a phone number should still appear, just without the number. A guardrail in Amazon Bedrock already filters hate, violence and prompt attacks.",
+      "questionText": "Which two additions to the guardrail fix both faults?",
       "choices": [
         {
           "letter": "A",
-          "text": "Allow <code>iam:*</code> for this user on all resources of the account"
+          "text": "A sensitive information filter that blocks answers with phone numbers"
         },
         {
           "letter": "B",
-          "text": "Allow <code>iam:PassRole</code> for this user on the TrainRole, for SageMaker AI"
+          "text": "A denied topic for fees, with some typical questions as examples"
         },
         {
           "letter": "C",
-          "text": "Allow <code>iam:PassRole</code> for the TrainRole on all roles of the account"
+          "text": "A higher strength of the content filters for hate and violence in answers"
         },
         {
           "letter": "D",
-          "text": "Allow the user to read the training data in S3 with an own policy"
+          "text": "A contextual grounding check that compares each answer with the passages"
+        },
+        {
+          "letter": "E",
+          "text": "A sensitive information filter that masks phone numbers in answers"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "DE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Who needs the missing right, and for which role?"
+          "content": "For each fault, ask what the guardrail has to compare or detect, and what should happen to the answer then."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The user hands the TrainRole to SageMaker AI, and for this the user needs <code>iam:PassRole</code> on exactly this role. A condition on the service limits it further, so that the role can be passed to SageMaker AI and nothing else. All IAM actions would let the user grant any right. The TrainRole isn't the one that passes a role, and reading the data was never the problem."
+          "content": "The contextual grounding check compares each answer with the passages and stops fees that aren't in them. A sensitive information filter that masks phone numbers replaces them with a placeholder, and the rest of the answer still appears. If the filter blocks instead, the customer loses the whole answer, which the bank doesn't want. A denied topic for fees would also stop the correct answers about fees, and customers may ask about them. The content filters look for things like hate and violence, so a higher strength finds neither invented fees nor phone numbers."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>The condition key is <code>iam:PassedToService</code>, with the value <code>sagemaker.amazonaws.com</code>.</li><li>The right to pass any role is dangerous: a user could start a job with an administrator role and use its rights.</li><li>The trust policy of the role must also allow SageMaker AI to assume it. If that is missing, the error is a different one.</li></ul>"
+          "content": "<ul><li>The threshold of the grounding check goes from 0 to 0.99. A higher one stops more invented facts, but also more good answers, so test it with real questions.</li><li>The application has to mark the passages as the grounding source and the question as the query. Without this, the check has nothing to compare with.</li><li>Sensitive information filters check text. They don't check the inputs and results of tool calls, so protect these in another way.</li></ul>"
         }
       ],
       "tags": [
-        "IAM",
-        "Least privilege"
+        "Bedrock Guardrails",
+        "Contextual grounding",
+        "Personal data"
       ]
     },
     {

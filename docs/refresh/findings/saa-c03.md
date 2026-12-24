@@ -33,3 +33,8 @@ Blind answers agree with the key on 50 of 50. All 50 explanations read, and the 
 - 25 left out that the receiving vault needs a customer managed key too.
 
 Not checked: IAM Identity Center with SCIM (3), Cognito (8), GuardDuty plans (15), EFS (26), prices of CloudFront (46).
+
+## Questions with several right answers
+Added December 24, 2026 (S5 6). They replace the questions 5, 12, 16, 26, 32, 37, 44, 46, so notes above on these numbers are about the old ones. Blind check by Sonnet: 50 of 50. All eight were also read for a second pair that would work, and none was found.
+From knowledge, not looked up: placement groups (26), no ACM certificate on RDS (5), WAF counting by IP address (32), Transfer Acceleration (37), EFS mount targets (26), zone IDs and the longest prefix (46), the two-minute notice for Spot (44).
+Question 12 here and question 21 in DVA-C03 are about the same case (a KMS key in another account).

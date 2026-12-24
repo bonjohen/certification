@@ -28,3 +28,7 @@ None.
 ## Review
 December 24, 2026, by a lighter model (Sonnet, low effort) without the key: 50 of 50 agree, no doubts.
 The facts listed above as not confirmed were not looked up again.
+
+## Questions with several right answers
+Added December 24, 2026 (S5 6). They replace the questions 4, 6, 20, 21, 31, 33, 42, 44, so notes above on these numbers are about the old ones. Blind check by Sonnet: 50 of 50. All eight were also read for a second pair that would work, and none was found.
+From knowledge, not looked up: digests in Amazon ECR (31), that a bucket policy can't grant KMS rights (21), what Inspector and S3 Inventory don't look into (20), the FIFO window in practice (6), RDS Proxy use outside of the handler (44).

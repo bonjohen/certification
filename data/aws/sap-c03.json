@@ -166,50 +166,53 @@
     {
       "id": 4,
       "categoryRef": "cat-design",
-      "difficulty": "intermediate",
-      "title": "Busy Queue, Bored Processors",
-      "scenario": "Worker tasks on Amazon ECS with AWS Fargate take jobs from an Amazon SQS queue. Each job waits most of its time for an external service. The service scales with target tracking on CPU at 60 percent. The queue grows for hours, but CPU stays at 15 percent and no tasks are added.",
-      "questionText": "Which scaling signal should the team use?",
+      "difficulty": "advanced",
+      "title": "The Part Number It Can't Find",
+      "scenario": "A machine maker runs an assistant on Amazon Bedrock Knowledge Bases, with Amazon OpenSearch Serverless as the vector store and semantic search. Questions in plain words work well. For an exact part number, the right passage is missing even among the first 50 results, although the number is in its text. Dealers also get answers from documents for employees, and such text must not even reach the model. A metadata file names the audience of each document, and new parts appear daily.",
+      "questionText": "Which two changes solve these problems?",
       "choices": [
         {
           "letter": "A",
-          "text": "The total number of messages in the queue"
+          "text": "Tell the model in the prompt not to quote employee documents to dealers"
         },
         {
           "letter": "B",
-          "text": "The average CPU use, with a target of 14 percent"
+          "text": "Set the search type to hybrid, so that it also searches the raw text"
         },
         {
           "letter": "C",
-          "text": "The average memory use of all running tasks"
+          "text": "Fine-tune the model on the parts list, with a new run each month"
         },
         {
           "letter": "D",
-          "text": "The number of waiting messages per running task"
+          "text": "Filter each query by audience, with the value taken from the login"
+        },
+        {
+          "letter": "E",
+          "text": "Add a reranker model, so that the 50 results get a better order"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "BD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The signal should fall when tasks are added, and it should show the work that waits."
+          "content": "One problem is about what is found. The other is about who may see it."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The number of messages per running task shows how much work waits for each worker. It falls when tasks are added, so target tracking can hold it at a fixed value. CPU and memory don't show the backlog here, because the tasks spend their time waiting. The total number of messages says nothing about whether the present number of tasks can handle them in time."
+          "content": "Hybrid search also searches the raw text, so it finds an exact part number that has little meaning as a vector. A filter on the audience, set from the login, leaves out employee documents before any text goes to the model. A reranker only sorts what was found, and the passage isn't among the 50 results. An instruction in the prompt comes too late, because the text has already reached the model. A model that is tuned monthly doesn't know the parts that appear daily, and it still wouldn't separate the audiences."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Work out the target from the acceptable delay: with 10 seconds per job and a delay of 5 minutes, one task may have 30 messages waiting.</li><li>Set a maximum number of tasks that the external service can take. Otherwise scaling moves the problem there.</li><li>Protect tasks that are in the middle of a long job with ECS task scale-in protection.</li></ul>"
+          "content": "<ul><li>Hybrid search in Knowledge Bases works with OpenSearch Serverless, Amazon RDS and MongoDB, and needs a filterable text field. With other stores, the query falls back to semantic search.</li><li>For files in Amazon S3, the metadata is in a file next to the document, named like the document with <code>.metadata.json</code> at the end.</li><li>Set the filter in your own backend. If the browser sends the audience, a dealer can change it.</li></ul>"
         }
       ],
       "tags": [
-        "Amazon ECS",
-        "Amazon SQS",
-        "Auto scaling"
+        "Amazon Bedrock",
+        "RAG"
       ]
     },
     {
@@ -362,48 +365,52 @@
       "id": 8,
       "categoryRef": "cat-design",
       "difficulty": "intermediate",
-      "title": "Large Scans, Now and Then",
-      "scenario": "A clinic group sends 3D scans of about 400 MB to a model of its own on Amazon SageMaker AI. One scan takes 20 minutes to process. Between 5 and 40 scans arrive each day, at any hour, and a result is needed within about an hour. When no scan is waiting, no instance should be billed.",
-      "questionText": "Which kind of inference fits best?",
+      "title": "The Report That Doesn't Show Up",
+      "scenario": "The machines of a plant write measurements to an old file server over SMB. The server has to go, but the machines can't use anything other than SMB. They need fast access to recent files, which would fill a small disk. An analysis on AWS must read each file as an object in Amazon S3. It writes its reports straight into the same bucket, and the plant must see them in its share within an hour.",
+      "questionText": "Which two steps together meet these needs?",
       "choices": [
         {
           "letter": "A",
-          "text": "A real-time endpoint with a scaling policy on the use of the CPU"
+          "text": "Turn on the automated cache refresh of the share, with a time of 30 minutes"
         },
         {
           "letter": "B",
-          "text": "An asynchronous endpoint that scales down to zero instances"
+          "text": "Run an Amazon S3 File Gateway in the plant, with an SMB share for the bucket"
         },
         {
           "letter": "C",
-          "text": "A serverless endpoint with provisioned concurrency"
+          "text": "Run a Volume Gateway in the plant, with cached volumes for the machines"
         },
         {
           "letter": "D",
-          "text": "A batch transform job that starts once per night"
+          "text": "Copy the reports to the plant each night, with an AWS DataSync task"
+        },
+        {
+          "letter": "E",
+          "text": "Give the gateway a cache disk that is large enough for the whole bucket"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "AB",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Three numbers decide: the size, the time per scan, and the time to the result."
+          "content": "The gateway keeps its own list of what is in the bucket. Who tells it about a file that came from elsewhere?"
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "An asynchronous endpoint puts requests in a queue, and it can scale down to zero instances when the queue is empty. It takes payloads of up to 1 GB from Amazon S3 and up to one hour of processing. Real-time and serverless endpoints are made for small payloads and answers within seconds to a few minutes. A nightly batch job delivers its results too late."
+          "content": "An S3 File Gateway offers the bucket as an SMB share, stores each file as an object and keeps recent files close to the machines. The automated cache refresh makes the share show reports that were written straight into the bucket, which the gateway doesn't notice by itself. A Volume Gateway offers block volumes, not an SMB share, and the analysis couldn't read the files as objects. A larger cache disk doesn't help, because the list of files is old, not the space short. A copy each night is too late for reports that are needed within an hour."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>The caller gets the place of the result right away. Amazon SNS can tell it when the result is there.</li><li>Scaling up from zero takes some minutes, because an instance has to start and load the model. Include that in the hour.</li><li>Scale on the backlog per instance, and add a rule that starts the first instance when a request is waiting.</li></ul>"
+          "content": "<ul><li>The refresh starts when someone opens a folder whose time has run out. It covers that folder, not the ones below it.</li><li>Access to a folder waits while it is refreshed. Choose the longest time that the plant can accept.</li><li>The <code>RefreshCache</code> API does the same on request. AWS advises against starting it from S3 events for each object, because one refresh has to finish before the next.</li></ul>"
         }
       ],
       "tags": [
-        "SageMaker AI",
-        "Inference"
+        "AWS Storage Gateway",
+        "Hybrid Storage"
       ]
     },
     {
@@ -799,49 +806,52 @@
       "id": 17,
       "categoryRef": "cat-security",
       "difficulty": "advanced",
-      "title": "Developers Who Create Roles",
-      "scenario": "Developers should create the IAM roles for their Lambda functions themselves, without a ticket. The security team fears that a developer creates a role with administrator rights, assigns it to a function and so gets more rights than intended.",
-      "questionText": "How can the team allow this safely?",
+      "title": "Filters That Filter Nothing",
+      "scenario": "A company lists the tables of its data lake in the AWS Glue Data Catalog. It registered the Amazon S3 bucket with AWS Lake Formation, and gave each analyst the rows of one country through data filters. The filters pick the right rows. Yet in Amazon Athena, analysts still see the rows of all countries. Some also download whole files from the bucket, with rights from an old IAM policy.",
+      "questionText": "Which two steps make the filters effective?",
       "choices": [
         {
           "letter": "A",
-          "text": "Allow <code>iam:CreateRole</code> on condition that a given permissions boundary is attached"
+          "text": "Take <code>lakeformation:GetDataAccess</code> out of the analysts' IAM policies"
         },
         {
           "letter": "B",
-          "text": "Allow <code>iam:CreateRole</code>, and deny attaching the policy <code>AdministratorAccess</code> with an SCP"
+          "text": "Take the access to the bucket out of the IAM policies of the analysts"
         },
         {
           "letter": "C",
-          "text": "Attach a permissions boundary to the developers, and allow <code>iam:CreateRole</code> without a condition"
+          "text": "Encrypt the bucket with a KMS key that the analysts are allowed to use"
         },
         {
           "letter": "D",
-          "text": "Allow <code>iam:CreateRole</code>, and let IAM Access Analyzer report roles with unused rights"
+          "text": "Revoke what the group <code>IAMAllowedPrincipals</code> may do on the tables"
+        },
+        {
+          "letter": "E",
+          "text": "Create the filters again, with a list of columns for each country"
         }
       ],
-      "correctAnswer": "A",
+      "correctAnswer": "BD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The limit has to stick to the new role, not to the person who creates it."
+          "content": "There are two ways around the filters: one through the catalog, and one that doesn't touch the catalog at all."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The condition <code>iam:PermissionsBoundary</code> allows a new role when the given permissions boundary is attached to it. The boundary is the most that the role can ever do, whatever policies the developer adds. A boundary on the developers limits them, but not the roles that they create. Without <code>AdministratorAccess</code>, a developer can still write a policy with the same rights. A report comes when the role already exists."
+          "content": "The group <code>IAMAllowedPrincipals</code> still has full rights on the tables, so everyone whom IAM allows sees all rows, until you revoke them. Access to the bucket in the IAM policies lets analysts read whole files without asking Lake Formation, so it has to go too. The right <code>lakeformation:GetDataAccess</code> must stay, because Athena needs it to get data for the analyst. New filters change nothing, because the present ones pick the right rows. A KMS key that the analysts may use doesn't keep them from any file."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Also deny the developers the right to remove the boundary, and to change the policy that serves as boundary.</li><li>Limit <code>iam:PassRole</code> to roles under a certain path, so that developers can't use older roles with more rights.</li><li>A boundary gives no rights. The role still needs a policy that allows its actions.</li></ul>"
+          "content": "<ul><li>New databases and tables get the same open group by default. Turn off this setting in Lake Formation, or the hole comes back with the next table.</li><li>Revoking the group can stop ETL jobs that depended on it. Give their roles rights in Lake Formation first.</li><li>Hybrid access mode lets you bring users under Lake Formation step by step, while others go on with IAM.</li></ul>"
         }
       ],
       "tags": [
-        "Permissions boundary",
-        "IAM",
-        "Least privilege"
+        "AWS Lake Formation",
+        "Data Access"
       ]
     },
     {
@@ -944,50 +954,53 @@
     {
       "id": 20,
       "categoryRef": "cat-security",
-      "difficulty": "intermediate",
-      "title": "Keys That AWS Can't Touch",
-      "scenario": "A payment company moves an application to AWS. The application creates and uses its keys through the PKCS#11 interface. A regulator demands hardware security modules that are used by this company alone, with users and keys that AWS can't access. The company closes its data centers this year.",
-      "questionText": "Which solution fits?",
+      "difficulty": "advanced",
+      "title": "Stolen From the Metadata Service",
+      "scenario": "A flaw in a web application let an intruder read the credentials of the instance role through version 1 of the instance metadata service. The intruder now calls AWS APIs from home, from changing addresses, and the credentials are valid for hours. The servers run in an Auto Scaling group and need the role to work. The account has no IAM users. The flaw in the code can't be repaired until next week.",
+      "questionText": "Which two steps stop the misuse and prevent the same theft tomorrow?",
       "choices": [
         {
           "letter": "A",
-          "text": "AWS KMS with key material that the company imports"
+          "text": "Require version 2 of the metadata service on all of the instances"
         },
         {
           "letter": "B",
-          "text": "An AWS CloudHSM cluster in the company's VPC"
+          "text": "Remove the role from the instances, and wait until the flaw is repaired"
         },
         {
           "letter": "C",
-          "text": "AWS Secrets Manager with a customer managed key"
+          "text": "Block the addresses of the intruder, with a network ACL on the subnets"
         },
         {
           "letter": "D",
-          "text": "AWS KMS with an external key store in a data center"
+          "text": "Deny all role sessions issued before now, and replace the instances"
+        },
+        {
+          "letter": "E",
+          "text": "Rotate the access keys of all users, and delete the ones not in use"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "AD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Check the interface, the owner of the hardware, and the place."
+          "content": "One step is for the credentials that are already gone. The other is for the next attempt."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "AWS CloudHSM gives the company a cluster of hardware security modules for itself, in its own VPC, and offers PKCS#11. The company manages the users and keys, and AWS has no access to them. AWS KMS has an API of its own instead of PKCS#11, and its modules serve many customers, also for imported keys. An external key store needs modules outside of AWS, and the data centers are closing. Secrets Manager stores secrets, but isn't a security module."
+          "content": "A deny for all role sessions issued before now makes the stolen credentials useless, and replaced instances get new sessions that work. Version 2 of the metadata service needs a session token from a separate PUT request, which such a flaw usually can't send, so the next theft fails. Without the role, the application stops, and the credentials that were already issued stay valid. There are no users in this account, so there are no access keys to rotate. The intruder calls the public AWS APIs from home, so a network ACL on the subnets never sees this traffic."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>AWS can't restore a lost password for the modules' users. Plan for this with several administrators.</li><li>Use at least two modules in different Availability Zones. A cluster with a single one has no failover.</li><li>An AWS KMS custom key store can sit on a CloudHSM cluster. AWS services can then use keys from modules that belong to you.</li></ul>"
+          "content": "<ul><li>In the IAM console, the button to revoke active sessions adds this deny. It uses the condition key <code>aws:TokenIssueTime</code>.</li><li>The CloudWatch metric <code>MetadataNoToken</code> counts calls with version 1. Look at it first to find software that would fail.</li><li>You can require version 2 on running instances without a restart. Set it in the launch template and as the account's default too, or new instances may bring version 1 back.</li></ul>"
         }
       ],
       "tags": [
-        "AWS CloudHSM",
-        "AWS KMS",
-        "Compliance"
+        "Incident Response",
+        "IAM Roles"
       ]
     },
     {
@@ -1576,50 +1589,53 @@
     {
       "id": 33,
       "categoryRef": "cat-cost",
-      "difficulty": "advanced",
-      "title": "The Tag That Nobody Sets",
-      "scenario": "A tag policy in AWS Organizations lists the allowed values for the tag CostCenter. Wrong values no longer appear. But each week, people start EC2 instances and create volumes in the console and with scripts, without any such tag. A fifth of the cost can't be assigned to anyone.",
-      "questionText": "How can the company stop this at the source?",
+      "difficulty": "intermediate",
+      "title": "Paying for Data No One Sees",
+      "scenario": "A company pays for 900 TB in one Amazon S3 bucket, but the list of files adds up to 300 TB. Amazon S3 Storage Lens shows 250 TB of incomplete multipart uploads and 350 TB of noncurrent versions. All current files are kept for ten years, and any of them may be needed within milliseconds. A file that was overwritten by mistake must be recoverable for 30 days.",
+      "questionText": "Which two changes remove the hidden cost?",
       "choices": [
         {
           "letter": "A",
-          "text": "Assign the untagged cost to a default team with a cost category"
+          "text": "A lifecycle rule that moves current versions to S3 Glacier Flexible Retrieval"
         },
         {
           "letter": "B",
-          "text": "Activate the CloudFormation hook for required tags in each account"
+          "text": "A lifecycle rule that aborts incomplete multipart uploads after 7 days"
         },
         {
           "letter": "C",
-          "text": "Turn on enforcement for these resource types in the tag policy"
+          "text": "Versioning suspended for the bucket, so that no new versions are kept"
         },
         {
           "letter": "D",
-          "text": "Deny the creation without this tag with a service control policy"
+          "text": "A lifecycle rule that expires current versions after 365 days"
+        },
+        {
+          "letter": "E",
+          "text": "A lifecycle rule that expires noncurrent versions after 30 days"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "BE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "A wrong value and a missing tag are two different cases."
+          "content": "Two kinds of data make up the 600 TB that the list doesn't show. Each needs its own rule."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A service control policy can deny the creation of a resource when the tag is missing from the request, whether it comes from the console or a script. The condition checks that <code>aws:RequestTag/CostCenter</code> isn't null. Enforcement in a tag policy refuses wrong values, but a request without the tag passes. The hook checks CloudFormation stacks, not instances that are started by hand. A cost category sorts the cost afterwards and stops nothing."
+          "content": "Aborting incomplete multipart uploads after 7 days deletes the parts of uploads that never finished, which are 250 TB. Expiring noncurrent versions after 30 days deletes most of the other 350 TB, and keeps an overwritten file for as long as the company asks. Suspending versioning doesn't delete the versions that exist, and a file overwritten later couldn't be recovered. Expiring current versions after 365 days breaks the rule to keep files for ten years. S3 Glacier Flexible Retrieval takes minutes to hours to give back a file, not milliseconds."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Instances and volumes are created in one call. The policy has to name both types of resources.</li><li>Not each service can take tags at creation. For the rest, let an AWS Config rule find untagged resources.</li><li>Test the policy in one OU. Auto Scaling groups and other services that create instances need the tag in their templates.</li></ul>"
+          "content": "<ul><li>In a bucket with versioning, a delete adds a marker and frees no space. The old data goes when noncurrent versions expire.</li><li>A lifecycle rule can also keep a number of newer noncurrent versions, however old they are.</li><li>AWS suggests 7 days as a starting point for incomplete uploads. Choose more if a real upload can take longer.</li></ul>"
         }
       ],
       "tags": [
-        "Tagging",
-        "SCP",
-        "Cost allocation"
+        "Amazon S3",
+        "Storage Cost"
       ]
     },
     {
@@ -1721,49 +1737,53 @@
     {
       "id": 36,
       "categoryRef": "cat-resilience",
-      "difficulty": "intermediate",
-      "title": "A Monolith Bit by Bit",
-      "scenario": "An online shop runs as one large application behind an Application Load Balancer. The company wants to split it into services over two years, starting with the search. The shop must stay open, users should keep the same address, and each step must be easy to undo.",
-      "questionText": "How should the team proceed?",
+      "difficulty": "advanced",
+      "title": "The Rehearsal That Broke the Database",
+      "scenario": "A company runs an Amazon Aurora global database in two Regions, and the VPCs of both are connected. Twice a year, it moves the writer to the other Region as a rehearsal, while both Regions are healthy. The team detaches the second cluster and promotes it. Last time, this lost some orders, and the global database had to be built again. Afterwards, the application kept writing to the old cluster until someone changed its settings.",
+      "questionText": "Which two changes fix the rehearsal?",
       "choices": [
         {
           "letter": "A",
-          "text": "Send the path of the search to a new service, and leave all else on the old one"
+          "text": "Restore the second cluster from a snapshot before each rehearsal"
         },
         {
           "letter": "B",
-          "text": "Rebuild the shop as services in a second account, and move the DNS name when all is ready"
+          "text": "Move the writer with a switchover of the global database"
         },
         {
           "letter": "C",
-          "text": "Split the database into one for each future service, and change the application after that"
+          "text": "Move the writer with a failover that allows data loss"
         },
         {
           "letter": "D",
-          "text": "Move the shop into one large container, and start more copies of it when load rises"
+          "text": "Let the application connect through an RDS Proxy of the first cluster"
+        },
+        {
+          "letter": "E",
+          "text": "Let the application connect to the global writer endpoint"
         }
       ],
-      "correctAnswer": "A",
+      "correctAnswer": "BE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "Which way gives a result after the first month, and a way back?"
+          "content": "The two Regions are healthy, so nothing has to be lost. And the address in the settings names one cluster."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The load balancer can send the path of the search to a new service, while the old application answers all else. This is the strangler fig pattern: the old part shrinks step by step, and changing a rule back undoes a step. A full rebuild brings nothing for two years and then changes all at once. One large container is still one application. Splitting the database first breaks the old application, which needs all of it."
+          "content": "A switchover waits until the second cluster has all data, then changes the roles, so no order is lost and the global database stays whole. The global writer endpoint follows the writer to the other Region, so no one has to change the application's settings. A failover that allows data loss is for a Region that is down, and can again lose orders. An RDS Proxy of the first cluster stays with that cluster and doesn't follow the writer to the other Region. A snapshot is older than the live data, so restoring it would lose more orders, not fewer."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Start with a part that has few links to the rest and clear value, such as the search.</li><li>The new service needs data from the old database for a while. Copy it with events or change data capture, and name one owner for each kind of data.</li><li>Remove the old code when a step has held. Otherwise you run and pay for both.</li></ul>"
+          "content": "<ul><li>Use the managed failover when a Region is really down. Aurora adds the old primary back as a secondary when it's healthy again.</li><li>Connections are closed when the writer moves. The application needs to connect again, and must not keep the old DNS answer for long.</li><li>A managed switchover needs the same major and minor engine version in both Regions. Check this before each rehearsal.</li></ul>"
         }
       ],
       "tags": [
-        "Strangler fig",
-        "Modernization"
+        "Amazon Aurora",
+        "Disaster Recovery"
       ]
     },
     {
@@ -2300,97 +2320,105 @@
     {
       "id": 48,
       "categoryRef": "cat-operations",
-      "difficulty": "intermediate",
-      "title": "One Slow Partner Stops the Shop",
-      "scenario": "A shop calls the service of a payment partner. When the partner became slow, each request waited for 30 seconds. Soon all threads of the shop were waiting, and even pages without payment stopped working. Retries made the load on the partner higher still.",
-      "questionText": "Which change protects the shop best?",
+      "difficulty": "advanced",
+      "title": "Slow at Eight, Cut Off at Six",
+      "scenario": "A reporting application runs in an Amazon EC2 Auto Scaling group with target tracking on CPU. On each working day, load jumps at about 8:00, a little earlier or later in some weeks. New instances need 12 minutes to start, so the first users wait. In the evening, the group shrinks as finance demands, and ends instances that are still working on a report of up to 40 minutes. All instances pass their health checks.",
+      "questionText": "Which two changes solve these problems?",
       "choices": [
         {
           "letter": "A",
-          "text": "A larger Auto Scaling group for the shop, with more threads"
+          "text": "Add a predictive scaling policy that starts instances before the load comes"
         },
         {
           "letter": "B",
-          "text": "A circuit breaker for the partner's service, with short timeouts"
+          "text": "Replace target tracking with step scaling that starts at the same CPU value"
         },
         {
           "letter": "C",
-          "text": "A longer timeout for the partner's service, with a queue page"
+          "text": "Turn on scale-in protection for all of the instances, for the whole day"
         },
         {
           "letter": "D",
-          "text": "More retries for the partner's service, at a fixed interval"
+          "text": "Add a lifecycle hook that holds an ending instance until its report is done"
+        },
+        {
+          "letter": "E",
+          "text": "Raise the health check grace period of the group from 5 to 40 minutes"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "AD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The shop should stop asking for a while when it gets no answers."
+          "content": "One problem comes from reacting too late, the other from ending too early."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A circuit breaker stops the calls to the partner's service after a number of failures and answers at once with an error or a substitute. Short timeouts free the threads, so the rest of the shop keeps working. Retries at a fixed interval add load to a service that is already too slow. More servers wait in the same way, just more of them. A longer timeout holds each thread for a longer time."
+          "content": "A predictive scaling policy learns the daily pattern and starts instances before the load comes, so the 12 minutes are over in time. A lifecycle hook holds an ending instance in a waiting state until its report is done and it sends the signal to go on. Step scaling at the same CPU value also reacts only after the load has come. With scale-in protection on all instances for the whole day, the group can't shrink in the evening as finance demands. The grace period is about instances that fail health checks, and these all pass."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>If you do retry, use exponential backoff with jitter and a small number of tries.</li><li>A separate pool of threads for each partner is called a bulkhead. One slow partner can then fill its own pool alone.</li><li>Now and then, the breaker lets one call through to test the partner. If it works, the calls start again.</li></ul>"
+          "content": "<ul><li>Predictive scaling begins with forecasts alone. Compare them with the real load, and then let it scale. It needs 24 hours of data, and works better with two weeks.</li><li>It only adds capacity. Keep target tracking, which removes instances in the evening and handles unexpected load.</li><li>A hook waits one hour by default. Heartbeats extend this, up to 48 hours or 100 times the timeout, whichever is less.</li></ul>"
         }
       ],
       "tags": [
-        "Circuit breaker",
-        "Resilience patterns"
+        "EC2 Auto Scaling",
+        "Lifecycle Hooks"
       ]
     },
     {
       "id": 49,
       "categoryRef": "cat-operations",
       "difficulty": "intermediate",
-      "title": "Fast in the Lab, Slow in Chile",
-      "scenario": "Customers in South America say that a web application is slow on their phones. The metrics of the servers are fine. A CloudWatch Synthetics canary in us-east-1 reports fast pages. The team wants to see load times as real users have them, by country, browser and page.",
-      "questionText": "What should the team add?",
+      "title": "Two Ways for a Release to Fail",
+      "scenario": "A service on Amazon ECS uses rolling updates behind an Application Load Balancer. Old tasks stay until new ones are healthy. One release crashed ten seconds after each start, and Amazon ECS kept starting new tasks all night. Another release passed its health checks, replaced the old tasks and then answered many requests with HTTP 500. In both cases, the service should go back to the last good release without a person.",
+      "questionText": "Which two settings should the team add to the service?",
       "choices": [
         {
           "letter": "A",
-          "text": "AWS X-Ray, in the services behind the pages"
+          "text": "A minimum healthy percent of 100, with a maximum percent of 200"
         },
         {
           "letter": "B",
-          "text": "Amazon CloudWatch RUM, in the pages of the application"
+          "text": "The deployment circuit breaker, with its rollback option turned on"
         },
         {
           "letter": "C",
-          "text": "Amazon CloudWatch Container Insights, in the cluster"
+          "text": "A health check grace period of ten minutes for tasks that have just started"
         },
         {
           "letter": "D",
-          "text": "More canaries in us-east-1, with a run each minute"
+          "text": "An EventBridge rule for failed deployments, with a message to the team"
+        },
+        {
+          "letter": "E",
+          "text": "A CloudWatch alarm on HTTP 5xx errors for deployments, with rollback"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "BE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The time is lost somewhere between the server and the person. Where can you measure that?"
+          "content": "In one case, the tasks never become healthy. In the other, they look healthy and aren't."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "Amazon CloudWatch RUM collects load times and errors from the browsers of real users, through a small script in the pages. The data can be split by country, browser and page. X-Ray follows a request through the services and doesn't see the way to the phone. More canaries in the same Region measure the same fast connection again. Container Insights shows the cluster, whose metrics are already fine."
+          "content": "The deployment circuit breaker counts tasks that don't start or stay healthy, marks the deployment as failed and goes back to the last good release. The alarm on HTTP 5xx errors catches the release that passes its health checks but fails real requests, and also starts a rollback. A longer grace period doesn't help, because the container crashes by itself after ten seconds. The two percentages keep old tasks during the update, which already works here, and they don't undo a release. An EventBridge rule tells a person, but the service should go back without one."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Keep the canary. It finds failures at night, when no real user is there to report them.</li><li>Measure a sample of the sessions if there are many. The cost depends on the number of events.</li><li>Tell users what you measure, and check which consent the law demands in each country.</li></ul>"
+          "content": "<ul><li>Turn on rollback for each of the two methods. The one that sees the failure first decides whether there is a rollback.</li><li>Amazon ECS watches the alarm for a bake time after the new tasks have taken over. Make it long enough for errors to show.</li><li>If the alarm is already on when a deployment starts, Amazon ECS ignores it for this deployment. So you can still roll out a repair.</li></ul>"
         }
       ],
       "tags": [
-        "CloudWatch RUM",
-        "User experience"
+        "Amazon ECS",
+        "Deployments"
       ]
     },
     {

@@ -65,6 +65,8 @@ Exam data is JSON at `data/{provider}/{exam-code}.json`, validated against `data
 
 `data/catalog.json` holds the editorial metadata for every exam: display code, title, description, level, `status` (`active`, `beta`, `updating`, `retiring`, `retired`, `course`), `gaDate`, `retireDate`, `replacedBy`, `note`, `source` URL and `checked` date. A course that isn't the provider's own names its company in `by` and gets its own section. "New" is computed from `gaDate` (`newDays`, default 180), never stored. Provider pages, the index counts and the quiz status banner all render from it (`js/catalog.js`, `js/catalog-page.js`, `js/catalog-index.js`, `js/catalog-quiz.js`). Retired exams are hidden unless the visitor turns on "Show retired"; their banks are kept. `tests/unit/catalog.test.js` fails if an exam file has no catalog entry.
 
+A question has four to six choices. `correctAnswer` holds the letters of the right ones in order: `"C"`, or `"BD"` when two are right. A saved answer has the same form, and only the full set counts. When a question is replaced by one with another number of right answers, the quiz opens it again and keeps the old answer under `replaced`.
+
 ### Key pages
 
 - `index.html` — Provider selection landing page

@@ -165,49 +165,54 @@
     {
       "id": 4,
       "categoryRef": "cat-development",
-      "difficulty": "basic",
-      "title": "A Thousand Files, and No More",
-      "scenario": "A Python script with the AWS SDK lists the objects in an Amazon S3 bucket with <code>list_objects_v2</code> and counts them. The result is 1,000, but the bucket holds about 45,000 objects. There is no error message.",
-      "questionText": "What should the developer do?",
+      "difficulty": "intermediate",
+      "title": "Two Days Until Someone Says Yes",
+      "scenario": "A team moves its order process to AWS Step Functions. The API of a carrier sometimes answers with an error for a few seconds, and such orders should go on without help. Orders above 5,000 euros wait for a manager, who clicks a link in an email, often two days later. No code should run or ask for the decision during this time.",
+      "questionText": "Which two steps should the developer take?",
       "choices": [
         {
           "letter": "A",
-          "text": "Add <code>s3:ListAllMyBuckets</code> to the policy of the script's role"
+          "text": "Add a <code>Retry</code> field with a growing interval to the task that calls the carrier"
         },
         {
           "letter": "B",
-          "text": "Use the SDK's paginator for the call, and add up the pages"
+          "text": "Add a <code>Catch</code> field to the carrier task that sends the failed order to a cancel step"
         },
         {
           "letter": "C",
-          "text": "Raise the number of retries in the SDK, and call it again"
+          "text": "Pause the approval step with <code>.waitForTaskToken</code>, and return the token on the click"
         },
         {
           "letter": "D",
-          "text": "Set <code>MaxKeys</code> to 50,000 in the call, and keep the rest of the script"
+          "text": "Build the process as an Express workflow, and let it stay open until the click"
+        },
+        {
+          "letter": "E",
+          "text": "Run a loop of a Wait state and a Lambda function that looks up the decision of the manager"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "AC",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The number is suspiciously round."
+          "content": "One problem lasts seconds and the other lasts days. Who should act at the end of each wait?"
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The call returns up to 1,000 objects in one page, and a paginator requests the following pages until there are no more. The script then has to add up the results of the pages. A higher value for <code>MaxKeys</code> doesn't raise the maximum of 1,000. Nothing failed, so retries don't help, and missing rights would give an error, not a shorter list."
+          "content": "A <code>Retry</code> field with a growing interval repeats the call to the carrier, so an error of a few seconds doesn't stop the order. With <code>.waitForTaskToken</code>, the approval step pauses until the click returns the token, and nothing runs or polls in between. An Express workflow ends after five minutes at most and doesn't support this callback pattern. A <code>Catch</code> field that leads to a cancel step gives up orders that would work a few seconds later. The loop with a Wait state asks for the decision again and again, which the team has ruled out."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Without a paginator, check <code>IsTruncated</code> and pass <code>NextContinuationToken</code> to the next call.</li><li>Many AWS APIs work in pages. In DynamoDB, a Query or Scan returns up to 1 MB and a <code>LastEvaluatedKey</code>.</li><li>For very large buckets, S3 Inventory delivers a list each day or week, without list calls.</li></ul>"
+          "content": "<ul><li>The code behind the link calls <code>SendTaskSuccess</code> or <code>SendTaskFailure</code> with the token. A Standard workflow can wait for up to one year.</li><li>Set a timeout for tasks that wait for a token. By default there is none, and a lost email would leave the execution open.</li><li>A <code>Catch</code> field is still useful after the last retry, for example to hand the order to a person.</li></ul>"
         }
       ],
       "tags": [
-        "AWS SDK",
-        "Amazon S3"
+        "AWS Step Functions",
+        "Error handling",
+        "Callback pattern"
       ]
     },
     {
@@ -262,49 +267,54 @@
     {
       "id": 6,
       "categoryRef": "cat-development",
-      "difficulty": "basic",
-      "title": "Unreadable Data From the Stream",
-      "scenario": "A producer writes JSON to an Amazon Kinesis data stream with the AWS SDK. The stream has the default settings. A Lambda function reads the field <code>data</code> of each record in its event and passes it to a JSON parser. The parser fails, because the text looks like <code>eyJpZCI6IDQyfQ==</code>.",
-      "questionText": "What should the function do with the field?",
+      "difficulty": "advanced",
+      "title": "Paid Once, Booked Twice",
+      "scenario": "A Lambda function reads top-ups for prepaid cards from an Amazon SQS queue. It reads the balance in Amazon DynamoDB, adds the amount in its code, and writes the new balance and a top-up item in one transaction. The partner that sends the top-ups sometimes sends one again some hours later, with the same top-up ID, and it's booked twice. When two top-ups for one card are processed at the same moment, one of them is sometimes missing from the balance.",
+      "questionText": "Which two changes fix these errors?",
       "choices": [
         {
           "letter": "A",
-          "text": "Decode it from Base64, and then parse the JSON"
+          "text": "Use a FIFO queue, with the top-up ID as the message deduplication ID"
         },
         {
           "letter": "B",
-          "text": "Join it with the partition key, and then parse it"
+          "text": "Make the queue's visibility timeout six times as long as the function's timeout"
         },
         {
           "letter": "C",
-          "text": "Unpack it with gzip, and then parse the JSON"
+          "text": "Read the balance with strong consistency before the code adds the amount"
         },
         {
           "letter": "D",
-          "text": "Decrypt it with the KMS key of the stream"
+          "text": "Write the top-up item on the condition that no item with its ID exists yet"
+        },
+        {
+          "letter": "E",
+          "text": "Add the amount in the transaction's update expression, not in the code"
         }
       ],
-      "correctAnswer": "A",
+      "correctAnswer": "DE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The two equal signs at the end are a hint."
+          "content": "Let the database do the check and the sum, at the moment of the write."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "In the event for Lambda, the data of a Kinesis record is Base64 text, so the function has to decode it before it can parse the JSON. Kinesis stores bytes, and the event itself is JSON, which can't hold any bytes directly. Nobody compressed the data here. If a stream is encrypted at rest, Kinesis decrypts the records before Lambda gets them. The partition key is a separate field."
+          "content": "The condition that no item with this ID exists yet makes the whole transaction fail for a repeated top-up, so it isn't booked twice. When the update expression adds the amount, DynamoDB uses the current balance, and two top-ups at the same moment both count. Strong consistency doesn't help, because both functions can read the same balance before either of them writes. A FIFO queue recognizes a repeated deduplication ID for just five minutes, and the partner repeats top-ups after hours. A longer visibility timeout affects one message that comes back, but the partner sends a new message."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>In Python, <code>base64.b64decode</code> returns bytes, and <code>json.loads</code> accepts them.</li><li>Events from CloudWatch Logs subscriptions are Base64 too, and also compressed with gzip.</li><li>Records from DynamoDB Streams have another form: each value comes with its type, for example <code>{\"N\": \"42\"}</code>.</li></ul>"
+          "content": "<ul><li>An update that adds a number isn't idempotent by itself: each retry adds it again. The condition on the top-up ID in the same transaction prevents that.</li><li>If the condition fails, the function should treat the message as done. Otherwise it comes back until it reaches the dead-letter queue.</li><li>If the new value can't be calculated in an expression, use optimistic locking: write just when a version number is still the one you read.</li></ul>"
         }
       ],
       "tags": [
-        "Serialization",
-        "Kinesis Data Streams"
+        "Amazon DynamoDB",
+        "Idempotency",
+        "Concurrency"
       ]
     },
     {
@@ -934,97 +944,107 @@
     {
       "id": 20,
       "categoryRef": "cat-security",
-      "difficulty": "intermediate",
-      "title": "One Film, Two Thousand Files",
-      "scenario": "A streaming service delivers films through Amazon CloudFront. Each film is a playlist and about 2,000 small segments in one folder. Paying customers should have access to a film for six hours. The player reads the addresses from the playlist, and neither playlist nor player can be changed.",
-      "questionText": "Which method should the developer use?",
+      "difficulty": "advanced",
+      "title": "Tax Numbers in Two Places",
+      "scenario": "A billing service stores customers in an Amazon DynamoDB table. The database administrators read and repair items, and this must stay possible, but they must not be able to see the tax numbers. The company also has 60,000 old export files in Amazon S3. Nobody knows which of them contain tax numbers, and the team needs a list.",
+      "questionText": "Which two steps meet these requirements?",
       "choices": [
         {
           "letter": "A",
-          "text": "Amazon S3 presigned URLs, created for each segment of the film"
+          "text": "Create an Amazon S3 Inventory report on the encryption of the export files"
         },
         {
           "letter": "B",
-          "text": "An origin access control for the bucket that holds the segments"
+          "text": "Encrypt the tax number in the billing service before the item is written"
         },
         {
           "letter": "C",
-          "text": "A CloudFront signed URL with a canned policy for the playlist"
+          "text": "Run an Amazon Macie discovery job on the bucket with the export files"
         },
         {
           "letter": "D",
-          "text": "CloudFront signed cookies with a custom policy for the folder"
+          "text": "Run an Amazon Inspector scan on the bucket with the export files"
+        },
+        {
+          "letter": "E",
+          "text": "Encrypt the table with a KMS key that just the billing service may use"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "BC",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "The permission has to travel with 2,000 requests whose addresses stay as they are."
+          "content": "Protect one attribute and not the whole table. For the files, something has to look at the content."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A client sends signed cookies with each request, so the addresses of the files stay as they are, and a custom policy can cover the whole folder. A signed URL for the playlist gives access to that one file, and the segments would be refused. Presigned URLs for the segments would have to be written into the playlist, and they go around CloudFront. An origin access control protects the bucket, and says nothing about customers."
+          "content": "If the billing service encrypts the tax number before the item is written, administrators can still work with the item, but they see just ciphertext in this attribute. An Amazon Macie discovery job reads the export files in the bucket and reports the ones with sensitive data. A KMS key for the table protects the table as a whole: without the right to use it, administrators couldn't read or repair any item. Amazon Inspector looks for vulnerabilities in workloads, and not for personal data in files. An S3 Inventory report lists the files and their encryption, but it doesn't look inside them."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Signed URLs are the better choice for single files, or for clients that don't support cookies.</li><li>A canned policy covers one file and an end time. A custom policy can also have wildcards, a start time and an IP range.</li><li>Put the public key into a trusted key group of the distribution, and keep the private key in AWS Secrets Manager.</li></ul>"
+          "content": "<ul><li>The AWS Database Encryption SDK encrypts chosen attributes of DynamoDB items in the application. It can sign attributes too, so leave those unsigned that administrators may change.</li><li>The administrators must not have the right to decrypt with the wrapping key. Otherwise, they could decrypt the attribute with the same library.</li><li>Macie finds many kinds of personal data by itself. For your own formats, add a custom data identifier with a regular expression.</li></ul>"
         }
       ],
       "tags": [
-        "Amazon CloudFront",
-        "Signed cookies"
+        "Client-side encryption",
+        "Amazon Macie",
+        "Sensitive data"
       ]
     },
     {
       "id": 21,
       "categoryRef": "cat-security",
-      "difficulty": "intermediate",
-      "title": "Allowed to Ask, Still Denied",
-      "scenario": "An application in account A should read a table in account B. Account B has a role <code>table-reader</code> with the needed rights. In account A, the role of the application has a policy that allows <code>sts:AssumeRole</code> for <code>table-reader</code>. The call to AWS STS fails with AccessDenied.",
-      "questionText": "What is the most likely cause?",
+      "difficulty": "advanced",
+      "title": "The Bucket Says Yes, the Key Says No",
+      "scenario": "A Lambda function in account A reads objects from an Amazon S3 bucket in account B. The bucket policy and the policy of the function's role both allow <code>s3:GetObject</code>. The objects are encrypted with a customer managed KMS key of account B, whose key policy names just principals of account B. The call fails: the role isn't authorized to perform <code>kms:Decrypt</code>.",
+      "questionText": "Which two steps, taken together, solve the problem?",
       "choices": [
         {
           "letter": "A",
-          "text": "The role <code>table-reader</code> has no access key that the application could use"
+          "text": "Allow <code>kms:Decrypt</code> on the key's ARN in the policy of the role in account A"
         },
         {
           "letter": "B",
-          "text": "The permissions policy of <code>table-reader</code> doesn't include <code>sts:AssumeRole</code>"
+          "text": "Turn on an S3 Bucket Key for the bucket, and copy the objects onto themselves"
         },
         {
           "letter": "C",
-          "text": "The two accounts don't belong to the same organization in AWS Organizations"
+          "text": "Encrypt the objects again with the AWS managed key for Amazon S3 (<code>aws/s3</code>) in account B"
         },
         {
           "letter": "D",
-          "text": "The trust policy of <code>table-reader</code> doesn't name the application's role or account A"
+          "text": "Allow the role to use <code>kms:Decrypt</code> in the bucket policy in account B"
+        },
+        {
+          "letter": "E",
+          "text": "Allow the role to use <code>kms:Decrypt</code> in the key policy in account B"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "AE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "A role has two policies. Which one says who may use it?"
+          "content": "Access across accounts needs a yes from both sides, for the key as well as for the bucket."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The trust policy of a role says who may assume it, and across accounts, both sides have to agree. Account A allows the call, so the trust policy in account B is what's missing: it has to name the application's role or account A. The role that is assumed doesn't need <code>sts:AssumeRole</code> itself. Roles work between any accounts, and they have no access keys, because STS returns temporary ones."
+          "content": "The key policy in account B has to allow the role, because it decides who from outside may use the key at all. The policy of the role in account A has to allow <code>kms:Decrypt</code> on the key's ARN too, because AWS KMS needs the consent of both accounts. A bucket policy controls access to the bucket and its objects, and can't give rights to a KMS key. The AWS managed key for Amazon S3 can't be used from another account, so the function would still be locked out. An S3 Bucket Key reduces the number of calls to AWS KMS, but the reader still needs the right to decrypt."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>The answer of STS has three parts: access key ID, secret access key and session token. The SDK needs all three.</li><li>By default, a session lasts one hour. When one role assumes another one, an hour is also the maximum.</li><li>In a profile for the CLI and the SDKs, <code>role_arn</code> and <code>source_profile</code> make the call for you.</li></ul>"
+          "content": "<ul><li>Use the full ARN of the key across accounts. A plain key ID or alias is looked up in the caller's own account.</li><li>The alternative is a role in account B that the function assumes. Its trust policy has to name the function's role or account A.</li><li>If a function should also write encrypted objects, it needs <code>kms:GenerateDataKey</code> as well.</li></ul>"
         }
       ],
       "tags": [
-        "AWS STS",
-        "Cross-account access"
+        "AWS KMS",
+        "Cross-account access",
+        "Amazon S3"
       ]
     },
     {
@@ -1463,49 +1483,54 @@
     {
       "id": 31,
       "categoryRef": "cat-deployment",
-      "difficulty": "basic",
-      "title": "It Works in the Test Tab",
-      "scenario": "A developer adds a new method to a REST API in Amazon API Gateway. In the console, the test of the method returns the right answer. A call to the URL of the stage <code>prod</code> gets the error \"Missing Authentication Token\". The older methods work.",
-      "questionText": "What should the developer do?",
+      "difficulty": "intermediate",
+      "title": "Two Releases, Two Surprises",
+      "scenario": "A pipeline builds a container image for a test stage and again for production. Last month, a build failed because the exact npm package version in the lock file had been removed from the public registry. A week later, production got a newer base image than the test stage, although both were built from the same commit. In future, removed packages shouldn't stop a build, and production should run exactly what was tested.",
+      "questionText": "Which two changes should the developer make?",
       "choices": [
         {
           "letter": "A",
-          "text": "Create an API key for the stage <code>prod</code>"
+          "text": "Build the image in both stages as now, and tag both of them with the ID of the commit"
         },
         {
           "letter": "B",
-          "text": "Deploy the API to the stage <code>prod</code>"
+          "text": "Delete the lock file, so that each build installs the newest versions from the registry"
         },
         {
           "letter": "C",
-          "text": "Clear the cache of the stage <code>prod</code>"
+          "text": "Install packages through an AWS CodeArtifact repository that keeps fetched versions"
         },
         {
           "letter": "D",
-          "text": "Turn on IAM authorization for the new method"
+          "text": "Build the image once, and deploy it by its digest to the test stage and to production"
+        },
+        {
+          "letter": "E",
+          "text": "Install packages with five retries and longer waits, directly from the public registry"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "CD",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "What does a stage show: the current settings of the API, or a copy of them?"
+          "content": "Both surprises came from fetching something a second time."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "A stage shows a copy of the API from the time of the last deployment, so a new method is visible there after you deploy the API to the stage. The message \"Missing Authentication Token\" also appears for a path or method that the stage doesn't know. So it isn't a sign that a key or IAM authorization is missing. The cache stores answers of methods, and this method isn't there yet."
+          "content": "An AWS CodeArtifact repository with a connection to the public registry keeps the package versions it has fetched, so they stay available when someone removes them there. An image that is built once and deployed by its digest is the same in the test stage and in production. Retries don't bring back a version that has been removed. Without the lock file, builds would install versions that nobody has tested. A tag with the commit ID doesn't make two builds equal: both images came from the same commit, and they still differed."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Changes to methods, integrations, authorizers and resource policies need a deployment. Stage settings, such as logging or throttling, don't.</li><li>With AWS SAM and the Serverless API resource, a change of the definition leads to a new deployment by itself.</li><li>In plain CloudFormation, a deployment resource is a snapshot. You need a new one for each change.</li></ul>"
+          "content": "<ul><li>CodeArtifact fetches a version from the public registry when it's first requested. A version that was removed before that isn't available there either.</li><li>A digest is calculated from the content of the image. A tag is just a name, and it can move to another image unless the repository has immutable tags.</li><li>Settings that differ between stages belong in environment variables, AWS AppConfig or Parameter Store. Then one image fits all stages.</li></ul>"
         }
       ],
       "tags": [
-        "API Gateway",
-        "Stages"
+        "AWS CodeArtifact",
+        "Container images",
+        "CI/CD"
       ]
     },
     {
@@ -1559,49 +1584,54 @@
     {
       "id": 33,
       "categoryRef": "cat-deployment",
-      "difficulty": "basic",
-      "title": "Waiting for the Other Team",
-      "scenario": "A team builds a web page that calls a REST API in Amazon API Gateway. The backend of the API will be ready in three weeks. Until then, the page needs fixed sample answers from the real URL. The team doesn't want to write or run a backend for this.",
-      "questionText": "What should the developer configure?",
+      "difficulty": "advanced",
+      "title": "Ten Percent First, After a Check",
+      "scenario": "Amazon EventBridge invokes a Lambda function through its alias <code>live</code>. The AWS SAM template already sets <code>AutoPublishAlias</code> and names an alarm for a rollback. For each new version, a small test function must check it before it gets any real event. Then 10 percent of the events should go to it for five minutes, and after that all the others at once.",
+      "questionText": "Which two settings does the developer need?",
       "choices": [
         {
           "letter": "A",
-          "text": "A mock integration for the methods, with the sample answers"
+          "text": "The type <code>Canary10Percent5Minutes</code> in the function's deployment preference"
         },
         {
           "letter": "B",
-          "text": "A private integration to a load balancer without targets"
+          "text": "The test function as the <code>PreTraffic</code> hook of the deployment preference"
         },
         {
           "letter": "C",
-          "text": "A canary release on the stage, with the sample answers as variables"
+          "text": "The type <code>Linear10PercentEvery1Minute</code> in the deployment preference"
         },
         {
           "letter": "D",
-          "text": "A Lambda proxy integration, with the sample answers in the code"
+          "text": "The test function as the <code>PostTraffic</code> hook of the deployment preference"
+        },
+        {
+          "letter": "E",
+          "text": "A canary release of 10 percent on a stage in Amazon API Gateway for five minutes"
         }
       ],
-      "correctAnswer": "A",
+      "correctAnswer": "AB",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "API Gateway can answer without calling anything."
+          "content": "One setting decides when the check runs. The other decides in how many steps the events move."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "With a mock integration, API Gateway returns an answer by itself, without a backend, and mapping templates hold the sample answers. A Lambda function would work too, but it's a small backend that someone has to write and deploy. A load balancer without targets returns errors. A canary release splits the traffic between two deployments, and it doesn't create answers."
+          "content": "The <code>PreTraffic</code> hook runs the test function before any traffic moves, and a failed test stops the deployment. The type <code>Canary10Percent5Minutes</code> sends 10 percent to the new version, waits five minutes, and then moves the rest at once. The <code>PostTraffic</code> hook runs after all traffic has moved, which is too late for this check. The linear type moves another 10 percent each minute, and never all the others at once after five minutes. A canary release in API Gateway affects calls to an API, but here EventBridge invokes the function directly."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>The template can choose between answers, for example by a query parameter. This way, the page can also be tested with errors.</li><li>Mock integrations are often used for the <code>OPTIONS</code> method of CORS.</li><li>When the backend is ready, change the integration and deploy again. The URL stays the same.</li></ul>"
+          "content": "<ul><li>AWS SAM uses AWS CodeDeploy for this. The hook function has to report success or failure to CodeDeploy, or the deployment doesn't go on.</li><li>The first deployment with <code>AutoPublishAlias</code> can't be gradual, because there's no earlier version to shift traffic from.</li><li>During the shift, both versions process events. A new version has to work with the data and event formats of the old one.</li></ul>"
         }
       ],
       "tags": [
-        "API Gateway",
-        "Mock APIs"
+        "AWS SAM",
+        "AWS CodeDeploy",
+        "Canary deployment"
       ]
     },
     {
@@ -1993,48 +2023,53 @@
       "id": 42,
       "categoryRef": "cat-troubleshooting",
       "difficulty": "intermediate",
-      "title": "How Many Cold Starts?",
-      "scenario": "Users say that a Lambda function is sometimes slow. The developer wants to know for each hour how many invocations had a cold start, and how long the initialization took on average. The developer uses CloudWatch Logs Insights on the log group of the function.",
-      "questionText": "Which query answers this?",
+      "title": "The Queue Grows, the Memory Is Free",
+      "scenario": "A Lambda function takes one image per invocation from an Amazon SQS queue and makes it smaller. Images now wait for up to an hour. Each invocation needs 8 seconds, almost all of it for calculations, with 90 of 256 MB of memory in use and a timeout of 60 seconds. The function runs with its reserved concurrency of 10 all day and is throttled. The account has 700 units of unreserved concurrency left. There are hardly any cold starts.",
+      "questionText": "Which two steps make each image faster and let more images be processed at once?",
       "choices": [
         {
           "letter": "A",
-          "text": "<code>filter @message like /ERROR/ | stats count(*), avg(@duration) by bin(1h)</code>"
+          "text": "Raise the function's memory, although it doesn't use all of it"
         },
         {
           "letter": "B",
-          "text": "<code>fields @timestamp, @maxMemoryUsed, @duration | sort @duration desc | limit 100</code>"
+          "text": "Set provisioned concurrency of 10 for an alias of the function"
         },
         {
           "letter": "C",
-          "text": "<code>filter @type = \"REPORT\" | stats count(*), avg(@duration) by bin(1h)</code>"
+          "text": "Raise the function's reserved concurrency from 10 to 100"
         },
         {
           "letter": "D",
-          "text": "<code>filter ispresent(@initDuration) | stats count(*), avg(@initDuration) by bin(1h)</code>"
+          "text": "Raise the function's timeout from 60 seconds to 5 minutes"
+        },
+        {
+          "letter": "E",
+          "text": "Raise the batch size of the queue from 1 to 10 images"
         }
       ],
-      "correctAnswer": "D",
+      "correctAnswer": "AC",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "One field appears in the report line just when a new environment was started."
+          "content": "What else does a function get when it gets more memory? And which number has reached its limit?"
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The field <code>@initDuration</code> is present in the report line when an invocation had a cold start, so the filter keeps these, and <code>stats</code> counts them and averages the initialization by hour. Without this filter, the query on REPORT counts all invocations. The search for ERROR finds failures, and a cold start isn't one. The last query lists the slowest calls, and doesn't tell why they were slow."
+          "content": "More memory also gives the function more CPU power, so the calculations for each image take less time. A higher reserved concurrency lets more than 10 images be processed at once, and the account has enough concurrency left for it. A longer timeout changes nothing, because each run ends after 8 seconds. With 10 images per batch, one invocation just takes about ten times as long, since the CPU is the limit. Provisioned concurrency removes cold starts, and there are hardly any here."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>Logs Insights finds fields in JSON logs by itself. Structured logs make such queries possible for your own data.</li><li>Compare <code>@maxMemoryUsed</code> with <code>@memorySize</code> to see whether the function has too much or too little memory.</li><li>Queries are charged by the data they scan. Choose a short period first.</li></ul>"
+          "content": "<ul><li>CPU power grows in proportion to memory. At 1,769 MB, a function has the equivalent of one vCPU.</li><li>More memory doesn't have to cost more: if the run time falls by the same factor, the compute price stays the same. AWS Lambda Power Tuning measures this.</li><li>To limit one queue without throttled invocations, set a maximum concurrency on the event source mapping, not above the function's reserved concurrency.</li></ul>"
         }
       ],
       "tags": [
-        "CloudWatch Logs Insights",
-        "Cold starts"
+        "AWS Lambda",
+        "Performance tuning",
+        "Concurrency"
       ]
     },
     {
@@ -2088,49 +2123,54 @@
     {
       "id": 44,
       "categoryRef": "cat-troubleshooting",
-      "difficulty": "intermediate",
-      "title": "Warned Before the Limit",
-      "scenario": "During a load test, an application on Amazon EC2 couldn't start new instances, because the account had reached its quota for On-Demand vCPUs. The quota is raised from time to time. The team wants an email when usage goes above 80 percent of the current quota, without changing the alarm after each increase.",
-      "questionText": "What should the developer create?",
+      "difficulty": "advanced",
+      "title": "Two Hundred Queries for One Page",
+      "scenario": "A Lambda function builds a page with a customer's orders from Amazon RDS for PostgreSQL. A trace shows one query for the orders and then one for the items of each order, up to 200 in a row. Each uses an index and takes 2 milliseconds, but the trips add up to a second. In busy hours, 900 function environments each hold an open connection that is mostly idle. These connections fill the database's memory, and it refuses new ones.",
+      "questionText": "Which two changes fix the slow page and the refused connections?",
       "choices": [
         {
           "letter": "A",
-          "text": "An alarm on the usage metric, with 80 percent of today's quota as a fixed threshold"
+          "text": "Connect the function to the database through Amazon RDS Proxy"
         },
         {
           "letter": "B",
-          "text": "An alarm on a math expression with <code>SERVICE_QUOTA()</code> on the usage metric"
+          "text": "Raise the maximum number of connections in the parameter group"
         },
         {
           "letter": "C",
-          "text": "An alarm on the average CPU utilization of the instances, with a threshold of 80 percent"
+          "text": "Open a new connection to the database for each of the 200 item queries"
         },
         {
           "letter": "D",
-          "text": "An alarm on the number of failed launches in the Auto Scaling group, with a threshold of one"
+          "text": "Add another index on the order ID to the table with the items"
+        },
+        {
+          "letter": "E",
+          "text": "Load the orders and their items with one query that joins the tables"
         }
       ],
-      "correctAnswer": "B",
+      "correctAnswer": "AE",
       "hints": [
         {
           "level": 1,
           "label": "Brief Hint",
-          "content": "CloudWatch knows the quota as well as the usage."
+          "content": "Count the trips to the database for one page, and the connections that do nothing."
         },
         {
           "level": 2,
           "label": "Complete Explanation",
-          "content": "The function <code>SERVICE_QUOTA()</code> in a metric math expression returns the current quota for a usage metric, so an alarm on the percentage follows each increase by itself. The team then gets the email at 80 percent. Failed launches show the problem when it has already happened. A fixed threshold is wrong after the next increase. CPU utilization says how busy the instances are, not how many the account may still start."
+          "content": "One query that joins orders and items replaces up to 200 trips to the database, and these trips are what makes the page slow. Amazon RDS Proxy lets the many function environments share a smaller number of database connections, so idle ones no longer fill its memory. Another index doesn't help, because each query already uses one and takes just 2 milliseconds. A higher maximum allows still more connections, but the memory of the database is already full. A new connection for each item query adds the time for its setup up to 200 times per page, and more load on the database."
         },
         {
           "level": 3,
           "label": "Deep Knowledge",
-          "content": "<ul><li>The expression is <code>m1/SERVICE_QUOTA(m1)*100</code>. The alarm sends its message to an Amazon SNS topic with the email address.</li><li>Not each quota has a usage metric. Check in CloudWatch under Usage whether yours is there.</li><li>Quotas apply to each Region. Check them in a second Region too, before you need it.</li></ul>"
+          "content": "<ul><li>RDS Proxy can give a connection to another client after each transaction. Some session features pin a client to one connection, and then the sharing ends.</li><li>Keep the connection to the proxy outside the handler, as you would with a direct connection.</li><li>Many short, equal queries in one trace are a typical sign of this pattern, known as the N+1 query problem. ORM libraries often cause it.</li></ul>"
         }
       ],
       "tags": [
-        "CloudWatch alarms",
-        "Service quotas"
+        "Amazon RDS Proxy",
+        "Query optimization",
+        "AWS Lambda"
       ]
     },
     {

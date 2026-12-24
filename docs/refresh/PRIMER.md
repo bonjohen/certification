@@ -130,6 +130,8 @@ A JSON file outside the repo:
 }
 ```
 
+A question with several right answers has a list as `correct`, with two or three texts, and also exactly three wrong ones. Its question names the number ("Which two steps ...?"). In the bank, `correctAnswer` then holds the letters in order, such as "BD". It counts as right when all letters are right. Each wrong choice needs a fact in the scenario that rules it out: "less important" isn't enough. To put such questions into a finished bank, write them as a JSON list and run `python3 scripts/refresh.py swap <id> <file>`. They replace the questions with the same ids.
+
 Ids run from 1 to 50. The tool deals the letters, so don't think about them. If you keep an old question, keep its id. Look at `data/databricks/db-genai.json` for the tone.
 
 ## The findings file
