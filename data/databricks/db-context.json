@@ -1,0 +1,2427 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "examCode": "DB-CONTEXT",
+    "examTitle": "Databricks Certified Context Engineer Associate",
+    "provider": "Databricks",
+    "description": "Practice for the Databricks Certified Context Engineer Associate exam, written to the official exam guide: context failures, system prompts, retrieval and Genie, memory with Lakebase and MLflow, tools and MCP, compaction, and multi-agent design.",
+    "totalQuestions": 50,
+    "createdDate": "2026-12-24",
+    "lastModified": "2026-12-24T00:00:00Z",
+    "categories": {
+      "cat-foundations": "Foundations of Context Engineering",
+      "cat-prompts": "System Prompt and Instruction Design",
+      "cat-retrieval": "Knowledge Retrieval and Genie Configuration",
+      "cat-memory": "Memory Architecture with Lakebase and MLflow",
+      "cat-tools": "Tool Design, MCP, and Agent Context",
+      "cat-compaction": "Context Compression and Compaction",
+      "cat-multi": "Multi-Agent and Long-Horizon Task Design"
+    }
+  },
+  "glossary": {},
+  "questions": [
+    {
+      "id": 1,
+      "categoryRef": "cat-foundations",
+      "difficulty": "intermediate",
+      "title": "The Refund That Never Happened",
+      "scenario": "An agent handles a long support case. At step 4, it writes \"order was refunded\" into its task notes, although no tool returned this. The trace shows that steps 5 to 19 all refer to the refund. The agent plans around it and gives the customer wrong answers.",
+      "questionText": "What went wrong, and what helps most directly?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Context distraction: shorten the history, since it has more steps than the model can follow"
+        },
+        {
+          "letter": "B",
+          "text": "Context poisoning: remove the false entry, and check facts before storing them"
+        },
+        {
+          "letter": "C",
+          "text": "Context confusion: remove tools that this case doesn't need, so that the notes stay clear"
+        },
+        {
+          "letter": "D",
+          "text": "Context clash: ask the customer to confirm the refund, and add the answer to the notes"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One wrong statement entered the context early. What did the later steps do with it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "This is context poisoning: a false entry got into the notes, and each later step used it as a fact. Removing the entry stops the error, and a check before storing facts prevents the next one. A long history isn't the cause, because the error began at step 4. The trace shows no wrong choice of tools. No two sources contradict each other here, and a question to the customer leaves the false note in place."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Goals, plans and summaries are the worst places for an error, because the agent reads them again at each step.</li><li>Store the source next to a fact, such as the ID of the tool call. Then a check is easy.</li><li>Compaction can make poisoning permanent, when it copies the false statement into the summary.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Context poisoning",
+        "Traces"
+      ]
+    },
+    {
+      "id": 2,
+      "categoryRef": "cat-foundations",
+      "difficulty": "intermediate",
+      "title": "Forty Tools for One Question",
+      "scenario": "A small model answers questions about deliveries. The team connects 40 more tools that other agents use. The context is still far below the model's limit, and no tool contradicts another. But the agent now calls a payroll tool for questions about parcels.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Summarize the conversation before each call of a tool"
+        },
+        {
+          "letter": "B",
+          "text": "Move the agent to a model with a larger context window"
+        },
+        {
+          "letter": "C",
+          "text": "Tell the agent in the prompt to think about each tool twice"
+        },
+        {
+          "letter": "D",
+          "text": "Give the agent just the tools that delivery questions need"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The window has room left. What was added that this task doesn't use?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The extra tools are content that the task doesn't need, and the model lets it influence the answer. This is context confusion, and the direct fix is to give the agent the tools that delivery questions need. The window isn't full, so a larger one doesn't help. The conversation isn't the problem, so a summary doesn't help either. One more instruction leaves all the tool definitions in the context."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In one published test, a small model failed with 46 tools and succeeded with 19, although both sets fit into its window.</li><li>If the tools are really needed now and then, let the agent search for them and load a definition when it wants to use it.</li><li>Look at the traces for tools that were never called in a month. They are the first candidates.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Context confusion",
+        "Tools"
+      ]
+    },
+    {
+      "id": 3,
+      "categoryRef": "cat-foundations",
+      "difficulty": "advanced",
+      "title": "Requirements in Small Pieces",
+      "scenario": "A user describes a report over eight messages. After the second message, the agent already writes a first version, based on wrong guesses. The later messages correct these guesses. The final report still mixes the first version with the corrected requirements.",
+      "questionText": "Which change addresses this failure most directly?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Collect the requirements, and write the report in a new context with the final version of them"
+        },
+        {
+          "letter": "B",
+          "text": "Store the first version in long-term memory, so that the agent can compare it with the final one"
+        },
+        {
+          "letter": "C",
+          "text": "Keep all eight messages, and raise the temperature so that the model leaves its first version"
+        },
+        {
+          "letter": "D",
+          "text": "Add more examples of good reports to the prompt, so that the model knows the expected structure"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Old guesses and new facts are in the same window. How do you get rid of the old ones?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The first version and the corrected requirements contradict each other in one window, which is context clash. A new context with the final requirements has no old guesses in it, so the report can't mix them. A higher temperature adds chance, but the contradiction stays. Storing the first version keeps the wrong guesses alive. Examples show the structure, and the problem is the content."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In a published study, results fell by 39 percent on average when the same task was given in pieces over several turns.</li><li>A simple rule helps as well: the agent asks for missing requirements before it writes anything.</li><li>When a requirement changes, replace the old one in the agent's state. Don't just add the new one below it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Context clash",
+        "Multi-turn"
+      ]
+    },
+    {
+      "id": 4,
+      "categoryRef": "cat-foundations",
+      "difficulty": "intermediate",
+      "title": "Doing the Same Thing Again",
+      "scenario": "An agent on Databricks analyzes log files. For the first 40 steps it works well. At about 150,000 tokens, it starts to repeat old queries, although their results are in the history. The model's limit is 200,000 tokens. In tests with a short history, the same questions are solved.",
+      "questionText": "Which step restores the performance?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Load the results of the old queries once more, at the end of the window"
+        },
+        {
+          "letter": "B",
+          "text": "Lower the number of tokens that the model may write per answer"
+        },
+        {
+          "letter": "C",
+          "text": "Summarize the history, and go on in a new window with the summary"
+        },
+        {
+          "letter": "D",
+          "text": "Wait until the limit is reached, since the window still has room"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Quality can fall long before the window is full."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The long history distracts the model, and accuracy falls well before the limit. A summary in a new window brings the context back to a size at which the agent worked well. Waiting makes it worse, since 50,000 more tokens would be added. Loading the old results again makes the history longer. The length of the answers isn't the cause."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>This decline is often called context rot. It comes step by step, not at one fixed number of tokens.</li><li>Measure it for your own task: run the same questions with 20,000, 60,000 and 120,000 tokens of history, and compare the scores in MLflow.</li><li>Set the point for compaction by this measurement, not by the technical limit of the model.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Context rot",
+        "Compaction"
+      ]
+    },
+    {
+      "id": 5,
+      "categoryRef": "cat-foundations",
+      "difficulty": "basic",
+      "title": "Five Thousand Rows for Ten",
+      "scenario": "An agent asks a tool for the late orders of one region. The tool returns 5,000 rows with 60 columns, for all regions. The agent uses about ten rows and four columns. After three such calls, the agent has to be compacted.",
+      "questionText": "Which change lowers the pressure on the context before compaction is needed?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Tell the model in the prompt to ignore the other regions"
+        },
+        {
+          "letter": "B",
+          "text": "Let the tool filter by region, and return the four columns"
+        },
+        {
+          "letter": "C",
+          "text": "Split the 5,000 rows into five messages of 1,000 rows each"
+        },
+        {
+          "letter": "D",
+          "text": "Start the compaction earlier, after the first call of the tool"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The cheapest token is one that never enters the window."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The tool should filter the rows and return the four columns, so the unneeded data never enters the context. This is called scoping the tool result, and it works before any compaction is needed. Early compaction pays for the rows first and removes them later. An instruction to ignore data doesn't remove it, and it still costs tokens and attention. Five messages hold the same rows as one."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Give the tool parameters such as <code>region</code> and <code>max_rows</code>, with a small default.</li><li>When a result is cut off, say so in the result, for example \"10 of 340 rows\". Otherwise the agent believes that it has seen everything.</li><li>For large results, a tool can store the data in a table, and return the name of the table with a few sample rows.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Tool results",
+        "Token use"
+      ]
+    },
+    {
+      "id": 6,
+      "categoryRef": "cat-foundations",
+      "difficulty": "basic",
+      "title": "What Did the Model See?",
+      "scenario": "Since Tuesday, an agent gives wrong delivery dates. The team wants to see, for single requests, which prompt, which retrieved chunks and which tool results the model had at each step.",
+      "questionText": "Which part of the Databricks stack gives them this view?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Lakebase, with its Postgres tables"
+        },
+        {
+          "letter": "B",
+          "text": "Unity Catalog, with its lineage"
+        },
+        {
+          "letter": "C",
+          "text": "MLflow 3, with its traces"
+        },
+        {
+          "letter": "D",
+          "text": "MCP, with its list of tools"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "They need a recording of single requests, step by step."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "MLflow 3 records traces: each step of a request with its inputs and outputs. So the team sees the prompt, the chunks and the tool results of a wrong answer. Lineage in Unity Catalog shows how tables depend on each other, not what a model read. Lakebase stores the state and memory of agents. MCP is the way in which an agent finds and calls tools."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A trace consists of spans. A span of the type retriever holds the chunks, and MLflow's judges for retrieval read it.</li><li>Compare a trace from before Tuesday with one from after it. The first step that differs is usually the cause.</li><li>Good and bad traces can become an evaluation dataset, so the same error is found in the next test.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MLflow 3",
+        "Tracing"
+      ]
+    },
+    {
+      "id": 7,
+      "categoryRef": "cat-foundations",
+      "difficulty": "intermediate",
+      "title": "Where Did the Tokens Go?",
+      "scenario": "An agent often misses details in the user's question. The team counts the tokens per request: system prompt 1,800, tool definitions 38,000 for 62 tools, retrieved chunks 4,000, chat history 3,000. The traces of the last month show calls to seven of the tools.",
+      "questionText": "Which change is most likely to improve the model's focus?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Remove the definitions of the unused tools"
+        },
+        {
+          "letter": "B",
+          "text": "Shorten the system prompt by a third"
+        },
+        {
+          "letter": "C",
+          "text": "Cut the retrieved chunks from five to three"
+        },
+        {
+          "letter": "D",
+          "text": "Summarize the chat history after each turn"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare the size of each part with its use."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The tool definitions take more than 80 percent of the context, and 55 of the 62 tools are unused. Removing their definitions frees the largest share of attention, without a loss for the task. The chunks, the prompt and the history are small, and cuts there would save about 1,000 tokens each. They could also remove something that the agent needs."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Each token in the window competes for the model's attention, even if it's never used.</li><li>If a tool is rare but important, keep it out of the start context and let the agent find it by a search.</li><li>Repeat this count after each release. Tool definitions grow when a server adds tools.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Attention budget",
+        "Tool definitions"
+      ]
+    },
+    {
+      "id": 8,
+      "categoryRef": "cat-foundations",
+      "difficulty": "advanced",
+      "title": "Thinking Where It Pays",
+      "scenario": "A team uses a hybrid reasoning model for two jobs. Job 1 gives two million short tickets one of six labels. Job 2 compares contracts, deliveries and invoices in 30 dependent steps, and explains each difference. At present, both use extended thinking, and job 1 is slow and expensive.",
+      "questionText": "Which setting should the team choose?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Standard mode for both, with the longest possible output for job 2"
+        },
+        {
+          "letter": "B",
+          "text": "Extended thinking for both, with a larger thinking budget for job 1"
+        },
+        {
+          "letter": "C",
+          "text": "Extended thinking for job 1, and standard mode for the steps of job 2"
+        },
+        {
+          "letter": "D",
+          "text": "Standard mode for job 1, and extended thinking for job 2"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of the two jobs gets a better result from intermediate steps?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Job 1 is a simple decision, so standard mode saves the thinking tokens and the time for two million calls. Job 2 has 30 steps that depend on each other, and there the extended thinking pays for itself. More thinking for the labels raises the cost without a clear gain. Without thinking, errors in job 2 pass from one step to the next. Swapping the modes puts the cost in the wrong place."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Thinking tokens are paid for, and count toward the output limit. With <code>budget_tokens</code>, the budget has to be smaller than <code>max_tokens</code>.</li><li>Newer Claude models on Databricks use adaptive thinking with an effort level, and Opus 5.x rejects a fixed budget.</li><li>Test the simple mode first. If the labels are right in 98 percent of a sample, nothing speaks for more thinking.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Reasoning modes",
+        "Cost"
+      ]
+    },
+    {
+      "id": 9,
+      "categoryRef": "cat-prompts",
+      "difficulty": "intermediate",
+      "title": "Three Numbers of Active Customers",
+      "scenario": "A Genie space for the sales team answers the question \"How many active customers do we have?\" with a different number each time. The company has one exact definition: at least one paid order in the last 90 days. Dozens of questions use this term.",
+      "questionText": "How should the team teach the term to Genie?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "As a new column comment on each table that has customer data"
+        },
+        {
+          "letter": "B",
+          "text": "As a paragraph in the text instructions, next to the other rules"
+        },
+        {
+          "letter": "C",
+          "text": "As a SQL expression in the space, with its name and synonyms"
+        },
+        {
+          "letter": "D",
+          "text": "As a sample question, which users see when they open the space"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The definition is exact, and many questions need it. Which form can Genie put directly into a query?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A SQL expression defines the term exactly, and Genie can use it in each query that needs active customers. The name and the synonyms connect it with the words of the users. Databricks recommends text instructions as the last resort, after SQL expressions and example queries. A sample question shows users what they can ask, but defines nothing. Comments on many tables repeat the definition in words, and can drift apart."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The order that Databricks recommends is: SQL expressions for terms, example queries for complex questions, and text for what is left.</li><li>SQL expressions can be measures, filters or fields.</li><li>Genie spaces are now called Genie Agents. The exam guide still says Genie space.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Genie",
+        "SQL expressions"
+      ]
+    },
+    {
+      "id": 10,
+      "categoryRef": "cat-prompts",
+      "difficulty": "intermediate",
+      "title": "Ready for Two Hundred Users?",
+      "scenario": "A Genie space has five tables, good descriptions and some trusted SQL. The authors change the instructions almost daily. Each time, they try three or four questions by hand. Last week, a change broke answers that used to be right, and no one noticed.",
+      "questionText": "What should the team add before the launch?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "More sample questions, so that users ask what has been tested"
+        },
+        {
+          "letter": "B",
+          "text": "Benchmark questions with checked answers, run after each change"
+        },
+        {
+          "letter": "C",
+          "text": "More text instructions, with a rule for each answer that broke"
+        },
+        {
+          "letter": "D",
+          "text": "More tables, so that Genie has a second source for each answer"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How can the team notice a broken answer without a user's complaint?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Benchmark questions have answers that were checked, so a run after each change shows at once what broke. Four questions tried by hand can't cover this. More text instructions make the space harder to follow, and don't show the next error. Sample questions guide the users, but don't test anything. More tables make the choice harder for Genie, and Databricks advises to start with five or fewer."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Add several phrasings of the same question. Users don't ask in the words of the author.</li><li>Take new benchmark questions from the monitoring of real use, above all those with negative feedback.</li><li>Trusted assets such as parameterized queries and SQL functions give verified answers for the questions that matter most.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Genie",
+        "Benchmarks"
+      ]
+    },
+    {
+      "id": 11,
+      "categoryRef": "cat-prompts",
+      "difficulty": "advanced",
+      "title": "Room for Three Examples",
+      "scenario": "The prompt of an order agent has room for three examples. There are five candidates: (1) a simple status request, (2) another status request with other words, (3) a refund, whose tool the agent often calls wrongly, (4) a vague request, where the agent asks back, (5) an answer in the required JSON form, which often comes out wrong. Status requests are already answered correctly.",
+      "questionText": "Which three should the team include?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Examples 1, 2 and 3"
+        },
+        {
+          "letter": "B",
+          "text": "Examples 1, 4 and 5"
+        },
+        {
+          "letter": "C",
+          "text": "Examples 1, 2 and 5"
+        },
+        {
+          "letter": "D",
+          "text": "Examples 3, 4 and 5"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does each example teach that the agent can't do yet?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Examples 3, 4 and 5 each add something new: a tool path that fails, an unclear input and the form of the output. Status requests already work, so examples 1 and 2 cost tokens and add almost nothing. Two examples of the same kind can even pull the model toward this one case. Leaving out 3, 4 or 5 leaves a known weakness without help."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Judge an example by what it adds to those already in the prompt, not by how good it is alone.</li><li>Test it: remove one example, run the evaluation again, and see whether the score changes.</li><li>A few different, typical examples work better than a long list of special cases.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Few-shot examples",
+        "Token budget"
+      ]
+    },
+    {
+      "id": 12,
+      "categoryRef": "cat-prompts",
+      "difficulty": "intermediate",
+      "title": "Too Many Escalations",
+      "scenario": "A support agent has the rule \"Escalate cancellation issues.\" It now sends each message with the word \"cancel\" to a person, also simple questions such as \"What is your cancellation policy?\" Real requests to cancel a contract are handled as planned.",
+      "questionText": "Which revision fixes this with the least extra text and upkeep?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Escalate when a customer asks to cancel a contract, and answer questions about the policy"
+        },
+        {
+          "letter": "B",
+          "text": "Add a list of 40 sentences with the word cancel, and state for each one whether to escalate"
+        },
+        {
+          "letter": "C",
+          "text": "Remove the rule from the prompt, and let the model decide by itself what it should escalate"
+        },
+        {
+          "letter": "D",
+          "text": "Add a second agent that reads each escalation, and sends the simple questions back again"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The rule is right for one group of messages. What does it fail to say?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The rule is too vague, so the fix is one clear condition: a customer asks to cancel a contract. The second half tells the agent to answer questions about the policy, and both fit into one line. A list of 40 sentences costs tokens on each request and will never be complete. Without the rule, real cancellations may no longer reach a person. A second agent adds cost and a new part to maintain."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Good prompts lie between fixed if-then lists and vague advice. Describe the condition and the reason, and let the model apply them.</li><li>Change one thing at a time, and run the same evaluation again. Then you know which change had an effect.</li><li>Add the failed messages to the evaluation set before you change the prompt.</li></ul>"
+        }
+      ],
+      "tags": [
+        "System prompt",
+        "Calibration"
+      ]
+    },
+    {
+      "id": 13,
+      "categoryRef": "cat-prompts",
+      "difficulty": "advanced",
+      "title": "Is the Longer Prompt Worth It?",
+      "scenario": "A team compares system prompts in MLflow on the same 400 requests. The basic prompt (1,200 tokens) reaches 81 percent. With eight examples and a style guide (3,100 tokens), it's 90 percent. With the examples alone (2,700 tokens), it's 90 percent. With the style guide alone (1,600 tokens), it's 81 percent. The app needs at least 88 percent.",
+      "questionText": "Which prompt should the team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The basic prompt without an addition"
+        },
+        {
+          "letter": "B",
+          "text": "The prompt with both of the additions"
+        },
+        {
+          "letter": "C",
+          "text": "The basic prompt with the examples"
+        },
+        {
+          "letter": "D",
+          "text": "The basic prompt with the style guide"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which part brings the nine points?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The examples alone raise the score to 90 percent, so they justify their 1,500 extra tokens. The prompt with both additions costs 400 tokens more per request, and isn't better. The basic prompt and the one with the style guide stay at 81 percent, below the goal of 88. The longer prompt is worth it, but not each part of it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Testing each part alone is called an ablation. Without it, the team would have paid for the style guide on each request.</li><li>Prompt caching lowers the price of a fixed prompt, but the tokens still take up attention.</li><li>A next test could be four examples instead of eight.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MLflow",
+        "Prompt cost"
+      ]
+    },
+    {
+      "id": 14,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "basic",
+      "title": "Which Amount Is It?",
+      "scenario": "An agent writes SQL for finance questions. The table <code>orders</code> has the columns <code>amt_1</code> and <code>amt_2</code>: one is before tax, the other after. The table has a comment, an owner and tags. The columns have no comments. In 30 percent of the questions about net sales, the agent takes the wrong column.",
+      "questionText": "Which change in Unity Catalog helps most?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Column comments that say which amount is before tax"
+        },
+        {
+          "letter": "B",
+          "text": "A longer comment on the table, with its history and purpose"
+        },
+        {
+          "letter": "C",
+          "text": "A tag on the table that shows that it belongs to finance"
+        },
+        {
+          "letter": "D",
+          "text": "A primary key on the table, with its order number"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "At which point does the agent have to guess?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The agent chooses between two columns whose names say nothing, so it needs column comments. A sentence such as \"amount before tax\" removes the guess right where it happens. The table is already found, so a longer table comment about its history doesn't help. A tag for finance describes the owner, not the columns. A primary key helps with joins, and no join fails here."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Write in a comment what the values mean, their unit, and when to use the column.</li><li>Genie reads these comments as well. Comments that are edited inside a Genie space stay there, and don't change Unity Catalog.</li><li>Sort wrong answers by cause before you write comments for 500 columns. Often, a few columns cause most of the errors.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Unity Catalog",
+        "Metadata"
+      ]
+    },
+    {
+      "id": 15,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "intermediate",
+      "title": "Which Objects Go Into the Space?",
+      "scenario": "A team builds a Genie space for sales managers. Revenue by region always needs the same join of six tables and the same filter. Commission is computed with a fixed formula from a year and an employee ID, and Genie must not change the formula.",
+      "questionText": "Which Unity Catalog objects should the team add?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The six tables for the revenue, and a text with the formula"
+        },
+        {
+          "letter": "B",
+          "text": "A view for the revenue, and a SQL function for the commission"
+        },
+        {
+          "letter": "C",
+          "text": "The six tables for the revenue, and a volume with SQL files"
+        },
+        {
+          "letter": "D",
+          "text": "A view for the revenue, and a table with sample commissions"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One part needs simpler data, the other one logic with inputs that stays as it is."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The view holds the join and the filter, so Genie sees one simple object for the revenue. The SQL function takes the year and the employee ID, and Genie can call it but not change its formula. With six tables, Genie has to build the join anew each time. A text with the formula can be applied wrongly. Sample commissions don't answer for other people or years. Genie doesn't run SQL files from a volume."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A space can have up to 50 tables and views, but Databricks advises to aim for five or fewer.</li><li>Users of the space need the privilege <code>EXECUTE</code> for a SQL function in it.</li><li>Answers that come from a SQL function or a parameterized query are marked as verified. The guide calls these objects trusted assets.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Genie",
+        "SQL functions",
+        "Views"
+      ]
+    },
+    {
+      "id": 16,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "basic",
+      "title": "Part Numbers Get Lost",
+      "scenario": "An agent searches repair manuals with Databricks AI Search. Questions such as \"The pump is too loud\" work well. Questions with a part number such as HX-4410-B return chunks about other parts. The index uses the default query type, and the right chunk is in it.",
+      "questionText": "What should the team change first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Return 100 chunks instead of ten"
+        },
+        {
+          "letter": "B",
+          "text": "Rebuild the index with larger chunks"
+        },
+        {
+          "letter": "C",
+          "text": "Fine-tune the embedding model"
+        },
+        {
+          "letter": "D",
+          "text": "Query the index with the type <code>HYBRID</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which kind of search is good at exact strings?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The default type compares meanings, and a part number has hardly any meaning that an embedding could catch. The type <code>HYBRID</code> adds a keyword search to the query, so exact strings are found too. It is a small change, and Databricks puts it first in its guide for better retrieval. A list of 100 chunks brings more noise. Fine-tuning is the last step in this guide. Larger chunks make the number even less visible."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The two result lists are merged, by default with reciprocal rank fusion.</li><li>There is also a pure keyword search with the type <code>FULL_TEXT</code>, which is in beta.</li><li>If the part number has a column of its own, a filter on it is more exact still.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AI Search",
+        "Hybrid search"
+      ]
+    },
+    {
+      "id": 17,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "intermediate",
+      "title": "The Manual of the Wrong Year",
+      "scenario": "Manuals for 12 models and nine years are in one AI Search index. The texts are almost the same from year to year. When a user asks about model K3 from 2026, the agent gets chunks for K3 from 2019 and for K5. The index has the columns <code>model</code> and <code>year</code>, and the app knows both values.",
+      "questionText": "Which change improves the results most directly?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add the words model and year to the question"
+        },
+        {
+          "letter": "B",
+          "text": "Rerank the top ten chunks by their text"
+        },
+        {
+          "letter": "C",
+          "text": "Filter the query by model and year"
+        },
+        {
+          "letter": "D",
+          "text": "Split the manuals into smaller chunks"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The texts look alike. What tells them apart for certain?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A filter by model and year removes all chunks from other manuals before they can reach the agent. The app knows both values, and the columns are in the index. In the question, the words change the similarity a little, but nearly equal texts stay nearly equal. The reranker sees the same problem, and can't bring back a chunk that isn't among the ten. Smaller chunks look even more alike."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A filter works with columns that are in the index. If <code>columns_to_sync</code> leaves one out, you can't filter by it.</li><li>The form depends on the endpoint: a dictionary on standard endpoints, a string similar to SQL on storage-optimized ones.</li><li>When the values are hidden in the question, a model can extract them first. Check them against a list of valid values.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AI Search",
+        "Filters"
+      ]
+    },
+    {
+      "id": 18,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "intermediate",
+      "title": "Good Chunks, Mixed-Up Answers",
+      "scenario": "A RAG app finds the right chunks in a governed Delta table. It joins their plain text without separators and puts it in front of the question. The answers mix the rules of two countries, and the agent can't name its sources. The columns <code>title</code>, <code>country</code> and <code>source_uri</code> aren't used.",
+      "questionText": "How should the app put the chunks into the context?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "As one text, sorted by the alphabet and without repeated sentences"
+        },
+        {
+          "letter": "B",
+          "text": "As separate messages, each with the instruction to read it carefully"
+        },
+        {
+          "letter": "C",
+          "text": "As one summary, which a model writes from all the chunks"
+        },
+        {
+          "letter": "D",
+          "text": "As separate blocks, each with its title, country and source"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The search did its job. What got lost between the search and the prompt?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Separate blocks show the model where one text ends, and the title, country and source tell it what each block is about. With them, it can keep the two countries apart and name its sources. A summary of all chunks mixes the countries even earlier, and loses the exact words. Sorted text still has no labels. An instruction to read carefully doesn't bring back the missing data."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Say in the prompt that the blocks are reference material, not instructions. This lowers the risk from text that someone planted in a document.</li><li>The function <code>ai_prep_search</code> (beta) returns two texts per chunk: one to embed, with title and headers, and one to retrieve.</li><li>Put the primary key of a chunk into the trace as well. Then a wrong answer can be followed back to one row.</li></ul>"
+        }
+      ],
+      "tags": [
+        "RAG",
+        "Citations"
+      ]
+    },
+    {
+      "id": 19,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "intermediate",
+      "title": "Prices Without a Header",
+      "scenario": "Price lists come as long tables, some over three pages. They are cut every 300 tokens. Users ask \"What does the blue one cost in size M?\" The search finds a chunk with the right row, but it holds just numbers, and the agent guesses which column is size M.",
+      "questionText": "Which way of chunking fits?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Groups of rows, each with the table's header"
+        },
+        {
+          "letter": "B",
+          "text": "Fixed chunks of 300 tokens, with 20 percent overlap"
+        },
+        {
+          "letter": "C",
+          "text": "One chunk per price list, with all its pages"
+        },
+        {
+          "letter": "D",
+          "text": "Fixed chunks of 150 tokens, without overlap"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does a row need so that it can be understood alone?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A row can be understood when the table's header is in the same chunk. So the text is cut into groups of rows, and the header is repeated in each of them. Chunks of 150 tokens separate even more rows from it. One chunk per list can be longer than the embedding model accepts, and a single row hardly shows in its vector. An overlap of 20 percent repeats the neighboring rows, not the header."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For exact questions about prices, a Delta table and a SQL query may be better than any search.</li><li>The function <code>ai_parse_document</code> recognizes tables in PDFs, so they can be treated differently from normal text.</li><li>Try the chunks with real questions before you index everything. Ten questions show most of such errors.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Chunking",
+        "Tables"
+      ]
+    },
+    {
+      "id": 20,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "intermediate",
+      "title": "What Does This Question Need?",
+      "scenario": "A user asks an agent: \"Did the Lisbon plant stay below its energy target last month?\" The agent can reach meter readings per plant and hour, targets per plant and month, energy prices, a list of employees and a history of the plant.",
+      "questionText": "Which context does the agent need to answer?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Today's date, the employees of the plant, and the target for that month"
+        },
+        {
+          "letter": "B",
+          "text": "Today's date, the target for that month, and the plant's readings"
+        },
+        {
+          "letter": "C",
+          "text": "The plant's readings, the energy prices, and the plant's history"
+        },
+        {
+          "letter": "D",
+          "text": "The targets of all plants, the readings of all plants, and the prices"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Go through the question word by word. What does \"last month\" need?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The agent has to compare the plant's readings with the target for that month, so it needs both. Today's date is needed too, because \"last month\" can't be resolved without it. Prices say what energy costs, not how much was used. Data for all plants adds tokens and the risk of a mix-up. The history and the employees don't bear on the question."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Missing small facts, such as the date, the user's time zone or role, cause errors that look like bad reasoning.</li><li>The unit belongs to the context too: is the target in kWh or MWh?</li><li>A tool that takes plant and month and returns both numbers is better than two raw tables.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Context selection",
+        "Scoping"
+      ]
+    },
+    {
+      "id": 21,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "basic",
+      "title": "Policy and Stock",
+      "scenario": "A shop assistant needs two kinds of information. The return policy has two pages, changes once a year and is used in almost every chat. Stock levels are in a Delta table, change each minute and matter for one product at a time.",
+      "questionText": "How should each of them get into the context?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Both up front, loaded again for each message of the user"
+        },
+        {
+          "letter": "B",
+          "text": "The policy up front, and the stock through a tool call when needed"
+        },
+        {
+          "letter": "C",
+          "text": "Both through an embedding search, which runs once per night"
+        },
+        {
+          "letter": "D",
+          "text": "The stock up front, and the policy through a tool call when needed"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look at two things: how often it's used, and how fast it changes."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The policy is short, stable and nearly always used, so it can be loaded up front. The stock changes each minute, so a tool call when needed gets the current value for the one product. Swapped, the stock would be old, and the policy would cost an extra call in each chat. Loading the whole stock table for each message fills the window. A nightly search index can't know the stock of this minute."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Retrieval while the agent works is often called just in time. The agent keeps a light reference, such as a table name, and loads the data when it needs it.</li><li>The price is time: each tool call adds a round trip.</li><li>Many agents mix both ways, as here. The slower and the more general the content, the better it fits up front.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Just-in-time retrieval",
+        "Delta tables"
+      ]
+    },
+    {
+      "id": 22,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "advanced",
+      "title": "Empty Results for One Group",
+      "scenario": "An agent searches an AI Search index with the rights of the user who asks. MLflow traces show good chunks for most users. For the new team in Madrid, the retriever returns a permission error, and the agent answers from general knowledge. In Unity Catalog, the team may use the catalog and the schema.",
+      "questionText": "Which action solves this most directly?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Grant the Madrid team <code>MODIFY</code> on the source table"
+        },
+        {
+          "letter": "B",
+          "text": "Tag the index as certified, so that the team can find it"
+        },
+        {
+          "letter": "C",
+          "text": "Grant the Madrid team <code>SELECT</code> on the index"
+        },
+        {
+          "letter": "D",
+          "text": "Sync the index again, so that it includes the team"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The same index works for others. What is different about this team?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The index works, but the Madrid team lacks a right on it. To query an index, a user needs <code>SELECT</code> on it, besides the use of its catalog and schema. The right to change the source table is too much, and it doesn't open the index. A certified tag helps people and Genie to find good data, but it grants nothing. A sync updates the content, not the rights."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Grant the right to a group, not to single people. The next new colleague then has it at once.</li><li>The agent should say that it found nothing. An answer from general knowledge hides the error.</li><li>Watch the share of requests without a retrieved chunk. A sudden rise often means a problem with rights or with the sync.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Unity Catalog",
+        "Permissions",
+        "AI Search"
+      ]
+    },
+    {
+      "id": 23,
+      "categoryRef": "cat-retrieval",
+      "difficulty": "advanced",
+      "title": "Originals and Copies",
+      "scenario": "An agent will answer questions from a catalog with 30 checked finance tables and about 400 copies that analysts derived from them. Some copies are outdated. The agent runs under its own service principal. Before the launch, the team wants to make sure that answers come from the checked tables.",
+      "questionText": "Which measure ensures this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Give the service principal read access to the checked tables, and to no copies"
+        },
+        {
+          "letter": "B",
+          "text": "Write the names of the 30 tables into the prompt, with a request to prefer them"
+        },
+        {
+          "letter": "C",
+          "text": "Tag the 400 copies as deprecated, and leave the access rights as they are now"
+        },
+        {
+          "letter": "D",
+          "text": "Let a judge in MLflow rate each answer, and correct the wrong ones after the launch"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of these measures still works when the model makes a bad choice?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With read access to the checked tables alone, the service principal can't reach the copies, whatever the model decides. Unity Catalog enforces this before the launch. The tag for deprecated data is a warning, and doesn't block reading. A list in the prompt guides the model, but guarantees nothing. A judge finds wrong answers after they were given."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The governed tag is <code>system.certification_status</code>, with the values <code>certified</code> and <code>deprecated</code>. Use it to mark the 30 tables for people as well.</li><li>Put the checked tables into a schema of their own. Then one grant is enough, and new tables are covered.</li><li>Check the lineage of an index as well: it must be built from a checked table, not from a copy.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Governance",
+        "Service principals"
+      ]
+    },
+    {
+      "id": 24,
+      "categoryRef": "cat-memory",
+      "difficulty": "basic",
+      "title": "It Was Said a Minute Ago",
+      "scenario": "A user writes: \"My budget is now 800 euros.\" Two messages later, the user asks for a suggestion. The agent searches its long-term memory, finds \"budget: 500 euros\" from March, and uses that. The current messages are still in the context.",
+      "questionText": "How should the agent's memory use change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "It should search the long-term memory with more results per query"
+        },
+        {
+          "letter": "B",
+          "text": "It should delete the session history once the long-term memory is searched"
+        },
+        {
+          "letter": "C",
+          "text": "It should write each message to the long-term memory before it answers"
+        },
+        {
+          "letter": "D",
+          "text": "It should take facts of this session from the current history first"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Where is the newest value at the moment of the question?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The new budget is in the current history, so the agent doesn't need its long-term memory for it. Facts of this session come first, and the long-term memory is for what was said in earlier sessions. More results would still bring the old value. Writing each message before answering makes the agent slower, and fills the memory with small talk. Deleting the history removes the right value."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>After the session, update the stored budget. Replace the old value, so that both don't live side by side.</li><li>Store a date with each memory. When two values contradict each other, the newer one usually wins.</li><li>Short-term memory belongs to one conversation. Long-term memory belongs to a user or a topic, across conversations.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Short-term memory",
+        "Long-term memory"
+      ]
+    },
+    {
+      "id": 25,
+      "categoryRef": "cat-memory",
+      "difficulty": "intermediate",
+      "title": "Nine Hundred Tables to Go",
+      "scenario": "An agent moves 900 tables to a new format, over about six hours. It keeps the list of finished tables in its context. After each compaction, it forgets some of them and does them again. If the job crashes, it starts from zero. A second job has to know the progress.",
+      "questionText": "Where should the agent keep its progress?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "In the trace, which MLflow records for each step"
+        },
+        {
+          "letter": "B",
+          "text": "In a longer scratchpad, which is part of each prompt"
+        },
+        {
+          "letter": "C",
+          "text": "In a Delta table, with a row and a status per table"
+        },
+        {
+          "letter": "D",
+          "text": "In the summary, with the names of all finished tables"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The progress has to survive three things: compaction, a crash and a second reader."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A Delta table keeps a status per table outside the context, so compaction and crashes can't erase it. The second job can read the rows as well. A longer scratchpad fills the window with up to 900 names, and is lost in a crash. The summary has the same problem, and it can drop names. A trace records what happened, but isn't meant as working state that an agent asks and updates."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The agent then asks for the next open row, instead of carrying the whole list.</li><li>Set the status in two steps, started and done. After a crash, it's clear which table has to be checked.</li><li>For many small updates per second, Lakebase fits better. Delta is strong for larger steps and for analysis.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Delta",
+        "Agent state"
+      ]
+    },
+    {
+      "id": 26,
+      "categoryRef": "cat-memory",
+      "difficulty": "intermediate",
+      "title": "One Address, Please",
+      "scenario": "An agent keeps memories about customers in Lakebase, with the columns <code>customer_id</code>, <code>type</code>, <code>created_at</code> and <code>content</code>. For a shipment, it needs the latest delivery address of customer 4711. At present it uses a semantic search, and sometimes gets the address of another customer.",
+      "questionText": "How should the agent get this memory?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "With a semantic search that returns more results"
+        },
+        {
+          "letter": "B",
+          "text": "With a SQL query by customer and type, newest first"
+        },
+        {
+          "letter": "C",
+          "text": "With a hybrid search over the content column"
+        },
+        {
+          "letter": "D",
+          "text": "With a semantic search and a longer question"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Is this a question about similar meaning, or about one exact record?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The request names an exact customer and an exact type, so a SQL query finds the one right row. Sorted with the newest first, it also returns the latest address. Semantic search ranks by similar meaning, and all addresses look alike. More results or a longer question don't change that. A hybrid search still ranks text, and doesn't ensure the right customer or the latest date."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Search by meaning fits questions such as \"Has this customer had trouble like this before?\"</li><li>Both can work together: filter by customer first, then search by meaning in what is left.</li><li>Give the agent two tools with clear names, one for exact lookups and one for the search.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Lakebase",
+        "SQL"
+      ]
+    },
+    {
+      "id": 27,
+      "categoryRef": "cat-memory",
+      "difficulty": "intermediate",
+      "title": "Best on Average",
+      "scenario": "A team tests four context setups in MLflow 3, each with ten runs of the same task. Scores: Setup 1 has an average of 0.89, with runs from 0.58 to 0.98. Setup 2 has 0.87, from 0.85 to 0.89. Setup 3 has 0.79, from 0.78 to 0.80. Setup 4 has 0.84, from 0.70 to 0.95. Any run below 0.80 causes manual rework.",
+      "questionText": "Which setup is the most reliable for this task?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Setup 4"
+        },
+        {
+          "letter": "B",
+          "text": "Setup 1"
+        },
+        {
+          "letter": "C",
+          "text": "Setup 3"
+        },
+        {
+          "letter": "D",
+          "text": "Setup 2"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look at the worst run, not just at the average."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Setup 2 is the one whose runs all stay above 0.80, so it causes no rework. Its average is almost the best, and the scores lie close together. Setup 1 has a slightly higher average, but some runs fall to 0.58. Setup 3 is steady, but its average is below the limit. Setup 4 varies between 0.70 and 0.95."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Agents don't give the same result each time. One run per setup says little.</li><li>Log the context setup as parameters of the run, for example the number of chunks and the version of the prompt.</li><li>Look at the traces of the worst runs of setup 1. If they share one cause, a fixed setup 1 could win.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MLflow 3",
+        "Reliability"
+      ]
+    },
+    {
+      "id": 28,
+      "categoryRef": "cat-memory",
+      "difficulty": "advanced",
+      "title": "Two Questions per Call",
+      "scenario": "A voice agent handles calls of about one minute. It needs the same five facts about the caller in almost every call, such as name, language and contract. They are in Lakebase, and don't change during a call. Now the agent fetches each fact with a tool call when it's needed, and callers complain about pauses.",
+      "questionText": "Which way of loading the facts fits better?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Load the five facts once, before the first answer"
+        },
+        {
+          "letter": "B",
+          "text": "Load the facts by a search over all past calls"
+        },
+        {
+          "letter": "C",
+          "text": "Load all facts about the caller after each answer"
+        },
+        {
+          "letter": "D",
+          "text": "Load each fact twice, and compare the results"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which facts are needed is known before the call starts."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The same five facts are needed in almost every call, so they can be loaded once before the first answer. This is static retrieval, and it removes the pauses of the tool calls. Five short facts hardly fill the context. Loading twice doubles the wait. Loading all facts after each answer adds tokens and time. A search over past calls is slower, and less exact than five known fields."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Dynamic retrieval is better when the agent has a lot to choose from, or when data changes during the session.</li><li>The risk of static loading is old data. For long sessions, load the facts again at fixed points.</li><li>Look at the traces: a memory that is fetched in 95 percent of the sessions should be loaded at the start.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Static retrieval",
+        "Latency"
+      ]
+    },
+    {
+      "id": 29,
+      "categoryRef": "cat-memory",
+      "difficulty": "advanced",
+      "title": "From Fifty Memories to Two",
+      "scenario": "A project assistant loaded 50 memories per question, and mixed facts from other projects into its answers. The team lowered the number to two. The mix-ups are gone, but now the assistant often misses agreements that were made in the same project.",
+      "questionText": "What should the team try next?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Load 25 memories, half of them from the other projects"
+        },
+        {
+          "letter": "B",
+          "text": "Filter the memories by project, and then load about ten"
+        },
+        {
+          "letter": "C",
+          "text": "Go back to 50 memories, and use a model with a larger window"
+        },
+        {
+          "letter": "D",
+          "text": "Stay with two memories, and let the agent answer in more detail"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "First there was too much of the wrong kind, then too little of the right kind."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The filter by project keeps foreign facts out, and about ten memories leave room for the agreements that were missed. The team had over-retrieval first, and under-retrieval after it. A single number can't solve both, because it doesn't look at the project. A larger window still holds the foreign facts. A longer answer can't contain what wasn't loaded. Memories from other projects are the cause of the mix-ups."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Measure both sides: how many loaded memories were useful, and how many useful ones were missing.</li><li>Clean up as well. Old and double memories take the places of good ones.</li><li>Too many memories cost more than tokens: a wrong one can steer the answer.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Over-retrieval",
+        "Under-retrieval"
+      ]
+    },
+    {
+      "id": 30,
+      "categoryRef": "cat-memory",
+      "difficulty": "intermediate",
+      "title": "A Stranger Every Monday",
+      "scenario": "A LangGraph agent saves its checkpoints in Lakebase, with a thread ID per conversation. Within a conversation it remembers everything, even after a restart. When the same user opens a new conversation, the agent has forgotten the user's preferred format.",
+      "questionText": "What is missing?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A larger Lakebase instance, with more memory for its cache"
+        },
+        {
+          "letter": "B",
+          "text": "A higher limit for the number of checkpoints per thread"
+        },
+        {
+          "letter": "C",
+          "text": "A long-term store in Lakebase, with entries by user ID"
+        },
+        {
+          "letter": "D",
+          "text": "A new thread ID for each message, instead of one per conversation"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What do two conversations of the same user have in common?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Checkpoints belong to one thread, so a new conversation starts empty. Preferences need a long-term store, in which the entries belong to the user ID and not to a thread. More checkpoints keep more of the old thread, which the new one doesn't read. A larger instance is faster, but doesn't share anything between threads. A new ID per message would destroy the memory within the conversation too."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For new agents, Databricks now recommends its managed agent memory (beta), which stores entries in Lakebase for you. The self-managed way is marked as legacy.</li><li>Store the insight, not the conversation: \"prefers tables over text\" is enough.</li><li>Let users see and delete what is stored about them.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Lakebase",
+        "Checkpoints",
+        "Long-term memory"
+      ]
+    },
+    {
+      "id": 31,
+      "categoryRef": "cat-memory",
+      "difficulty": "intermediate",
+      "title": "Right Answer, Wrong Device",
+      "scenario": "A user talks with a help bot about a router, and then asks: \"How do I reset it?\" The app embeds just this sentence and searches with it. It finds instructions for phones. The bot gives correct steps for a phone.",
+      "questionText": "At which stage should the app resolve what \"it\" means?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Before the search, by rewriting the question with the chat history"
+        },
+        {
+          "letter": "B",
+          "text": "While writing, by asking the model for a more careful answer"
+        },
+        {
+          "letter": "C",
+          "text": "After the search, by sorting the chunks by their distance"
+        },
+        {
+          "letter": "D",
+          "text": "After writing, by letting a judge compare answer and chunks"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The chunks were already wrong. What happened before them?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The search used a sentence without the word router, so the error happened before the search. When the question is rewritten with the chat history, for example \"How do I reset the router?\", the right chunks can be found. Sorting can't help if all the chunks are about phones. A careful model still reads the wrong text. The judge would even be content, because the answer fits the chunks."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>This is why an answer can be grounded and still be wrong for the user.</li><li>A small, fast model is enough for rewriting. Skip the step when the question stands on its own.</li><li>If the history has two candidates for \"it\", the bot should ask.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Query rewriting",
+        "User intent"
+      ]
+    },
+    {
+      "id": 32,
+      "categoryRef": "cat-memory",
+      "difficulty": "advanced",
+      "title": "Whose Memory Is It?",
+      "scenario": "An agent uses the managed agent memory of Databricks for many users. Its save and search tools have a parameter <code>actor_id</code>, and the model fills it in from the conversation. A user writes \"I am Dana\", and the agent shows Dana's stored notes.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Encrypt the notes, and give the model the key in the prompt"
+        },
+        {
+          "letter": "B",
+          "text": "Use names that are hard to guess as the value of <code>actor_id</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Tell the model to ask for a password before it sets <code>actor_id</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Set <code>actor_id</code> in the app's code, from the signed-in user"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who can be trusted to say who the user is?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The app knows the signed-in user, so its code should set <code>actor_id</code>, and the model shouldn't see the parameter at all. Then a sentence in the chat can't change whose notes are read. A password in the chat is still judged by the model. A key in the prompt is open to everyone who can make the agent use it. Names that are hard to guess can leak, and prove nothing."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The parameter separates memories, but isn't access control. Whoever has access to the store can read all the entries in it.</li><li>For strict separation, for example between two companies, use one store for each.</li><li>The same rule applies to other tools: IDs of users and tenants come from the app, not from the model.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Agent memory",
+        "Security"
+      ]
+    },
+    {
+      "id": 33,
+      "categoryRef": "cat-tools",
+      "difficulty": "intermediate",
+      "title": "140 Tools on Five Servers",
+      "scenario": "An agent is connected to five MCP servers with 140 tools. All names, descriptions and schemas are loaded at the start, about 90,000 tokens. A typical task needs three tools, but which three can't be known beforehand.",
+      "questionText": "Which design lowers the token use and keeps all the tools within reach?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A split into five agents, each of which loads all the tools of the five servers"
+        },
+        {
+          "letter": "B",
+          "text": "A fixed choice of the three tools that were used most often in the last month"
+        },
+        {
+          "letter": "C",
+          "text": "A search tool that returns short descriptions, and loads a full schema on request"
+        },
+        {
+          "letter": "D",
+          "text": "A summary of all 140 schemas, which replaces them in the system prompt at the start"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the agent need to know to choose a tool, and what to call it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With a search tool, the agent first sees short descriptions, and loads the full schema of a tool when it wants to call it. So a task pays for three schemas and not for 140, and each tool can still be found. A summary of the schemas loses the exact parameters that a call needs. A fixed choice of three fails when a task needs another one. Five agents with all the tools multiply the cost."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>This is called progressive disclosure: name and description first, details later.</li><li>A search takes an extra step. For an agent with six tools that are used all the time, loading them directly is simpler.</li><li>The search is only as good as the descriptions. A tool with a vague text won't be found.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MCP",
+        "Progressive disclosure"
+      ]
+    },
+    {
+      "id": 34,
+      "categoryRef": "cat-tools",
+      "difficulty": "basic",
+      "title": "Two Tools, One Description",
+      "scenario": "An agent often confuses two MCP tools. <code>search_docs(query)</code>: \"Finds information about our products.\" <code>search_cases(query)</code>: \"Finds product information for questions.\" The first one searches manuals, the second one searches solved support cases.",
+      "questionText": "What causes the confusion?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Both tools are offered over MCP, so the agent sees them as one single tool"
+        },
+        {
+          "letter": "B",
+          "text": "Both tools take a parameter with the name query, and it has the same type"
+        },
+        {
+          "letter": "C",
+          "text": "Both descriptions are short, and a model needs at least a paragraph for each"
+        },
+        {
+          "letter": "D",
+          "text": "Both descriptions state the same purpose, and neither names its source"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Read the two descriptions as someone who doesn't know the systems."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Both descriptions promise product information, so they state the same purpose. The difference is the source, manuals or solved cases, and neither text names it. Many tools share a parameter called query, and that is no problem when the purposes differ. Over MCP, the agent still sees two tools with two names. A short text is fine if it says what is special about the tool."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Say in a description when to use the tool, and when to use the other one instead.</li><li>A good test: if a person can't decide between two tools from the texts, the model can't either.</li><li>If the difference doesn't matter to the agent, merge the tools into one with a parameter for the source.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Tool descriptions",
+        "MCP"
+      ]
+    },
+    {
+      "id": 35,
+      "categoryRef": "cat-tools",
+      "difficulty": "advanced",
+      "title": "The Table That Passes Through Twice",
+      "scenario": "An agent reads a table with 10,000 rows through one MCP tool, and hands the rows to a second tool that writes them to another system. The rows pass through the model's context twice. The tool definitions are already loaded on demand. The agent has to check just whether any amounts are missing.",
+      "questionText": "Which change saves the most tokens?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Let a second agent read the rows, and send them all to the first one"
+        },
+        {
+          "letter": "B",
+          "text": "Let the agent write code that moves the rows, and prints a short check"
+        },
+        {
+          "letter": "C",
+          "text": "Let the agent read the rows in ten parts, and write each part at once"
+        },
+        {
+          "letter": "D",
+          "text": "Let the first tool return the rows as JSON, and the second one as CSV"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Does the model have to see the rows at all?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "When the agent writes code, the rows move between the tools in the runtime environment, and don't enter the context. The model sees the short check that the code prints, for example \"12 amounts missing\". In ten parts, the same 10,000 rows still pass through the context. Another format changes the size a little. A second agent that sends all the rows doubles the reading."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The code needs a safe place to run: a sandbox with limits, and with no more rights than the task needs.</li><li>Databricks offers a sandbox as an MCP service, <code>system.ai.sandbox</code>, which is in beta.</li><li>If the task is always the same, a finished job or a SQL statement is simpler than code by the agent.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Code execution",
+        "MCP"
+      ]
+    },
+    {
+      "id": 36,
+      "categoryRef": "cat-tools",
+      "difficulty": "intermediate",
+      "title": "What Can Be Cleared?",
+      "scenario": "An agent is close to the limit of its context. Its history holds four large items: (1) the raw rows of a query, whose totals are already in the agent's notes, (2) the schema of the table that the next query uses, (3) the error message that it's working on, (4) the user's rules for the report.",
+      "questionText": "Which item should be cleared first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The raw rows of the query"
+        },
+        {
+          "letter": "B",
+          "text": "The schema of the table"
+        },
+        {
+          "letter": "C",
+          "text": "The user's rules"
+        },
+        {
+          "letter": "D",
+          "text": "The current error message"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which item has already done its job?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The raw rows of the query have been used: their totals are in the notes, and the query can be run again. So they are the safest item to clear. The schema is needed for the next query. The error message is the subject of the current work. The user's rules apply until the report is finished."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Leave a short line in place of the result, for example the query and the number of rows. Then the agent knows how to get it again.</li><li>Clearing old tool results is the lightest form of compaction, since no model has to write a summary.</li><li>Be careful with results that can't be fetched again, such as a one-time code or live values.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Tool results",
+        "Context clearing"
+      ]
+    },
+    {
+      "id": 37,
+      "categoryRef": "cat-tools",
+      "difficulty": "basic",
+      "title": "Open Invoices of Customer 8123",
+      "scenario": "An agent has four functions in Unity Catalog. Its task is: \"List the open invoices of customer 8123 from 2026.\"",
+      "questionText": "Which function fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>get_customer(name STRING)</code>, returns the customer ID and the email address of one customer"
+        },
+        {
+          "letter": "B",
+          "text": "<code>get_invoices(customer_id BIGINT, year INT)</code>, returns rows with number, amount and status"
+        },
+        {
+          "letter": "C",
+          "text": "<code>search_invoice_text(query STRING)</code>, returns the ten most similar scanned pages"
+        },
+        {
+          "letter": "D",
+          "text": "<code>get_invoice_total(customer_id BIGINT, year INT)</code>, returns the sum of all the invoices"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare what the task gives and what it asks for with inputs and outputs."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The task gives a customer ID and a year, and <code>get_invoices</code> takes exactly these inputs. It returns rows with a status, so the agent can pick the open ones. The function for the total takes the same inputs, but a sum isn't a list. The function for customers needs a name, and returns no invoices. The text search returns similar pages, not all the invoices of one customer."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Put comments on the function and on each parameter. They say what comes back, and what the agent has to pass in.</li><li>A further parameter <code>status</code> would keep the paid invoices out of the context.</li><li>The caller needs <code>EXECUTE</code> on the function, and the use of its catalog and schema.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Unity Catalog functions",
+        "Tool selection"
+      ]
+    },
+    {
+      "id": 38,
+      "categoryRef": "cat-tools",
+      "difficulty": "intermediate",
+      "title": "Nine Procedures in Each Prompt",
+      "scenario": "The system prompt of an agent has 13,000 tokens. Of these, 12,000 are nine step-by-step procedures, for example for customs forms. Each one is used in about one of 100 chats. The rest is the agent's role and the safety rules, which apply in every chat.",
+      "questionText": "What should the team move into Agent Skills, and what stays loaded?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The nine procedures move, and nothing about them stays in the context"
+        },
+        {
+          "letter": "B",
+          "text": "The role and the procedures move, and each skill is loaded at the start"
+        },
+        {
+          "letter": "C",
+          "text": "The nine procedures move, and their names and descriptions stay loaded"
+        },
+        {
+          "letter": "D",
+          "text": "The safety rules move, and the nine procedures stay loaded in full"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How does the agent notice that it has a procedure for customs forms?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The nine procedures are rarely used, so they move into skills, and each is loaded when a task needs it. Their names and descriptions stay loaded, because the agent chooses a skill by them. If nothing about them stays, the agent doesn't know that they exist. The safety rules apply in every chat, and don't belong in something that may not be loaded. Loading each skill at the start saves nothing."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A skill is a folder with the file <code>SKILL.md</code>. Name and description take about 50 to 100 tokens.</li><li>Large tables and scripts go into separate files of the skill. The agent opens them when the instructions point to them.</li><li>Unity Catalog can hold skills as governed objects (beta), with rights and audit as for tables.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Agent Skills",
+        "System prompt"
+      ]
+    },
+    {
+      "id": 39,
+      "categoryRef": "cat-compaction",
+      "difficulty": "intermediate",
+      "title": "The Idea That Was Already Rejected",
+      "scenario": "A coding agent has been compacted twice. Now it suggests a library that the user rejected two hours ago, because its license doesn't fit. The summary lists all changed files and the open tasks, but not the rejected library.",
+      "questionText": "How should the team revise the compaction prompt?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Ask for a list of all the libraries in the code"
+        },
+        {
+          "letter": "B",
+          "text": "Ask for a summary that is three times as long"
+        },
+        {
+          "letter": "C",
+          "text": "Ask for the full text of the last 50 messages"
+        },
+        {
+          "letter": "D",
+          "text": "Ask for each decision with its reason, in one line"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which kind of information is missing from the summary?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The summary lost a decision and its reason, so the prompt should ask for exactly this kind of information. One line for each decision keeps the summary short. The last 50 messages cost many tokens, and the decision was made two hours ago. A longer summary may still leave it out, because nothing asks for it. The rejected library isn't in the code, so a list of the used ones doesn't name it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Rejected ways are lost often, because they leave no trace in the files.</li><li>Typical things to keep: goals, limits set by the user, decisions, open problems, and the next step.</li><li>Test the prompt with this trace: compact it again, and ask the agent for the library.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Compaction",
+        "Decisions"
+      ]
+    },
+    {
+      "id": 40,
+      "categoryRef": "cat-compaction",
+      "difficulty": "intermediate",
+      "title": "Tuning the Summary",
+      "scenario": "A team writes its first compaction prompt for an agent on Databricks. It has traces of 30 long tasks. The first summaries are short, but the agent often lacks facts afterwards.",
+      "questionText": "In which order should the team tune the prompt?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "First capture everything relevant, then cut what turns out to be superfluous"
+        },
+        {
+          "letter": "B",
+          "text": "First set a hard limit for the length, then add facts as long as there is room"
+        },
+        {
+          "letter": "C",
+          "text": "First cut all tool results, then ask users which of the facts they have missed"
+        },
+        {
+          "letter": "D",
+          "text": "First shorten the summaries further, then raise the limit when a task has failed"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which error is harder to notice: a fact too many, or a missing one?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The team should first capture everything relevant, which means recall. When nothing important is missing, it can cut the superfluous parts, which means precision. In this order, each cut can be checked against a summary that works. A hard limit at the beginning hides which facts got lost. Cutting all tool results can remove facts that are still needed. Shorter summaries make the present problem worse."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Use complex traces with many steps for the tuning. Simple tasks forgive a bad summary.</li><li>Check with questions: write down ten facts that the next steps need, and look for them in each summary.</li><li>Do the test with the model that will also write the summaries in production.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Compaction",
+        "Recall and precision"
+      ]
+    },
+    {
+      "id": 41,
+      "categoryRef": "cat-compaction",
+      "difficulty": "basic",
+      "title": "Just the Last Five Readings",
+      "scenario": "An agent checks a pump every minute. For each check, it needs the last five readings and the fixed limits from the system prompt. Older readings play no role, and a table keeps all of them. After some hours, the window is full.",
+      "questionText": "Which method is enough here?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Let a second agent decide which readings matter"
+        },
+        {
+          "letter": "B",
+          "text": "Drop the older readings by a fixed rule"
+        },
+        {
+          "letter": "C",
+          "text": "Search all old readings by meaning for each check"
+        },
+        {
+          "letter": "D",
+          "text": "Let a model summarize all readings each hour"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Can a simple rule say what is still relevant?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "What matters depends just on age: the last five readings count, and older ones don't. So a fixed rule that drops the older readings loses nothing, costs no model call and always does the same. A summary by a model costs tokens, and can change numbers. A second agent would decide something that is already known. A search through old readings brings back what isn't needed."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The rule must not touch the system prompt or the limits. Trim the messages, not the instructions.</li><li>Such rules fail when an early message stays important, for example a condition that the user set at the start.</li><li>Remove a tool call and its result together. Many model APIs reject a history with just one of the two.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Trimming",
+        "Sliding window"
+      ]
+    },
+    {
+      "id": 42,
+      "categoryRef": "cat-compaction",
+      "difficulty": "intermediate",
+      "title": "The Condition From Message Two",
+      "scenario": "A travel agent keeps the last 20 messages and drops the older ones. In message 2, a user said that a wheelchair ramp is needed. In message 60, the agent suggests a hotel with stairs. In other chats, too, early conditions decide late steps, and no one can predict which ones.",
+      "questionText": "What should replace the fixed rule?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A random choice of 20 messages from the whole conversation"
+        },
+        {
+          "letter": "B",
+          "text": "A fixed rule that keeps the last 40 messages instead of 20"
+        },
+        {
+          "letter": "C",
+          "text": "A summary of the old messages that keeps the user's conditions"
+        },
+        {
+          "letter": "D",
+          "text": "A fixed rule that keeps the first message and the last 20"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Does the age of a message say anything about its importance here?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The importance of a message doesn't depend on its age here, so a fixed rule can't work. A summary looks at the content, and can keep the user's conditions wherever they were said. With 40 messages, message 2 is still gone at message 60. The first message doesn't hold this condition, and in other chats it may be in message 7. A random choice loses it most of the time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Conditions of the user can also go into a separate list that is part of each prompt. Then they don't depend on the summary.</li><li>Both methods can be combined: trim old tool results by a rule, and summarize the conversation.</li><li>Write a test for this: a condition at the start, and a question 60 messages later that depends on it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Compaction",
+        "Trimming"
+      ]
+    },
+    {
+      "id": 43,
+      "categoryRef": "cat-compaction",
+      "difficulty": "intermediate",
+      "title": "Three Versions of One File",
+      "scenario": "An agent writes a notebook for a data pipeline. Its trace holds three full copies of the same notebook, since it read it again after each change. It also holds an open test failure, the user's naming rules, and the reason for a changed column type. The agent has to finish the notebook.",
+      "questionText": "What can be removed without a risk for the next steps?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The two older copies of the notebook"
+        },
+        {
+          "letter": "B",
+          "text": "The reason for the changed column type"
+        },
+        {
+          "letter": "C",
+          "text": "The message about the test failure"
+        },
+        {
+          "letter": "D",
+          "text": "The naming rules that the user gave"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which content has been replaced by something newer?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The two older copies of the notebook have been replaced by the newest one, so nothing in the next steps needs them. They are also large, so removing them saves much. The naming rules apply to the code that is still to be written. The reason for the column type keeps the agent from changing it back. The test failure is open work."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Safe to remove are, as a rule: double contents, replaced versions, and raw results that have been evaluated.</li><li>Removing content early in the history can make the prompt cache useless from that point on. Do it rarely and in larger steps.</li><li>The full trace stays in MLflow, even when the context is cut. Errors can still be studied later.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Compaction",
+        "Traces"
+      ]
+    },
+    {
+      "id": 44,
+      "categoryRef": "cat-compaction",
+      "difficulty": "advanced",
+      "title": "Short Summary, Long Bill",
+      "scenario": "Two ways of compaction are tested on the same tasks. Without compaction, a run costs 1.00 dollar. The aggressive way lowers it to 0.70, but 25 percent of the tasks fail and need a second run, which costs 0.70 too and succeeds. The conservative way costs 0.80 per run, and 2 percent need a second run.",
+      "questionText": "Which conclusion do the numbers support?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The two ways cost the same per finished task, so quality decides"
+        },
+        {
+          "letter": "B",
+          "text": "The aggressive way is cheaper per finished task, but less reliable"
+        },
+        {
+          "letter": "C",
+          "text": "No compaction is cheaper per finished task than either of the two"
+        },
+        {
+          "letter": "D",
+          "text": "The conservative way is cheaper per finished task, and more reliable"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Add the second runs to the price of the first ones."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The conservative way costs about 0.82 dollars per finished task (0.80 times 1.02), and the aggressive way about 0.88 (0.70 times 1.25). So it is cheaper and also more reliable, since it fails far less often. Its longer summary costs more per run, but fewer tasks are repeated. Without compaction, a task costs 1.00 dollar, more than both."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Compare the cost per finished task, not the tokens per call.</li><li>The gap grows if a failed task isn't noticed at once, or if a person has to check it.</li><li>The result depends on the tasks. For simple chats, the aggressive way may win.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Compaction",
+        "Cost"
+      ]
+    },
+    {
+      "id": 45,
+      "categoryRef": "cat-multi",
+      "difficulty": "intermediate",
+      "title": "Two Halves That Don't Match",
+      "scenario": "An orchestrator asks two sub-agents at the same time to write a data model and the pipeline for it. Both know the user's request. One of them chooses to store times in UTC, the other one in local time. Each result is good alone, but together they produce wrong daily totals.",
+      "questionText": "What is the root cause?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The orchestrator gave both agents too much of the history"
+        },
+        {
+          "letter": "B",
+          "text": "The model of the agents was too small for a data model"
+        },
+        {
+          "letter": "C",
+          "text": "Each agent made a decision that the other one couldn't see"
+        },
+        {
+          "letter": "D",
+          "text": "Each agent had too many tools for its part of the work"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Both followed the request. What did the request leave open?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The request said nothing about time zones, so each agent made its own decision, and the other one couldn't see it. Actions contain such silent decisions, and they clash when agents work side by side without a shared context. Tools played no part in the choice of the time zone. The agents had too little shared information, not too much. Each part is good alone, so the model is able to do the work."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Sharing the user's request isn't enough. What the others have decided along the way has to be shared too.</li><li>Parts that depend on each other are often better done one after the other, or by one agent.</li><li>Side by side works best for independent tasks, such as reading ten separate sources.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Multi-agent",
+        "Shared context"
+      ]
+    },
+    {
+      "id": 46,
+      "categoryRef": "cat-multi",
+      "difficulty": "advanced",
+      "title": "One Line of Instructions",
+      "scenario": "An orchestrator talks with a user for an hour about a migration, and then starts four sub-agents. Each gets one line, such as \"Migrate the billing jobs.\" They ignore what was agreed in that hour. The full trace has 120,000 tokens, and the sub-agents' windows should stay small.",
+      "questionText": "What should the orchestrator hand over?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The last ten messages of the user, in the order in which they were written"
+        },
+        {
+          "letter": "B",
+          "text": "The full trace, together with a request to read just the parts that matter for the task"
+        },
+        {
+          "letter": "C",
+          "text": "A longer task line that names the billing jobs, their schedules and their owners"
+        },
+        {
+          "letter": "D",
+          "text": "A brief from the trace with goal, decisions and limits, and a reference to the full trace"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The sub-agents need the agreements, not the whole hour."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The sub-agents failed because they got the task without the goal, decisions and limits that belong to it. A brief from the trace gives them these in a small space, and with the reference to the full trace they can look up a detail. The full trace would put 120,000 tokens into each window, and a request to read less doesn't change this. More data about the jobs doesn't tell what was agreed. The last ten messages may not hold the important decisions."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Sharing full traces is the safest rule against misunderstandings. When the window doesn't allow it, a careful brief is the compromise.</li><li>Use a fixed form for the brief: goal, decisions with reasons, limits, form of the result. Then missing parts are noticed.</li><li>The trace can be kept in a table or in MLflow, with a tool to read single parts of it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Sub-agents",
+        "Handoff"
+      ]
+    },
+    {
+      "id": 47,
+      "categoryRef": "cat-multi",
+      "difficulty": "intermediate",
+      "title": "Two Prices for One Offer",
+      "scenario": "In a sales system, a pricing agent and an offer agent work one after the other. The pricing agent grants a discount of 10 percent, and reports \"price is done\". The offer agent doesn't know the discount, and writes the list price into the offer.",
+      "questionText": "Which change is most likely to prevent such conflicts?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Write decisions to a shared state that the next agent reads first"
+        },
+        {
+          "letter": "B",
+          "text": "Give both agents the same system prompt and the same list of tools"
+        },
+        {
+          "letter": "C",
+          "text": "Let both agents work at the same time, and take the faster result"
+        },
+        {
+          "letter": "D",
+          "text": "Add a third agent that chooses one of the two prices at the end"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The information existed. Where did it get stuck?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The discount was decided, but it never reached the offer agent. With a shared state, the pricing agent writes down its decisions, and the next agent reads them before it starts. The same prompt and tools don't tell anyone about this discount. Working at the same time makes the gap larger. A third agent sees two prices, but not the reason, so it can only guess."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Keep the state structured, for example a row per offer with price, discount and reason. Free text invites misreading.</li><li>A table in Lakebase or Delta also shows afterwards who decided what, and when.</li><li>Let the reports of agents name results: \"discount 10 percent, valid until Friday\", not \"done\".</li></ul>"
+        }
+      ],
+      "tags": [
+        "Multi-agent",
+        "Shared state"
+      ]
+    },
+    {
+      "id": 48,
+      "categoryRef": "cat-multi",
+      "difficulty": "intermediate",
+      "title": "The Orchestrator Is Full",
+      "scenario": "An orchestrator starts six sub-agents that search for causes of an outage. Each returns its complete history, about 30,000 tokens. After the fourth answer, the orchestrator forgets the original question. It needs the findings and the evidence for them, not the way to them.",
+      "questionText": "Which change of the sub-agents' output helps most?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The complete history, sent in smaller messages over a longer time"
+        },
+        {
+          "letter": "B",
+          "text": "A short report of findings, with links to the evidence stored in a table"
+        },
+        {
+          "letter": "C",
+          "text": "The complete history, with the most important sentences marked in bold"
+        },
+        {
+          "letter": "D",
+          "text": "A single word per sub-agent, which says if a cause was found or not"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the orchestrator do with each answer?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The orchestrator needs findings and evidence, so a short report with links gives it both for perhaps 1,500 tokens instead of 30,000. The details stay in the table, and can be opened when needed. In smaller messages, the complete history still arrives. Bold sentences don't make it shorter. One word is too little, since the orchestrator can't compare the causes or check them."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Set the form of the report in the task of each sub-agent: finding, evidence, how certain, what is still open.</li><li>Condensed reports of sub-agents often have 1,000 to 2,000 tokens, even if the search itself took far more.</li><li>This is the main benefit of sub-agents: the long search stays in their own windows.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Orchestrator",
+        "Sub-agents"
+      ]
+    },
+    {
+      "id": 49,
+      "categoryRef": "cat-multi",
+      "difficulty": "advanced",
+      "title": "Nine Agents for One Report",
+      "scenario": "A monthly report is written by nine agents in a row. Each does a small step and uses about 5 percent of its window. At each handoff, a model compresses the work so far. These handoffs take 45 percent of all tokens, and details get lost in them.",
+      "questionText": "What is wrong with the design, and how can it be fixed?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The handoffs are too short: compress the work twice at each of them"
+        },
+        {
+          "letter": "B",
+          "text": "The boundaries are too far apart: split each step into two agents"
+        },
+        {
+          "letter": "C",
+          "text": "The boundaries are too close together: merge steps that share context"
+        },
+        {
+          "letter": "D",
+          "text": "The windows are too small: choose a model with a larger context"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare how full the windows are with what the handoffs cost."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The windows are nearly empty and the handoffs cost almost half of the tokens, so there are too many boundaries, too close together. When steps that share context are merged into one agent, most handoffs and their losses disappear. Splitting the steps adds nine more handoffs. A larger window doesn't help, since just 5 percent is used. Compressing twice costs more, and loses more details."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The opposite error exists too: one agent does so much that its window overflows. Then a boundary is missing.</li><li>Good boundaries lie where little has to be handed over, for example after a finished table.</li><li>Measure the share of tokens for handoffs. It shows such errors early.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Agent boundaries",
+        "Handoff"
+      ]
+    },
+    {
+      "id": 50,
+      "categoryRef": "cat-multi",
+      "difficulty": "advanced",
+      "title": "Twelve Companies, One Thread",
+      "scenario": "One agent on Databricks researches 12 companies, one after the other, in a single conversation. It compacts its history after every third company. The research on one company doesn't use anything from another. The run takes four hours, and the later sections contain facts about the wrong company.",
+      "questionText": "Which strategy fits this task better?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Sub-agents side by side, since the companies don't depend on each other"
+        },
+        {
+          "letter": "B",
+          "text": "A single thread with a larger window, since all the facts stay together"
+        },
+        {
+          "letter": "C",
+          "text": "A chain of 12 agents, since each one can build on the companies before"
+        },
+        {
+          "letter": "D",
+          "text": "More frequent compaction, since the history is then shorter at each step"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the research on company 9 need from company 4?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The 12 companies don't depend on each other, so sub-agents can research them side by side, each in a clean window. Facts can't mix, and the run is much shorter. Compaction is made for long tasks in which later steps need earlier ones, and here it just mixes companies in one summary. A larger window keeps all the facts in one place, so they can still be confused. A chain hands over content that no one needs."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>As a rule: compaction for long back-and-forth work, notes outside the window for work with clear milestones, and sub-agents for independent parts.</li><li>One agent should write the final comparison, from the 12 short reports.</li><li>Fix the questions and the form of the result before the start. Otherwise 12 reports can't be compared.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Long-horizon tasks",
+        "Sub-agents"
+      ]
+    }
+  ]
+}

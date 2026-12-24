@@ -1,0 +1,2421 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "examCode": "DP-750",
+    "examTitle": "Implementing Data Engineering Solutions Using Azure Databricks",
+    "provider": "Microsoft Azure",
+    "description": "Practice for Exam DP-750, Implementing Data Engineering Solutions Using Azure Databricks, written to the official study guide: set up and configure an environment, secure and govern Unity Catalog objects, prepare and process data, and deploy and maintain data pipelines and workloads.",
+    "totalQuestions": 50,
+    "createdDate": "2026-12-24",
+    "lastModified": "2026-12-24T00:00:00Z",
+    "categories": {
+      "cat-setup": "Set Up and Configure an Azure Databricks Environment",
+      "cat-secure": "Secure and Govern Unity Catalog Objects",
+      "cat-prepare": "Prepare and Process Data",
+      "cat-deploy": "Deploy and Maintain Data Pipelines and Workloads"
+    }
+  },
+  "glossary": {},
+  "questions": [
+    {
+      "id": 1,
+      "categoryRef": "cat-setup",
+      "difficulty": "basic",
+      "title": "The Cluster That Runs All Day",
+      "scenario": "A nightly load runs for 40 minutes on an all-purpose cluster that three analysts also use. The load needs a certain VM type and an init script, so it can't use serverless compute. The analysts have slow queries while it runs, and the bill is high.",
+      "questionText": "Which compute should the load use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Job compute that is created for the run"
+        },
+        {
+          "letter": "B",
+          "text": "A SQL warehouse of a larger size"
+        },
+        {
+          "letter": "C",
+          "text": "A second all-purpose cluster, started by hand"
+        },
+        {
+          "letter": "D",
+          "text": "The same cluster, with more worker nodes"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One kind of compute exists just as long as the work does."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Job compute is created when the run starts and ends when the run is finished, so nobody pays for idle time. It is also separate from the analysts, and its rate is lower than that of all-purpose compute. More workers on the shared cluster keep both problems and raise the bill. A SQL warehouse has no choice of VM type and no init scripts, and a cluster that is started by hand doesn't fit a nightly run."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Several tasks of one job can share a job cluster. This saves the start time for each task.</li><li>Without the init script and the VM type, serverless compute for jobs would be the first thing to try.</li><li>Keep all-purpose compute for interactive work, and give it a short auto termination time.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Compute",
+        "Cost"
+      ]
+    },
+    {
+      "id": 2,
+      "categoryRef": "cat-setup",
+      "difficulty": "intermediate",
+      "title": "Old Code on Shared Compute",
+      "scenario": "Four engineers work together on one classic cluster. A library that they maintain calls the RDD API of Spark. On compute with standard access mode, the calls fail. The library can't be rewritten this year, and the four want to keep one common cluster.",
+      "questionText": "What should they use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A serverless SQL warehouse, with the right to use it for each engineer"
+        },
+        {
+          "letter": "B",
+          "text": "Standard access mode, with the library installed from a Unity Catalog volume"
+        },
+        {
+          "letter": "C",
+          "text": "Standard access mode, with Photon turned on and a newer runtime version"
+        },
+        {
+          "letter": "D",
+          "text": "Dedicated access mode, assigned to a group with the four engineers"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which access mode is made for low-level APIs, and who can it be assigned to?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Dedicated access mode supports the RDD API, and it can be assigned to a group as well as to one user. So the four engineers can share the cluster. Standard access mode isolates users from each other and doesn't support RDD calls, wherever the library is stored. A runtime upgrade or Photon doesn't change this. A SQL warehouse runs SQL, not this library."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Microsoft recommends standard access mode for most workloads. Choose dedicated for RDD code, R, GPUs or the machine learning runtime.</li><li>On a cluster that is dedicated to a group, a user works with the rights of the group. Grant the group the tables it needs.</li><li>Plan the change to DataFrames anyway, because serverless compute doesn't support RDD calls either.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Access modes",
+        "Compute"
+      ]
+    },
+    {
+      "id": 3,
+      "categoryRef": "cat-setup",
+      "difficulty": "intermediate",
+      "title": "Five Minutes of Waiting",
+      "scenario": "A company starts 200 small jobs a day on classic job compute. Each runs for about three minutes, but first waits about five minutes for its virtual machines. Rules of the company don't allow serverless compute yet.",
+      "questionText": "What shortens the wait most directly?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Use spot instances for the workers and a larger VM type for the driver"
+        },
+        {
+          "letter": "B",
+          "text": "Take the nodes from a pool that keeps some idle instances ready"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on Photon and choose the newest runtime version for the jobs"
+        },
+        {
+          "letter": "D",
+          "text": "Turn on autoscaling with a high maximum number of workers for the jobs"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The time is lost before Spark starts. Where could waiting machines come from?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A pool keeps idle instances ready, so that the jobs get their nodes without waiting for new virtual machines. Autoscaling adds workers during a run, but each one also has to be started. Photon speeds up queries, not the start of machines. Spot instances are cheaper, and they still have to be requested from Azure."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If a job asks for more nodes than the pool has idle, it waits as it would without a pool.</li><li>Databricks charges no DBUs for idle instances in a pool, but Azure charges for the virtual machines.</li><li>Don't use a pool of spot instances for the driver. If the driver is evicted, the run is lost.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Pools",
+        "Compute"
+      ]
+    },
+    {
+      "id": 4,
+      "categoryRef": "cat-setup",
+      "difficulty": "basic",
+      "title": "Restart, but Don't Change",
+      "scenario": "Data analysts share an all-purpose cluster. It ends after 30 minutes without use, and the analysts should be able to start it again themselves. They must not change its size, its libraries or its permissions.",
+      "questionText": "Which permission on the cluster should the analysts get?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "CAN ATTACH TO"
+        },
+        {
+          "letter": "B",
+          "text": "CAN MANAGE"
+        },
+        {
+          "letter": "C",
+          "text": "CAN RESTART"
+        },
+        {
+          "letter": "D",
+          "text": "CAN VIEW"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "You need the smallest level that includes starting the compute."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "CAN RESTART lets the analysts attach notebooks and also start, restart and terminate the cluster. CAN ATTACH TO lets them use a running cluster, but not start it. CAN MANAGE would let them change the size, the libraries and the permissions. CAN VIEW isn't a permission level for compute."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Give the permission to a group, not to each person. This is easier to review.</li><li>The right to create compute is a separate one. Limit it with compute policies, which fix values such as the VM type.</li><li>Whoever may attach to a cluster can see its driver logs. Don't print secrets there.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Permissions",
+        "Compute"
+      ]
+    },
+    {
+      "id": 5,
+      "categoryRef": "cat-setup",
+      "difficulty": "intermediate",
+      "title": "Keep Production Data in Production",
+      "scenario": "One Unity Catalog metastore serves three workspaces: development, test and production. Each environment has its own catalog. An audit finds that a user with rights on the catalog <code>prod</code> can also query it from the development workspace. This should be impossible, whatever rights a user has.",
+      "questionText": "What should you do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Move the tables of <code>prod</code> to a schema with its own storage"
+        },
+        {
+          "letter": "B",
+          "text": "Bind the catalog <code>prod</code> to the production workspace"
+        },
+        {
+          "letter": "C",
+          "text": "Revoke <code>BROWSE</code> on <code>prod</code> from the developers' group"
+        },
+        {
+          "letter": "D",
+          "text": "Rename the catalog <code>prod</code> and tell just the admins"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Grants follow the user into each workspace. You need a limit on the place."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "When you bind the catalog to the production workspace, it can't be used from other workspaces, even by users with rights on it. By default, a catalog is open to each workspace on the metastore. Its own storage location separates files, not access from a workspace. Without BROWSE, users find the catalog less easily, but a user with SELECT can still read it. A new name is no protection."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A binding can also be read-only. Then the test workspace could read production data without changing it.</li><li>External locations and storage credentials can be bound to workspaces in the same way.</li><li>A catalog per environment, with the environment in its name, is the usual pattern. Pass the name as a parameter, so that the code stays the same.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Unity Catalog",
+        "Isolation"
+      ]
+    },
+    {
+      "id": 6,
+      "categoryRef": "cat-setup",
+      "difficulty": "intermediate",
+      "title": "Scans From Another System",
+      "scenario": "A scanner system writes PDF files directly into a folder in Azure Data Lake Storage, and it will keep doing so. Notebooks in Azure Databricks should read these files under the control of Unity Catalog. The files must stay in their folder.",
+      "questionText": "What should you create?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An external volume on this folder"
+        },
+        {
+          "letter": "B",
+          "text": "A mount point for this folder in DBFS"
+        },
+        {
+          "letter": "C",
+          "text": "A managed volume in the same schema"
+        },
+        {
+          "letter": "D",
+          "text": "An external table on this folder"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "These are files without rows and columns, and their place is fixed."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An external volume puts the existing folder under the control of Unity Catalog, and the files stay where they are. In a managed volume, Unity Catalog chooses the place, so the files would have to be copied. A table needs rows and columns, and PDF files have none. DBFS mounts are a legacy way that doesn't use the permissions of Unity Catalog."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The folder has to lie in an external location. You need the right CREATE EXTERNAL VOLUME on it.</li><li>Users read the files under /Volumes/catalog/schema/volume, and need READ VOLUME.</li><li>When you drop an external volume, the files stay. With a managed volume, they are deleted after some days.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Volumes",
+        "Unity Catalog"
+      ]
+    },
+    {
+      "id": 7,
+      "categoryRef": "cat-setup",
+      "difficulty": "intermediate",
+      "title": "A Look Into PostgreSQL",
+      "scenario": "Analysts want to run a few queries a week on current data in a PostgreSQL database. They want to join it with tables in Unity Catalog. The data shouldn't be copied, and access should be managed with grants in Unity Catalog.",
+      "questionText": "What should you set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A connection to PostgreSQL, and an ingestion pipeline that uses it"
+        },
+        {
+          "letter": "B",
+          "text": "A storage credential for PostgreSQL, and an external location on it"
+        },
+        {
+          "letter": "C",
+          "text": "A connection to PostgreSQL, and a foreign catalog that uses it"
+        },
+        {
+          "letter": "D",
+          "text": "A secret scope for PostgreSQL, and a notebook that reads it over JDBC"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Query federation needs two objects: one for the way in, one that shows the tables."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With query federation, a connection stores the address and the sign-in for PostgreSQL, and a foreign catalog shows its tables in Unity Catalog. Analysts query them in place, and grants apply as for other catalogs. An ingestion pipeline copies the data. Storage credentials and external locations are for cloud storage, not for databases. JDBC in a notebook works, but Unity Catalog doesn't govern the tables."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Foreign tables of a database are read-only.</li><li>The work is partly pushed down to PostgreSQL. EXPLAIN FORMATTED shows the query that is sent there.</li><li>For large amounts of data or many queries, Databricks recommends ingestion with Lakeflow Connect.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Lakehouse Federation",
+        "Unity Catalog"
+      ]
+    },
+    {
+      "id": 8,
+      "categoryRef": "cat-setup",
+      "difficulty": "basic",
+      "title": "Dropped on Monday",
+      "scenario": "On Monday, a developer dropped a managed Delta table in Unity Catalog by mistake. It is Wednesday now. The settings for the recovery of dropped tables were never changed. No copy of the table exists.",
+      "questionText": "How do you get the table back?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Run <code>CREATE TABLE CLONE</code> from the deleted table"
+        },
+        {
+          "letter": "B",
+          "text": "Run <code>CREATE TABLE</code> on the old folder of the table"
+        },
+        {
+          "letter": "C",
+          "text": "Run <code>RESTORE TABLE</code> with the version before the drop"
+        },
+        {
+          "letter": "D",
+          "text": "Run <code>UNDROP TABLE</code> with the name of the table"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Time travel needs a table that still exists."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "UNDROP TABLE with the name of the table brings it back within the recovery period, which is 7 days by default. RESTORE TABLE takes an existing table back to an older version, and this table doesn't exist any more. A clone needs an existing source too. The folder of a managed table belongs to Unity Catalog, and you can't create a table on it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>After the recovery period, the data files are deleted. Then a backup is the last way.</li><li>ALTER SCHEMA ... RETAIN DROPPED TO 30 DAYS makes the period longer. This setting was in public preview in late 2026, and works for tables that are dropped later.</li><li>If you drop an external table, its files stay in the storage account.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Managed tables",
+        "Recovery"
+      ]
+    },
+    {
+      "id": 9,
+      "categoryRef": "cat-setup",
+      "difficulty": "intermediate",
+      "title": "Instructions That One Person Sees",
+      "scenario": "A workspace admin wants Genie One to explain the terms of the company, and to look in the catalog <code>gold</code> first. The admin puts these Genie One instructions into the file <code>/Workspace/.genie_workspace_instructions.md</code>. The chat follows them for the admin, but not for other users. Nobody sees an error.",
+      "questionText": "What is the most likely fix?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Move the file into the home folder of each user"
+        },
+        {
+          "letter": "B",
+          "text": "Share the file with the users, with the permission <code>CAN VIEW</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Give the users the privilege <code>SELECT</code> on the catalog <code>gold</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Copy the text of the file into the comment of the catalog"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "With whose rights does the chat read the file?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The chat reads the file with the permissions of the user who asks, so the users need CAN VIEW on it. If a user can't read it, the instructions are left out without a message. SELECT on the catalog gives access to data, but not to this file. The chat looks for the file at this exact path, so copies in other places aren't read as workspace instructions."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Text after 20,000 characters is ignored. Put the most important rules first.</li><li>The instructions apply to the chat in Genie One. Genie Agents, formerly Genie spaces, have their own.</li><li>Instructions don't replace permissions. A user still sees just the data that Unity Catalog allows.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Genie One",
+        "Data discovery"
+      ]
+    },
+    {
+      "id": 10,
+      "categoryRef": "cat-secure",
+      "difficulty": "basic",
+      "title": "SELECT Is Not Enough",
+      "scenario": "You run <code>GRANT SELECT ON TABLE sales.core.orders TO `analysts`</code>. The analysts get a permission error when they query the table. The group has no other rights in the catalog.",
+      "questionText": "What is missing?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>BROWSE</code> on <code>sales</code> and <code>READ VOLUME</code> on <code>sales.core</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>READ FILES</code> on the external location of the table"
+        },
+        {
+          "letter": "C",
+          "text": "<code>USE CATALOG</code> on <code>sales</code> and <code>USE SCHEMA</code> on <code>sales.core</code>"
+        },
+        {
+          "letter": "D",
+          "text": "<code>MANAGE</code> on <code>sales.core</code> and <code>MODIFY</code> on the table"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The table sits inside two containers."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "To read a table, a user needs USE CATALOG on its catalog and USE SCHEMA on its schema, as well as SELECT on the table. These two rights show no data by themselves. BROWSE makes metadata visible, and READ VOLUME is for files in volumes. MANAGE and MODIFY give far more than reading needs. READ FILES allows direct access to files, and would go around the table."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>SELECT on a schema or a catalog also covers tables that are created there later.</li><li>Because USE CATALOG and USE SCHEMA are needed, the owner of a schema can't open a table to people without access to the catalog.</li><li>Grant rights to groups that come from Microsoft Entra ID, not to single users.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Privileges",
+        "Unity Catalog"
+      ]
+    },
+    {
+      "id": 11,
+      "categoryRef": "cat-secure",
+      "difficulty": "intermediate",
+      "title": "400 Tables With Personal Data",
+      "scenario": "A catalog has 400 tables, and about ten new ones arrive each week. Columns with personal data have the governed tag <code>pii</code>. For everyone outside the group <code>hr</code>, these columns should be masked, also in new tables. Owners of tables must not be able to remove the masks.",
+      "questionText": "What should you set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A column mask policy on the catalog that matches the tag <code>pii</code>"
+        },
+        {
+          "letter": "B",
+          "text": "A row filter policy on the catalog that matches the tag <code>pii</code>"
+        },
+        {
+          "letter": "C",
+          "text": "A dynamic view for each table that checks the group of the user"
+        },
+        {
+          "letter": "D",
+          "text": "A column mask on each table, set by a job that looks for new tables"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One rule in a high place, matched by an attribute."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A column mask policy on the catalog matches each column with the tag pii, and it covers new tables as soon as their columns are tagged. The owner of a table can't change or remove it. A mask that is set on a table can be removed by the owner, and new tables would be open until the job runs. Views for 400 tables are much work, and users could still be sent to the tables. A row filter hides rows, not columns."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The clause TO names the principals under the policy, and EXCEPT names the exceptions, here the group hr.</li><li>Column tags aren't inherited from the table. If nobody tags a new column, it isn't masked.</li><li>A policy doesn't give access. Users still need SELECT on the tables.</li></ul>"
+        }
+      ],
+      "tags": [
+        "ABAC",
+        "Column masks"
+      ]
+    },
+    {
+      "id": 12,
+      "categoryRef": "cat-secure",
+      "difficulty": "advanced",
+      "title": "Two Masks, One Error",
+      "scenario": "The table <code>staff</code> has had its own mask on the column <code>salary</code> for a year. A central team now adds a policy on the schema that masks tagged salary columns with a different function. Since then, analysts get an error when they query the table. Both functions return NULL for them.",
+      "questionText": "How should this be solved?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Change the policy's function so that it returns zero, not NULL"
+        },
+        {
+          "letter": "B",
+          "text": "Move the policy up from the schema to the catalog level"
+        },
+        {
+          "letter": "C",
+          "text": "Give the analysts <code>EXECUTE</code> on both of the masking functions"
+        },
+        {
+          "letter": "D",
+          "text": "Remove the mask that was set on the table, and keep the policy"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Does the system compare the results of two masks, or the masks themselves?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "For each user, just one distinct mask can apply to a column, so the mask on the table and the policy get in each other's way. Remove the one on the table, and the central policy stays. The check compares the functions, not their results, so another return value doesn't help. The analysts don't need EXECUTE to query a masked table. From the catalog, the policy would still reach the same column."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If the table and the policy use the same function, there is no conflict.</li><li>The same rule holds for row filters: for one user, one distinct filter per table.</li><li>Look for existing filters and masks before you add a policy with a wide scope.</li></ul>"
+        }
+      ],
+      "tags": [
+        "ABAC",
+        "Column masks"
+      ]
+    },
+    {
+      "id": 13,
+      "categoryRef": "cat-secure",
+      "difficulty": "intermediate",
+      "title": "The Password in the Notebook",
+      "scenario": "A notebook contains the password of a web service as plain text. The security team already manages passwords in Azure Key Vault and changes them there each month. The notebook should use the current password, without a copy in Azure Databricks.",
+      "questionText": "What should you do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Store the password in a table with a column mask, and read it with <code>spark.table</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Create a secret scope backed by the Key Vault, and read it with <code>dbutils.secrets.get</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Create a secret scope backed by Databricks, and copy the password into it each month"
+        },
+        {
+          "letter": "D",
+          "text": "Store the password in a cluster environment variable, and read it with <code>os.environ</code>"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two kinds of scope exist. One of them doesn't store the value itself."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A secret scope backed by Key Vault is a link to the vault, so the notebook reads the current value with dbutils.secrets.get. Nothing is copied. A scope backed by Databricks has its own store, and the copy would be old after each change. A plain environment variable is visible to those who can see the cluster settings. A table is no place for passwords, and the value would be a copy too."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In notebook output, secret values are replaced by [REDACTED]. This stops accidents, not a person who wants to see the value.</li><li>A scope that is backed by Key Vault opens the whole vault to those who may read the scope. Use a vault per application.</li><li>Unity Catalog can also use secrets from Key Vault, with rights per secret. This was in beta in December 2026.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure Key Vault",
+        "Secrets"
+      ]
+    },
+    {
+      "id": 14,
+      "categoryRef": "cat-secure",
+      "difficulty": "intermediate",
+      "title": "Storage Without a Secret",
+      "scenario": "Unity Catalog should read and write a container in Azure Data Lake Storage. The security team doesn't accept client secrets that somebody has to renew. You have created an access connector for Azure Databricks.",
+      "questionText": "What comes next?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Create a SAS token for the container, and use it as the address of an external location"
+        },
+        {
+          "letter": "B",
+          "text": "Give its managed identity the role Reader on the workspace, and use the connector in a secret scope"
+        },
+        {
+          "letter": "C",
+          "text": "Create an account key for the storage account, and save it in the access connector as a credential"
+        },
+        {
+          "letter": "D",
+          "text": "Give its managed identity a data role on the storage account, and use the connector in a storage credential"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Follow the chain: identity, role, credential, external location."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The managed identity of the access connector needs a data role on the storage account, usually Storage Blob Data Contributor. Then a storage credential in Unity Catalog points to the connector, and an external location joins the credential with a path. There is no secret to renew. Reader on the workspace gives no access to the data in storage. Account keys and SAS tokens are secrets, and the connector can't store them."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The connector should be in the same region as the storage account.</li><li>If the storage account blocks public access, allow trusted Azure services in its firewall.</li><li>Users get rights on the external location or on tables. They need no Azure role on the storage account.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Managed identities",
+        "External locations"
+      ]
+    },
+    {
+      "id": 15,
+      "categoryRef": "cat-secure",
+      "difficulty": "basic",
+      "title": "The Job of a Former Colleague",
+      "scenario": "A production job runs with the identity of the engineer who created it. The engineer leaves the company next month, and the account will be deleted. The job must go on, with just the rights that it needs, and it shouldn't depend on a person.",
+      "questionText": "What should you change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set a service principal as the job's Run as identity, with its own grants"
+        },
+        {
+          "letter": "B",
+          "text": "Set the team lead as the job's Run as identity, with the lead's grants"
+        },
+        {
+          "letter": "C",
+          "text": "Keep the user account of the engineer active, with a new password"
+        },
+        {
+          "letter": "D",
+          "text": "Give the engineer's group the permission CAN MANAGE RUN on the job"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which kind of identity is made for automation?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A service principal is an identity for automation, and with Run as the job uses its grants, not those of a person. It can get exactly the rights that the job needs. With the team lead, the same problem comes back later, and the job gets the lead's wide rights. An account of a former colleague is a risk. CAN MANAGE RUN lets people start and cancel runs, but doesn't change the identity."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The service principal needs USE CATALOG, USE SCHEMA and rights on the tables, and access to the notebook or the Git source.</li><li>In a bundle, run_as sets this identity for the jobs of a target.</li><li>A service principal can be created in Azure Databricks, or taken from Microsoft Entra ID when it also needs other Azure resources.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Service principals",
+        "Lakeflow Jobs"
+      ]
+    },
+    {
+      "id": 16,
+      "categoryRef": "cat-secure",
+      "difficulty": "advanced",
+      "title": "A Partner Without Databricks",
+      "scenario": "You want to share tables with a partner through Delta Sharing. The partner reads them with Python and doesn't use Databricks. It has its own identity provider, Microsoft Entra ID. Your security team doesn't allow long-lived tokens that are sent to somebody.",
+      "questionText": "How should the partner sign in?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Open sharing, with a bearer token that is changed each year"
+        },
+        {
+          "letter": "B",
+          "text": "Databricks-to-Databricks sharing, with the partner's sharing identifier"
+        },
+        {
+          "letter": "C",
+          "text": "Open sharing, with OIDC federation for the recipient"
+        },
+        {
+          "letter": "D",
+          "text": "A guest account in your workspace, with a personal access token"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The partner's own identity provider can vouch for it."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With OIDC federation, the partner signs in at its own identity provider and gets short-lived access through open sharing. No long-lived token has to be sent. A bearer token for a year is just what the security team rules out, and a personal access token is a similar secret. Databricks-to-Databricks sharing needs a workspace with Unity Catalog at the partner."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The documentation now calls Delta Sharing OpenSharing. The study guide still uses the old name.</li><li>Tables with row filters or column masks can't be shared. Share a dynamic view, which can filter by properties of the recipient.</li><li>Open sharing covers tables and views. Volumes, models and notebooks need a recipient on Databricks.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Delta Sharing",
+        "Security"
+      ]
+    },
+    {
+      "id": 17,
+      "categoryRef": "cat-secure",
+      "difficulty": "intermediate",
+      "title": "Who Read the Table?",
+      "scenario": "An auditor asks which users accessed the table <code>hr.core.contracts</code> in the last 60 days. Most of them just ran queries and changed nothing. The system tables are enabled. You want to answer with a SQL query.",
+      "questionText": "Where do you look?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "In the system table <code>system.access.audit</code>"
+        },
+        {
+          "letter": "B",
+          "text": "In the event log of the pipeline that writes the table"
+        },
+        {
+          "letter": "C",
+          "text": "In the output of <code>DESCRIBE HISTORY</code> for the table"
+        },
+        {
+          "letter": "D",
+          "text": "In the system table <code>system.billing.usage</code>"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Reading leaves no trace in the table itself."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The audit system table records events such as access to a table, with the user and the time. You can query it with SQL. DESCRIBE HISTORY shows operations that changed the table, so readers don't appear there. The event log describes the runs of a pipeline. The billing table shows usage in DBUs, not who read which table."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Access to system tables has to be granted. Give auditors USE CATALOG, USE SCHEMA and SELECT on what they need.</li><li>Audit events can also go to Log Analytics, Event Hubs or a storage account, through diagnostic settings in Azure.</li><li>Verbose audit logs also record the text of commands in notebooks. They are off by default.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Audit logs",
+        "System tables"
+      ]
+    },
+    {
+      "id": 18,
+      "categoryRef": "cat-secure",
+      "difficulty": "advanced",
+      "title": "Rows That Must Really Go",
+      "scenario": "Rows in a managed Delta table with events should disappear 30 days after the time in the column <code>event_time</code>. Today, a job runs a <code>DELETE</code> each night, and it often fails. Predictive optimization is on. You want a rule at the table itself, without a job.",
+      "questionText": "What should you use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The table property <code>delta.logRetentionDuration</code> with 30 days"
+        },
+        {
+          "letter": "B",
+          "text": "The table property <code>delta.deletedFileRetentionDuration</code> with 30 days"
+        },
+        {
+          "letter": "C",
+          "text": "An auto time-to-live rule with <code>DELETE ROWS ... DAYS AFTER event_time</code>"
+        },
+        {
+          "letter": "D",
+          "text": "A row filter that hides rows with an <code>event_time</code> before the limit"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of these looks at the age of a row, and not at the age of a file or a version?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An auto time-to-live rule deletes rows when the time in a column is older than a number of days. Predictive optimization does the work, so no job is needed. The two table properties decide how long log entries and removed files are kept for time travel, and they delete no current rows. A row filter hides old rows, but they stay in storage."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The rows aren't gone at once. The delete, the vacuum and the retention of old files can add about two weeks, so choose a smaller number of days if a law sets the limit.</li><li>Until VACUUM has run, deleted rows can still be read with time travel.</li><li>Streams that read from this table need the option skipChangeCommits, or they fail when rows are deleted.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Data retention",
+        "Predictive optimization"
+      ]
+    },
+    {
+      "id": 19,
+      "categoryRef": "cat-secure",
+      "difficulty": "basic",
+      "title": "Where Does This Number Come From?",
+      "scenario": "The column <code>margin</code> in a gold table shows strange values since Tuesday. The table is filled through five other tables, by several jobs in two workspaces on the same metastore. You want to find the source columns and the jobs quickly, without reading code.",
+      "questionText": "What should you open in Catalog Explorer?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The sample data of the column <code>margin</code>"
+        },
+        {
+          "letter": "B",
+          "text": "The lineage of the column <code>margin</code>"
+        },
+        {
+          "letter": "C",
+          "text": "The history of the gold table"
+        },
+        {
+          "letter": "D",
+          "text": "The permissions of the gold table"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "You need the way of the data, not the changes of one table."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Lineage shows from which columns a column is filled, across tables, and also the jobs and notebooks that took part. Unity Catalog collects it for each workspace on the metastore. The history shows the operations on this one table, not where the values came from. Permissions and sample data don't show the origin either."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Lineage also works downstream: it shows which tables, dashboards and jobs would notice a change.</li><li>You see just those objects in the graph for which you have rights, such as BROWSE.</li><li>Refer to tables by name. Lineage has gaps when code reads or writes tables by their path.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Lineage",
+        "Catalog Explorer"
+      ]
+    },
+    {
+      "id": 20,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "60 Tables From SQL Server",
+      "scenario": "A SQL Server in the data center holds 60 tables with primary keys. Azure Databricks can reach it over ExpressRoute. The team wants inserts, updates and deletes in Unity Catalog within minutes, and it wants to write and maintain as little code as possible.",
+      "questionText": "What fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A foreign catalog on the SQL Server, used by the reports"
+        },
+        {
+          "letter": "B",
+          "text": "Notebooks that read the full tables over JDBC each hour"
+        },
+        {
+          "letter": "C",
+          "text": "An Azure Data Factory pipeline with 60 full copy activities"
+        },
+        {
+          "letter": "D",
+          "text": "The managed SQL Server connector of Lakeflow Connect"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look for the choice that reads changes and that you configure rather than program."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The managed connector in Lakeflow Connect reads the changes from SQL Server and applies them to tables in Unity Catalog, with configuration and little code. Full copies each hour put load on the source, and don't arrive within minutes. The same holds for full copies in Azure Data Factory. A foreign catalog leaves the data in SQL Server, so each report puts load on it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For tables with a primary key, Databricks recommends change tracking on SQL Server. For tables without one, use CDC.</li><li>The connector also reaches a SQL Server in your data center over ExpressRoute or a VPN.</li><li>Create a separate SQL Server user for the ingestion, with rights on just the needed tables.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Lakeflow Connect",
+        "CDC"
+      ]
+    },
+    {
+      "id": 21,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "An Old Source, a Known Tool",
+      "scenario": "A company uses Azure Data Factory for 40 pipelines, with a self-hosted integration runtime in its data center. It now needs a nightly copy from an old Informix database there, for which Lakeflow Connect has no managed connector. After the copy, a job in Azure Databricks should start.",
+      "questionText": "What is the simplest solution?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Copy with Azure Data Factory to the lake, then start the Databricks job from its pipeline"
+        },
+        {
+          "letter": "B",
+          "text": "Build an own Informix connector in Python, and run it in a Lakeflow pipeline each night"
+        },
+        {
+          "letter": "C",
+          "text": "Copy Informix to SQL Server first, then use the managed connector of Lakeflow Connect"
+        },
+        {
+          "letter": "D",
+          "text": "Export the database to CSV files by hand, and load them with a file arrival trigger"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the company already have in the data center?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Azure Data Factory has a connector for Informix, and the self-hosted integration runtime already reaches the data center. Its pipeline can copy the data to the lake and then start the Databricks job. An own connector has to be written and maintained. A manual export depends on a person each night. A copy through SQL Server adds a second system without need."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In Azure Data Factory, the Databricks activities sign in best with a managed identity.</li><li>The tool that starts the job also gets its result. Let one tool lead the process, so that errors show up in one place.</li><li>When both tools could do the work, Lakeflow Connect saves a step, because it writes straight into Unity Catalog.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure Data Factory",
+        "Ingestion"
+      ]
+    },
+    {
+      "id": 22,
+      "categoryRef": "cat-prepare",
+      "difficulty": "basic",
+      "title": "Loaded Twice",
+      "scenario": "Each week, about 100 Parquet files arrive in a folder. An analyst loads them with <code>INSERT INTO ... SELECT * FROM read_files(...)</code> in a SQL warehouse. After an error, the analyst ran the statement again, and now many rows are in the table twice. The analyst wants to keep working with a single SQL statement.",
+      "questionText": "Which statement avoids the problem?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>INSERT OVERWRITE</code> with the newest file"
+        },
+        {
+          "letter": "B",
+          "text": "<code>CREATE TABLE AS SELECT</code> with a new name"
+        },
+        {
+          "letter": "C",
+          "text": "<code>COPY INTO</code> the table from the folder"
+        },
+        {
+          "letter": "D",
+          "text": "<code>INSERT INTO</code> with <code>SELECT DISTINCT</code>"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One statement remembers which files it has already loaded."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "COPY INTO keeps track of the files that it has loaded, and skips them when it runs again. So the analyst can repeat it after an error. INSERT OVERWRITE would replace the older rows of the table. A new table each time splits the data. SELECT DISTINCT removes repeated rows within one statement, but not rows that are already in the table."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>COPY INTO suits thousands of files. For many more files, or a schema that changes often, use Auto Loader.</li><li>The option force = true loads files again that were loaded before.</li><li>COPY_OPTIONS with mergeSchema = true lets new columns into the target table.</li></ul>"
+        }
+      ],
+      "tags": [
+        "COPY INTO",
+        "Ingestion"
+      ]
+    },
+    {
+      "id": 23,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "The Folder With Three Million Files",
+      "scenario": "An Auto Loader stream reads JSON files from a folder in an external location. The folder has grown to three million files, and new ones arrive all the time. The stream now spends most of its time listing the folder. The files have to stay there.",
+      "questionText": "What should you change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Start the stream with a new checkpoint each morning"
+        },
+        {
+          "letter": "B",
+          "text": "Let Auto Loader use the file events of the external location"
+        },
+        {
+          "letter": "C",
+          "text": "Move the checkpoint of the stream into the source folder"
+        },
+        {
+          "letter": "D",
+          "text": "Let Auto Loader infer the column types in each micro-batch"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How else can the stream learn that a file has arrived?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With file events, Auto Loader learns about new files from notifications, so it doesn't have to list the folder each time. The option is cloudFiles.useManagedFileEvents, and file events have to be on for the external location. Type inference costs extra time. A checkpoint in the source folder adds files there. A new checkpoint forgets what was loaded, and the stream would read each file again."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Directory listing is fine for small folders and for a single backfill.</li><li>The managed identity of the storage credential needs rights for queues and events on the storage account.</li><li>File events also help a job with a file arrival trigger, which can then watch larger folders.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Auto Loader",
+        "File events"
+      ]
+    },
+    {
+      "id": 24,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "A New Field on Friday",
+      "scenario": "An Auto Loader stream infers the schema of JSON files and uses the default for schema evolution. On Friday, the source adds a field. The stream stops with an error about an unknown field. When an engineer starts it again, it works and has the new column.",
+      "questionText": "What should the team do so that nobody has to step in next time?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set the schema evolution mode to <code>failOnNewColumns</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Convert the JSON files to CSV before the stream reads them"
+        },
+        {
+          "letter": "C",
+          "text": "Delete the schema location before each start of the stream"
+        },
+        {
+          "letter": "D",
+          "text": "Run the stream in a job that restarts it after a failure"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The error is part of the design. What did the engineer do about it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "By default, Auto Loader adds the new column to its schema, stops the stream, and uses the new schema after a restart. So a job that restarts the stream after a failure does what the engineer did by hand. With failOnNewColumns, the stream also stops, but the schema isn't changed. Without the schema location, the schema has to be inferred again, and known columns can change. CSV doesn't solve anything here."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In a Lakeflow pipeline, this restart happens by itself.</li><li>The mode rescue doesn't stop the stream. It puts new fields into the column _rescued_data.</li><li>The target table must also accept the column, for example with the write option mergeSchema.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Auto Loader",
+        "Schema evolution"
+      ]
+    },
+    {
+      "id": 25,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "Events From Azure Event Hubs",
+      "scenario": "A Lakeflow Spark Declarative Pipeline should read events from Azure Event Hubs. A developer tries to install the Event Hubs connector for Spark, a JVM library from Maven. The pipeline doesn't allow it.",
+      "questionText": "How should the pipeline read the events?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "With a JDBC connection, against the SQL endpoint of the Event Hubs namespace"
+        },
+        {
+          "letter": "B",
+          "text": "With the built-in Kafka connector, against the Kafka endpoint of Event Hubs"
+        },
+        {
+          "letter": "C",
+          "text": "With an init script that installs the JVM library before the update starts"
+        },
+        {
+          "letter": "D",
+          "text": "With Auto Loader, against the address of the Event Hubs namespace"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Event Hubs also speaks another protocol."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Event Hubs has an endpoint for the Kafka protocol, and the Kafka connector is part of the Databricks Runtime. So the pipeline reads with format kafka from port 9093, and needs no extra library. Auto Loader reads files from storage. Event Hubs has no SQL endpoint for JDBC. Lakeflow pipelines don't allow JVM libraries from third parties, so an init script isn't a way around this."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For the sign-in, create a policy with the Listen right, and read its key from a secret scope.</li><li>The event hub takes the place of the Kafka topic in the option subscribe.</li><li>Event Hubs keeps events for a limited time. Write the raw events to a bronze table, so that you can process them again later.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure Event Hubs",
+        "Structured Streaming"
+      ]
+    },
+    {
+      "id": 26,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "The Older Change Wins",
+      "scenario": "A pipeline gets a feed of customer changes. Each change has a version number, but the events sometimes arrive in the wrong order. A <code>MERGE</code> for each micro-batch applies them as they come, and at times an old address replaces a newer one. The target should show the latest state.",
+      "questionText": "What solves this with the least code?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An <code>AUTO CDC</code> flow with <code>SEQUENCE BY</code> on the version number"
+        },
+        {
+          "letter": "B",
+          "text": "A larger micro-batch, so that more events are processed together"
+        },
+        {
+          "letter": "C",
+          "text": "A <code>MERGE</code> that first removes repeated keys in the micro-batch"
+        },
+        {
+          "letter": "D",
+          "text": "An <code>AUTO CDC</code> flow with <code>SEQUENCE BY</code> on the time of arrival"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What tells the true order of two changes?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An AUTO CDC flow uses the column in SEQUENCE BY to decide which change is newer, so a late event with a lower version number doesn't replace a newer one. The time of arrival is just what misleads the current code. Removing repeated keys helps within a micro-batch, but an old change can still arrive in a later one. Larger batches make the error rarer, but don't remove it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The sequence column must not contain NULL. If one column isn't enough to break a tie, use a STRUCT of several.</li><li>APPLY AS DELETE WHEN tells the flow which events are deletes.</li><li>AUTO CDC was called APPLY CHANGES before. If the source gives you full snapshots and no changes, use AUTO CDC FROM SNAPSHOT.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AUTO CDC",
+        "Change data capture"
+      ]
+    },
+    {
+      "id": 27,
+      "categoryRef": "cat-prepare",
+      "difficulty": "advanced",
+      "title": "A New Version for Each Phone Number",
+      "scenario": "A pipeline keeps the history of customers with <code>AUTO CDC</code> and <code>STORED AS SCD TYPE 2</code>. The history is needed for the segment of a customer. But customers often change their phone number, and each change adds a version. For the phone number, just the current value matters.",
+      "questionText": "What should you change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add the column <code>phone</code> to the <code>KEYS</code> of the flow"
+        },
+        {
+          "letter": "B",
+          "text": "Add <code>COLUMNS * EXCEPT (phone)</code> to the flow"
+        },
+        {
+          "letter": "C",
+          "text": "Change the flow to <code>STORED AS SCD TYPE 1</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Add <code>TRACK HISTORY ON * EXCEPT (phone)</code> to the flow"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The column should stay in the table, but not start a new version."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With TRACK HISTORY ON, you choose which columns start a new version, and a change to an excluded column such as phone just updates the current row. SCD type 1 would keep no history at all, not even for the segment. COLUMNS * EXCEPT leaves the phone number out of the table. As a part of the keys, each new number would look like a new customer."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The columns __START_AT and __END_AT show when a version was valid. In the current version, __END_AT is NULL.</li><li>For a join with facts, compare the time of the fact with both columns.</li><li>SCD type 2 for a table with many changes grows quickly. Decide per column if anyone asks for old values.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SCD type 2",
+        "AUTO CDC"
+      ]
+    },
+    {
+      "id": 28,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "A Reader for Iceberg",
+      "scenario": "A team writes managed Delta tables in Unity Catalog. Another department uses an engine that reads Apache Iceberg, but not Delta. It should read the same tables, always in their current state. The team doesn't want a second copy of the data.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Create a deep clone of each table for Iceberg"
+        },
+        {
+          "letter": "B",
+          "text": "Export the tables to Parquet each hour"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on Iceberg reads for the Delta tables"
+        },
+        {
+          "letter": "D",
+          "text": "Change the tables to the CSV file format"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Both formats store the data in the same kind of file. What differs is the metadata."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With Iceberg reads turned on, Azure Databricks also writes Iceberg metadata for the Delta tables, and the other engine reads the same data files. An export to Parquet is a second copy, and it is up to an hour old. A deep clone copies the data too. CSV has no transactions and no data types, and would make each query slower."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The table properties are delta.enableIcebergCompatV2 and delta.universalFormat.enabledFormats. The feature is also known as UniForm.</li><li>The other engine connects to the Iceberg REST catalog of Unity Catalog, and reads the Delta tables without changing them.</li><li>If both sides have to write, look at managed Iceberg tables.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Iceberg",
+        "Delta Lake"
+      ]
+    },
+    {
+      "id": 29,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "Partitions With Three Rows",
+      "scenario": "A Delta table with 2 TB of orders is partitioned by <code>customer_id</code>, with four million customers. It has many tiny files, and queries are slow. Most queries filter by customer, or by customer and date. You can create the table again.",
+      "questionText": "How should the new table be laid out?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Liquid clustering by <code>customer_id</code> and <code>order_date</code>, without partitions"
+        },
+        {
+          "letter": "B",
+          "text": "Partitions by <code>customer_id</code> and <code>order_date</code>, with weekly compaction"
+        },
+        {
+          "letter": "C",
+          "text": "Partitions by <code>order_date</code> and <code>customer_id</code>, with larger workers"
+        },
+        {
+          "letter": "D",
+          "text": "Partitions by <code>customer_id</code>, with liquid clustering by <code>order_date</code>"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One of these handles columns with many different values, and can't be combined with partitions."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Liquid clustering without partitions works well with columns that have many different values, such as customer_id, and it doesn't create a folder for each value. So the small files disappear, and both kinds of queries can skip files. Partitions by customer and date make even more tiny files, in whatever order you name the columns. Partitions and liquid clustering can't be combined in one table."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>You can name up to four clustering columns, and change them later without rewriting the old data at once.</li><li>The clustering columns need statistics. By default, Delta collects these for the first 32 columns.</li><li>Z-ordering is the older method for this. It can't be combined with liquid clustering either.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Liquid clustering",
+        "Partitioning"
+      ]
+    },
+    {
+      "id": 30,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "No Negative Amounts, From Anyone",
+      "scenario": "Several notebooks and two outside tools write to the Delta table <code>payments</code>. Now and then, a row with a negative amount gets in. From now on, a write with such a row should fail, whichever tool sends it. The table isn't part of a pipeline.",
+      "questionText": "What should you use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A daily query that deletes negative amounts"
+        },
+        {
+          "letter": "B",
+          "text": "A pipeline expectation on the column <code>amount</code>"
+        },
+        {
+          "letter": "C",
+          "text": "A row filter that hides negative amounts"
+        },
+        {
+          "letter": "D",
+          "text": "A <code>CHECK</code> constraint on the column <code>amount</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The rule has to live where each writer passes."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A CHECK constraint belongs to the table, so each write is checked, whichever tool sends it. If one row breaks the rule, the whole write fails. An expectation works just for data that goes through a Lakeflow pipeline. A daily query cleans up after the bad rows have already been read. A row filter hides them, but they stay in the table."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>When you add the constraint, the existing rows are checked. Clean them first, or the statement fails.</li><li>NOT NULL is enforced too. Primary and foreign keys in Unity Catalog aren't: they are information for people and the optimizer.</li><li>A write with a wrong type or an unknown column fails as well, because Delta tables enforce their schema.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Constraints",
+        "Data quality"
+      ]
+    },
+    {
+      "id": 31,
+      "categoryRef": "cat-prepare",
+      "difficulty": "basic",
+      "title": "Cents That Don't Add Up",
+      "scenario": "A table stores amounts of money as <code>DOUBLE</code>. The sum of a million invoices differs from the accounting system by a few cents, and two runs can give slightly different sums. The amounts have two decimal places.",
+      "questionText": "Which data type should the column have?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>FLOAT</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>STRING</code>"
+        },
+        {
+          "letter": "C",
+          "text": "<code>DECIMAL(18,2)</code>"
+        },
+        {
+          "letter": "D",
+          "text": "<code>BIGINT</code>"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One type stores decimal fractions exactly."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "DECIMAL(18,2) stores numbers with two decimal places exactly, so the sums are right and the same in each run. DOUBLE and FLOAT store binary fractions, and values such as 0.10 are rounded. FLOAT is even less precise. A string has to be converted for each calculation, and BIGINT would cut off the cents."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For sums, Spark widens the precision of a DECIMAL, so a large total has room.</li><li>DOUBLE is fine for measurements such as temperatures, where a tiny error doesn't matter.</li><li>A change from DOUBLE to DECIMAL needs a rewrite of the column. Type widening goes from smaller to larger types, not this way.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Data types",
+        "Spark SQL"
+      ]
+    },
+    {
+      "id": 32,
+      "categoryRef": "cat-prepare",
+      "difficulty": "advanced",
+      "title": "The Same Event Twice",
+      "scenario": "A Structured Streaming query reads sensor events. The sender repeats some events after network errors, up to ten minutes later, with the same <code>event_id</code>. The query removes them with <code>dropDuplicates([\"event_id\"])</code>. After some weeks, its state is so large that the query is slow.",
+      "questionText": "What should you do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set a shorter trigger interval, and keep <code>dropDuplicates</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Set a watermark, and use <code>dropDuplicatesWithinWatermark</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Use <code>distinct</code> in each micro-batch, without a watermark"
+        },
+        {
+          "letter": "D",
+          "text": "Use a larger driver, and move the state to its local disk"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "For how long does the query really have to remember an ID?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A watermark tells the query how long it has to remember an ID, and dropDuplicatesWithinWatermark removes repeats within this time and then forgets the ID. So the state stays small. Without a watermark, dropDuplicates keeps each ID for ever, whatever the trigger is. With distinct per micro-batch, a repeat in a later batch gets through. A larger machine just delays the problem."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Choose a watermark that is longer than the longest delay between two copies, here for example 20 minutes.</li><li>This also works if the copies have slightly different times, because the time isn't part of the comparison.</li><li>To remove repeats that come days later, use a MERGE on the target table that inserts just new IDs.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Structured Streaming",
+        "Duplicates"
+      ]
+    },
+    {
+      "id": 33,
+      "categoryRef": "cat-prepare",
+      "difficulty": "basic",
+      "title": "Twelve Columns for a Year",
+      "scenario": "A budget table has a row per department and the columns <code>jan</code>, <code>feb</code> and so on to <code>dec</code>. For a report, you need one row per department and month, with the columns <code>month</code> and <code>budget</code>.",
+      "questionText": "Which operation do you need?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>EXPLODE</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>GROUP BY</code>"
+        },
+        {
+          "letter": "C",
+          "text": "<code>PIVOT</code>"
+        },
+        {
+          "letter": "D",
+          "text": "<code>UNPIVOT</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The names of columns should become values in rows."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "UNPIVOT turns columns into rows: the names of the twelve columns become values in the column month, and their contents go into budget. PIVOT does the opposite and makes columns from values. GROUP BY makes fewer rows, not more. EXPLODE makes rows from an array or a map, and these are separate columns."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>By default, UNPIVOT leaves out rows in which the value is NULL. INCLUDE NULLS keeps them.</li><li>In PySpark, the method is called unpivot, with melt as a second name.</li><li>The long form is easier to extend: a new month is a new row, not a new column.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Unpivot",
+        "Spark SQL"
+      ]
+    },
+    {
+      "id": 34,
+      "categoryRef": "cat-prepare",
+      "difficulty": "advanced",
+      "title": "Is the Copy Complete?",
+      "scenario": "After a migration, you compare the tables <code>old</code> and <code>new</code>. They have no key, and some rows appear several times on purpose. <code>SELECT * FROM old EXCEPT SELECT * FROM new</code> returns nothing, but <code>new</code> has 40 rows fewer.",
+      "questionText": "Which query shows the missing rows?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>SELECT * FROM old INTERSECT SELECT * FROM new</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>SELECT * FROM old EXCEPT ALL SELECT * FROM new</code>"
+        },
+        {
+          "letter": "C",
+          "text": "<code>SELECT * FROM new EXCEPT SELECT * FROM old</code>"
+        },
+        {
+          "letter": "D",
+          "text": "<code>SELECT * FROM old UNION SELECT * FROM new</code>"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What happens to repeated rows in a set operation?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "EXCEPT removes repeated rows before it compares, so a row that is there three times in old and twice in new isn't reported. EXCEPT ALL counts the copies, and shows the missing ones. The other direction shows rows that are just in new. INTERSECT shows what both tables share, and UNION shows the distinct rows of both."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Run it in both directions. Two tables are equal when both queries return nothing.</li><li>Set operations treat two NULL values as equal, unlike the comparison in a join.</li><li>For very large tables, first compare the number of rows and a checksum per day.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Set operators",
+        "Data validation"
+      ]
+    },
+    {
+      "id": 35,
+      "categoryRef": "cat-prepare",
+      "difficulty": "intermediate",
+      "title": "Bad Rows Out, Pipeline On",
+      "scenario": "A Lakeflow Spark Declarative Pipeline loads orders into a silver table. Some orders have no <code>customer_id</code>. These must not reach the table, and the update should go on. The team wants to see in the pipeline how many rows were left out.",
+      "questionText": "Which expectation fits?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>EXPECT (customer_id IS NOT NULL) ON VIOLATION FAIL UPDATE</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>WHERE customer_id IS NOT NULL</code> in the query, without an expectation"
+        },
+        {
+          "letter": "C",
+          "text": "<code>EXPECT (customer_id IS NOT NULL) ON VIOLATION DROP ROW</code>"
+        },
+        {
+          "letter": "D",
+          "text": "<code>EXPECT (customer_id IS NOT NULL)</code> without a further clause"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "There are three reactions to a bad row. Which one removes it and counts it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "ON VIOLATION DROP ROW removes bad rows before the write, lets the update go on, and records the number of dropped rows. FAIL UPDATE stops the update at the first bad row. Without a clause, the expectation just counts, and the bad rows are written to the table. A WHERE condition removes the rows, but nobody sees how many there were."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The numbers are on the Data quality tab of the dataset, and in the event log of the pipeline.</li><li>In Python, the decorator is expect_or_drop.</li><li>If someone has to repair the bad rows, write them to a separate quarantine table with the opposite condition.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Expectations",
+        "Lakeflow pipelines"
+      ]
+    },
+    {
+      "id": 36,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Revenue That Is Corrected Later",
+      "scenario": "A Lakeflow Spark Declarative Pipeline has the table <code>orders</code>, in which rows are often updated or deleted. A new dataset should show the revenue per day and country, and it has to be right after each change. Reports read it many times a day.",
+      "questionText": "How should you define the new dataset?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "As a materialized view"
+        },
+        {
+          "letter": "B",
+          "text": "As an append flow"
+        },
+        {
+          "letter": "C",
+          "text": "As a streaming table"
+        },
+        {
+          "letter": "D",
+          "text": "As a temporary pipeline view"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One type gives the result that the query would give now, even if old rows have changed."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A materialized view stores the result, and each refresh brings it in line with the current rows, also after updates and deletes. A streaming table reads each row once and expects a source to which rows are just added. A temporary view isn't stored, and reports outside the pipeline can't read it. An append flow adds rows to a target, and doesn't correct old sums."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>On serverless compute, a refresh is often incremental: just the changed parts are computed again.</li><li>Streaming tables are the right choice for ingestion and for large tables that just grow.</li><li>The pipeline finds the order of its datasets from the queries. You don't have to define it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Materialized views",
+        "Lakeflow pipelines"
+      ]
+    },
+    {
+      "id": 37,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Clean Up in Any Case",
+      "scenario": "A job in Lakeflow Jobs has three load tasks that run side by side, and then a task that deletes temporary files. When a load fails, the cleanup doesn't run, and the files stay. The cleanup should run when the three loads are finished, whether they succeeded or not.",
+      "questionText": "What should you set for the cleanup task?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The Run if condition All succeeded"
+        },
+        {
+          "letter": "B",
+          "text": "The Run if condition All failed"
+        },
+        {
+          "letter": "C",
+          "text": "The Run if condition None failed"
+        },
+        {
+          "letter": "D",
+          "text": "The Run if condition All done"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look for the condition that doesn't ask about the result."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "All done starts the task when the tasks before it are finished, whatever their result. All succeeded is the default, and it is why the cleanup doesn't run after an error. None failed doesn't run after an error either. All failed would skip the cleanup when one of the loads works."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The state of the run depends on the last tasks. With a successful cleanup at the end, a run can show Succeeded with failures.</li><li>Such a run counts as a success for notifications. Add a failure notification to the load tasks.</li><li>At least one failed suits a task that sends an alert or takes back a change.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Lakeflow Jobs",
+        "Error handling"
+      ]
+    },
+    {
+      "id": 38,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Three Tables First",
+      "scenario": "A job calculates a daily report from three Delta tables in Unity Catalog. Other teams update these tables each night, at times that change. The report should be calculated when each of the three has new data. A run at a fixed time is often too early or too late.",
+      "questionText": "Which trigger should the job have?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A table update trigger that starts when any of the three tables is updated"
+        },
+        {
+          "letter": "B",
+          "text": "A file arrival trigger on the storage folders of the three tables"
+        },
+        {
+          "letter": "C",
+          "text": "A table update trigger that waits until all three tables are updated"
+        },
+        {
+          "letter": "D",
+          "text": "A continuous trigger, with a check of the three tables in the first task"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The trigger can watch several tables, and there are two ways to combine them."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A table update trigger can watch several tables, and with the setting All tables are updated it waits until each of the three tables has new data. With any table, the job would start up to three times a night, twice with incomplete data. A file arrival trigger is for new files in a location, not for tables. A continuous trigger starts run after run and pays for the checks."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Set a wait after the last change if a team writes in several steps. Each new update starts the wait again.</li><li>The Run as identity needs SELECT on the tables, or the trigger can't check them.</li><li>If the other teams' work runs in jobs too, a job that starts them as tasks can be an alternative.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Triggers",
+        "Lakeflow Jobs"
+      ]
+    },
+    {
+      "id": 39,
+      "categoryRef": "cat-deploy",
+      "difficulty": "basic",
+      "title": "Slower Than Usual",
+      "scenario": "A job normally takes 20 minutes. Last week, a run took three hours, and nobody noticed until noon. You want a message when a run takes longer than 40 minutes. The run itself should go on.",
+      "questionText": "What should you configure?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A duration warning of 40 minutes, with a notification"
+        },
+        {
+          "letter": "B",
+          "text": "A retry after 40 minutes, with a start notification"
+        },
+        {
+          "letter": "C",
+          "text": "A timeout of 40 minutes, with a failure notification"
+        },
+        {
+          "letter": "D",
+          "text": "A schedule 40 minutes earlier, with a success notification"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two thresholds exist for the duration. One of them just reports."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A duration warning sends a notification when a run takes longer than the time you expect, and the run goes on. A timeout stops the run after 40 minutes, which you don't want. A retry starts after a failure, and a slow run hasn't failed. An earlier schedule tells nobody that a run is slow, and the success message comes at the end."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Notifications go to email addresses, or to destinations such as Teams, Slack, PagerDuty or a webhook. An admin sets these up.</li><li>Set a timeout as well, for example four hours, so that a run that hangs doesn't cost money for days.</li><li>For streaming tasks, a threshold for the backlog tells you more than the duration.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Alerts",
+        "Lakeflow Jobs"
+      ]
+    },
+    {
+      "id": 40,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Task Nine of Twelve",
+      "scenario": "A job has twelve tasks, one after the other, and takes five hours. Task 9 failed, because its notebook path was wrong. You have corrected the path in the job. The first eight tasks were successful, and shouldn't run again.",
+      "questionText": "What should you do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Clone the job and delete tasks 1 to 8"
+        },
+        {
+          "letter": "B",
+          "text": "Use Repair run for the failed run"
+        },
+        {
+          "letter": "C",
+          "text": "Use Run now for the whole job"
+        },
+        {
+          "letter": "D",
+          "text": "Restart the cluster of the job"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One function continues an existing run."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Repair run repeats the tasks that didn't succeed and those that depend on them, so tasks 9 to 12 run and the first eight don't. It uses the current settings, with the corrected path. Run now starts all twelve tasks again. A restart of the cluster doesn't run any task. A cloned job works, but you have to build it and later remove it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>You can change parameters for the repair in the dialog.</li><li>A repaired task starts from its beginning. If it had already written some rows, these can be there twice.</li><li>Repair needs a job with at least two tasks. For a single task, use Run now.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Repair run",
+        "Lakeflow Jobs"
+      ]
+    },
+    {
+      "id": 41,
+      "categoryRef": "cat-deploy",
+      "difficulty": "advanced",
+      "title": "Safe to Run Again",
+      "scenario": "A task adds the sales of one day to a Delta table, with a DataFrame write in append mode. The day is a parameter. Yesterday the task failed after the write, and was repaired. Now the sales of this day are in the table twice. Sales have no unique key.",
+      "questionText": "How should the write be changed?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Keep the append, and run <code>OPTIMIZE</code> after the write"
+        },
+        {
+          "letter": "B",
+          "text": "Keep the append, and set the number of retries to zero"
+        },
+        {
+          "letter": "C",
+          "text": "Overwrite the table, with the option <code>overwriteSchema</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Overwrite just this day, with the option <code>replaceWhere</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The second run should leave the table as the first one did."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With replaceWhere, the write replaces the rows of this day in one transaction, so a second run overwrites them and gives the same result. Without retries, a repair by hand still adds the rows again. OPTIMIZE joins small files and doesn't remove rows. An overwrite of the whole table would delete the other days."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If the rows had a unique key, a MERGE on this key would be another safe way.</li><li>The new rows must fit the condition of replaceWhere. If a row belongs to another day, the write fails.</li><li>Pass the day as a job parameter, and don't use the current date in the code. Then an old day can be loaded again.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Idempotency",
+        "Delta Lake"
+      ]
+    },
+    {
+      "id": 42,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "A Stream That Must Stay Up",
+      "scenario": "A Structured Streaming query runs in a job with one task. After a failure, for example when the source isn't available for a while, somebody has to start the job again. The query should run around the clock, and come back by itself after an error.",
+      "questionText": "What should you set for the job?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A file arrival trigger"
+        },
+        {
+          "letter": "B",
+          "text": "A schedule each night"
+        },
+        {
+          "letter": "C",
+          "text": "A continuous trigger"
+        },
+        {
+          "letter": "D",
+          "text": "A longer task timeout"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One trigger type keeps exactly one run active."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A continuous trigger keeps the job running: when a run ends or fails, a new one starts. If failures repeat, the wait before the next try becomes longer. With a schedule each night, the stream could be down for a day. A file arrival trigger waits for files, not for failures. A longer timeout doesn't start anything."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The stream needs a checkpoint in durable storage. After a restart, it goes on where it stopped.</li><li>Restart run ends the current run and sets the waiting time back. Use it after a fix.</li><li>Don't add a retry policy to such a job. The continuous mode has its own.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Continuous trigger",
+        "Structured Streaming"
+      ]
+    },
+    {
+      "id": 43,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Two People, One Git Folder",
+      "scenario": "Two engineers edit notebooks in the same Git folder of the workspace. When one switches the branch, the files change for the other one too. Last week, unfinished work of one engineer was part of the other's commit.",
+      "questionText": "How should they work?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Both in this Git folder, with a fixed time for each engineer to edit"
+        },
+        {
+          "letter": "B",
+          "text": "Each in an own Git folder, with a feature branch and a pull request"
+        },
+        {
+          "letter": "C",
+          "text": "Both in this Git folder, with a commit to the main branch each evening"
+        },
+        {
+          "letter": "D",
+          "text": "Each in an own copy of the notebooks, joined by hand before a release"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A Git folder is like a clone on a laptop. Would two people share one?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A Git folder has one active branch, so each engineer needs an own folder, with an own feature branch. A pull request brings the work together after a review. In a common folder, both people share the branch and the uncommitted changes, whatever the timetable. Copies outside of Git have no history, and somebody has to join them by hand."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If both changed the same lines, the merge shows a conflict. Solve it in the Git folder or in the Git provider, and run the tests again.</li><li>Production jobs shouldn't use the folder of a person. Deploy them with a bundle, or use a Git source for the job.</li><li>Save notebooks as source files if you don't want output in Git.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Git folders",
+        "Pull requests"
+      ]
+    },
+    {
+      "id": 44,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Logic Without a Test",
+      "scenario": "A notebook reads a table, applies 15 business rules and writes the result. Errors in the rules are found in production. The team wants to check each rule in seconds for each pull request, without access to production data.",
+      "questionText": "What should the team do first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Move the rules into functions, and test them with small DataFrames in <code>pytest</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Ask the business users to check the report in the test workspace before each merge"
+        },
+        {
+          "letter": "C",
+          "text": "Run the notebook in the test workspace, and compare the number of rows by hand"
+        },
+        {
+          "letter": "D",
+          "text": "Add pipeline expectations to the production table, and read the results each day"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which kind of test looks at one small part, with made-up data?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Rules that are functions in a module can be tested one by one, with small DataFrames that the test creates itself. That is a unit test, and pytest runs it in seconds for each pull request. A run of the whole notebook is an integration test: useful, but slow, and it doesn't show which rule is wrong. A check by users is acceptance testing, and comes later. Expectations find bad data in production, not errors before the merge."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A function should take a DataFrame and return a DataFrame. Reading and writing stay outside.</li><li>Include the hard cases: NULL, an empty table, a repeated key, a date at the end of a month.</li><li>The function assertDataFrameEqual in pyspark.testing compares two DataFrames and shows the differences.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Unit tests",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": 45,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "The Job That Never Starts",
+      "scenario": "A team uses Declarative Automation Bundles. After the deployment to the target <code>prod</code>, the job is there, but its name starts with <code>[dev maria]</code>, and its schedule is paused. In <code>databricks.yml</code>, the schedule isn't set to paused.",
+      "questionText": "What is the most likely cause?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The target <code>prod</code> has the setting <code>mode: development</code>"
+        },
+        {
+          "letter": "B",
+          "text": "The bundle was deployed with <code>--force</code> from another branch"
+        },
+        {
+          "letter": "C",
+          "text": "The bundle was deployed without <code>databricks bundle validate</code>"
+        },
+        {
+          "letter": "D",
+          "text": "The target <code>prod</code> has no <code>git</code> setting for its branch"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One setting changes both the names and the schedules."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With mode: development, a deployment adds the prefix dev and the user's name to the resources, and pauses schedules and triggers. For prod, the target needs mode: production. A missing git setting means that the branch isn't checked. The validate command finds errors in the configuration, but changes nothing. With --force, the deployment goes on although the branch is wrong, and the names stay as they are."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Production mode checks, among other things, that pipelines aren't in development mode, and that the branch is right if one is set.</li><li>For production, set run_as to a service principal.</li><li>The study guide of January 2027 uses the name Declarative Automation Bundles. They were called Databricks Asset Bundles before.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Bundles",
+        "Deployment"
+      ]
+    },
+    {
+      "id": 46,
+      "categoryRef": "cat-deploy",
+      "difficulty": "basic",
+      "title": "Deployed to the Wrong Place",
+      "scenario": "A bundle has the targets <code>dev</code> and <code>prod</code>, each with its own workspace, and <code>dev</code> is the default. A release pipeline runs <code>databricks bundle deploy</code>. It ends without an error, but nothing changes in the production workspace.",
+      "questionText": "What should the release pipeline run?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>databricks bundle run prod</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>databricks bundle deploy -t prod</code>"
+        },
+        {
+          "letter": "C",
+          "text": "<code>databricks bundle validate -t prod</code>"
+        },
+        {
+          "letter": "D",
+          "text": "<code>databricks bundle deploy --force</code>"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Where does the command deploy to, if nobody tells it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Without a target, the command uses the default target, which is dev here. The option -t prod makes it deploy to the target prod and its workspace. The run command starts a job or a pipeline with this name, and prod is a target. The validate command checks the configuration without a deployment. With --force, the check of the Git branch is skipped, but the target stays the same."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Run validate before deploy in each release. It finds errors before something changes.</li><li>In a release pipeline, sign in as a service principal, best without a stored secret.</li><li>bundle destroy deletes the deployed resources of a target, and can't be undone. It has no place in a release pipeline.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Bundles",
+        "Databricks CLI"
+      ]
+    },
+    {
+      "id": 47,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "One Task Takes 38 Minutes",
+      "scenario": "A Spark stage has 200 tasks. In the Spark UI, the summary shows a duration of 50 seconds at the 75th percentile and of 38 minutes at the maximum. The slowest task also read 60 times as much shuffle data as the others. No spill is shown.",
+      "questionText": "What is the most likely cause?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Too few cores: most of the tasks wait in the queue"
+        },
+        {
+          "letter": "B",
+          "text": "Too little memory: each task writes data to disk"
+        },
+        {
+          "letter": "C",
+          "text": "Small files: the stage reads too many of them"
+        },
+        {
+          "letter": "D",
+          "text": "Skew: one key has far more rows than the others"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare the slowest task with the rest, not with the clock."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "When one task takes far longer and reads far more data than the others, the data is skewed: many rows have the same key and land in the same partition. Too little memory would show as spill, and there is none. With too few cores, the tasks wait, but each one still takes about the same time. Small files slow down the read at the start, not one shuffle task."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A maximum that is 50 percent or more above the 75th percentile is a sign of skew.</li><li>Adaptive query execution splits large partitions in many joins by itself, when they are over its limits.</li><li>Look at the key. Often it is NULL or a default value, and these rows can be handled apart. For real large keys, add a random suffix to the key.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Spark UI",
+        "Skew"
+      ]
+    },
+    {
+      "id": 48,
+      "categoryRef": "cat-deploy",
+      "difficulty": "advanced",
+      "title": "Each Task Spills",
+      "scenario": "A join of two large tables has a stage in which each task writes about the same amount of data to disk. The durations are close together. The code sets <code>spark.sql.shuffle.partitions</code> to 50. The data has grown to 20 times its size since then.",
+      "questionText": "Which change should you try first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add a random suffix to the join key"
+        },
+        {
+          "letter": "B",
+          "text": "Force a broadcast of the larger table"
+        },
+        {
+          "letter": "C",
+          "text": "Set <code>spark.sql.shuffle.partitions</code> to <code>auto</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Set <code>spark.sql.shuffle.partitions</code> to 10"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How much data does each task get if the number of partitions stays the same?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Each task gets too much data for its memory, because 50 partitions are too few for the larger tables. With auto, Spark chooses the number of shuffle partitions by the size of the data, so each one is smaller. With 10 partitions, the tasks would be even larger. A random suffix helps against skew, but here the tasks are alike. A broadcast sends the whole table to each worker, and a large one doesn't fit into memory."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Read fewer rows and columns before the join. This helps against spill and makes the shuffle smaller.</li><li>If spill stays, use workers with more memory per core.</li><li>A fixed setting in the code is easily forgotten. Look for old Spark settings before you make a cluster larger.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Spill",
+        "Shuffle"
+      ]
+    },
+    {
+      "id": 49,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "The Version From Last Month",
+      "scenario": "Predictive optimization maintains a managed Delta table. An analyst wants to query the state of 20 days ago, but the query fails, because data files are missing. In future, the team wants to look back up to 30 days in this table.",
+      "questionText": "What should you change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set <code>delta.deletedFileRetentionDuration</code> to 30 days for the table"
+        },
+        {
+          "letter": "B",
+          "text": "Set <code>delta.logRetentionDuration</code> to 7 days for the table"
+        },
+        {
+          "letter": "C",
+          "text": "Run <code>OPTIMIZE</code> on the table before each query on an old version"
+        },
+        {
+          "letter": "D",
+          "text": "Run <code>VACUUM</code> on the table each day, with the mode <code>LITE</code>"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "An old version needs its log and its files. Which of them is gone?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "VACUUM deletes the files that old versions need, after a retention time of 7 days by default. When delta.deletedFileRetentionDuration is 30 days, these files stay, and VACUUM by predictive optimization respects this. The log is kept for 30 days by default, and a shorter time would make it worse. OPTIMIZE writes new files and doesn't bring back old ones. VACUUM LITE finds files in another way, but deletes them too."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The change doesn't bring back files that are already deleted.</li><li>A longer retention costs storage, above all for tables that are often rewritten.</li><li>For a state that you must keep for years, make a deep clone. Time travel is no backup.</li></ul>"
+        }
+      ],
+      "tags": [
+        "VACUUM",
+        "Time travel"
+      ]
+    },
+    {
+      "id": 50,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Failed Jobs in Azure Monitor",
+      "scenario": "The operations team watches its Azure services in Azure Monitor. It also wants to see events of Azure Databricks jobs there, search them with KQL, and get an alert when a job run fails. Nothing has been set up in Azure for this workspace so far.",
+      "questionText": "What should you do first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Turn on verbose audit logs in the settings of the workspace"
+        },
+        {
+          "letter": "B",
+          "text": "Set the cluster log delivery of each job to a Unity Catalog volume"
+        },
+        {
+          "letter": "C",
+          "text": "Add the operations team as an email destination to each job"
+        },
+        {
+          "letter": "D",
+          "text": "Add a diagnostic setting that sends the jobs logs to Log Analytics"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "KQL and alert rules need the data in a certain place."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A diagnostic setting on the workspace sends logs of chosen categories, such as jobs, to Log Analytics. There the team can search them with KQL, and an alert rule can react to failed runs. Cluster logs in a volume hold driver and worker output, and Azure Monitor doesn't read them. Emails don't give the team a place to search. Verbose audit logs add more events, but don't send them anywhere."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Diagnostic settings need the Premium plan of Azure Databricks.</li><li>The logs usually arrive within about 15 minutes, without a guarantee. For a quick message, use job notifications as well.</li><li>For analysis inside Azure Databricks, Databricks recommends the system tables, such as system.access.audit.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure Monitor",
+        "Log Analytics"
+      ]
+    }
+  ]
+}

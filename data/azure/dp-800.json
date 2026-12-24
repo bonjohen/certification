@@ -1,0 +1,2420 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "examCode": "DP-800",
+    "examTitle": "Developing AI-Enabled Database Solutions",
+    "provider": "Microsoft Azure",
+    "description": "Practice for the Microsoft SQL AI Developer Associate exam (DP-800), written to the official study guide: T-SQL design and development, security, performance and deployment, and vectors, embeddings and RAG in SQL Server, Azure SQL and SQL database in Fabric.",
+    "totalQuestions": 50,
+    "createdDate": "2026-12-24",
+    "lastModified": "2026-12-24T00:00:00Z",
+    "categories": {
+      "cat-design": "Design and Develop Database Solutions",
+      "cat-operate": "Secure, Optimize, and Deploy Database Solutions",
+      "cat-ai": "Implement AI Capabilities in Database Solutions"
+    }
+  },
+  "glossary": {},
+  "questions": [
+    {
+      "id": 1,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "Approvals That Nobody May Change",
+      "scenario": "A bank stores loan approvals in a table of an Azure SQL database. Rows are inserted and stay as they are. Auditors want proof that nobody has altered an approval, not even an administrator.",
+      "questionText": "Which design fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A system-versioned temporal table, with its history table in a separate filegroup"
+        },
+        {
+          "letter": "B",
+          "text": "A table with a trigger that rejects updates and deletes and writes them to a log table"
+        },
+        {
+          "letter": "C",
+          "text": "An append-only ledger table, with its database digests kept in tamper-proof storage"
+        },
+        {
+          "letter": "D",
+          "text": "An updatable ledger table, with its database digests kept in the same database"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The auditors want evidence that holds even against people with full rights."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An append-only ledger table accepts inserts and blocks updates and deletes. Its digests, kept in tamper-proof storage outside of the database, let auditors verify that no row was changed. A temporal table keeps old versions, but an administrator can turn versioning off and edit the history. An updatable ledger table allows changes, and digests in the same database could be changed together with the data. An administrator can also disable a trigger."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Digests can go to Azure Blob Storage with an immutability policy, or to Azure Confidential Ledger.</li><li>Ledger makes tampering visible. It doesn't stop someone who controls the machine from editing the files.</li><li>An updatable ledger table suits data that changes. The old versions go to a history table, and a view shows them all.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Ledger tables",
+        "Audit evidence"
+      ]
+    },
+    {
+      "id": 2,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "The JSON Index Is Refused",
+      "scenario": "The table <code>Events</code> has a column <code>Payload</code> of type <code>json</code>. The table is a heap, and its primary key is nonclustered. A developer runs <code>CREATE JSON INDEX</code> on <code>Payload</code>, and the statement fails.",
+      "questionText": "What does the developer have to change first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Convert the column to <code>nvarchar(max)</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Name the indexed paths in a <code>FOR</code> clause"
+        },
+        {
+          "letter": "C",
+          "text": "Add an <code>ISJSON</code> check to the column"
+        },
+        {
+          "letter": "D",
+          "text": "Give the table a clustered primary key"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The column is fine. Look at how the table itself is stored."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A JSON index needs a table with a clustered primary key. This table is a heap with a nonclustered key, so the statement fails. A JSON index works on the <code>json</code> type, not on <code>nvarchar(max)</code>. An <code>ISJSON</code> check is useful for text columns, but the <code>json</code> type already refuses invalid documents. The <code>FOR</code> clause is optional: without it, the index covers the whole document."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Paths in the <code>FOR</code> clause can't overlap. <code>$.a</code> together with <code>$.a.b</code> raises an error.</li><li>Each <code>json</code> column can have one JSON index. To change its paths, create the index again.</li><li>The index is built offline. <code>ONLINE = ON</code> raises an error, so plan a time for large tables.</li></ul>"
+        }
+      ],
+      "tags": [
+        "JSON index",
+        "Table design"
+      ]
+    },
+    {
+      "id": 3,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "A Tag That Is There but Not Found",
+      "scenario": "Each row of <code>Tickets</code> has a <code>json</code> column <code>Doc</code>, for example <code>{\"tags\": [\"urgent\", \"billing\"]}</code>. The condition <code>JSON_CONTAINS(Doc, 'urgent', '$.tags') = 1</code> doesn't find the tickets with this tag.",
+      "questionText": "What should the developer change in the call?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The path, to <code>'$.tags[*]'</code>"
+        },
+        {
+          "letter": "B",
+          "text": "The path, to <code>'strict $.tags'</code>"
+        },
+        {
+          "letter": "C",
+          "text": "The search value, to <code>'[\"urgent\"]'</code>"
+        },
+        {
+          "letter": "D",
+          "text": "The search mode, to <code>1</code>"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The path points to the array. What should it point to?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The path has to be <code>'$.tags[*]'</code>: when a path leads to an array, it needs the wildcard <code>[*]</code>. The function then compares the search value with each element of the array. Strict mode changes how missing paths are treated, not how arrays are searched. Search mode 1 compares like <code>LIKE</code>, but still at the same path. A string in brackets is just another text, and no tag has this text."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li><code>JSON_CONTAINS</code> returns 1, 0 or <code>NULL</code>. You get <code>NULL</code> when the path isn't found.</li><li>The SQL type of the search value counts. To look for a JSON <code>false</code>, pass <code>CAST(0 AS bit)</code>.</li><li>A JSON index on the column can support <code>JSON_CONTAINS</code>, so the search doesn't have to read each document.</li></ul>"
+        }
+      ],
+      "tags": [
+        "JSON_CONTAINS",
+        "JSON paths"
+      ]
+    },
+    {
+      "id": 4,
+      "categoryRef": "cat-design",
+      "difficulty": "basic",
+      "title": "One Series of Numbers for Two Tables",
+      "scenario": "Invoices and credit notes are stored in two tables, but share one series of document numbers. The application must know the number before it inserts the row, because it prints it on a PDF first. Gaps in the series are acceptable.",
+      "questionText": "What should the developer use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A query for the highest number in both tables, plus one, before each insert"
+        },
+        {
+          "letter": "B",
+          "text": "A sequence object, read with <code>NEXT VALUE FOR</code> before each insert"
+        },
+        {
+          "letter": "C",
+          "text": "An <code>IDENTITY</code> column in the invoice table, read with <code>SCOPE_IDENTITY()</code> after the insert"
+        },
+        {
+          "letter": "D",
+          "text": "An <code>IDENTITY</code> column in both tables, with different seeds and the same increment"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which object creates numbers without belonging to a table?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A sequence is an object of its own, so several tables can share it, and <code>NEXT VALUE FOR</code> returns a number before the insert. Identity values belong to one table and appear during the insert. With different seeds, two identity columns make two series. Reading the highest number and adding one gives two sessions the same number when they run at the same time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A number that was fetched is used up, even when the transaction rolls back. With a cache, a restart can also leave gaps.</li><li><code>sp_sequence_get_range</code> reserves a block of numbers in one call. This helps with bulk loads.</li><li>A sequence doesn't guarantee unique values in a table. Add a unique constraint to each number column.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SEQUENCE",
+        "IDENTITY"
+      ]
+    },
+    {
+      "id": 5,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "Remove a Month in Seconds",
+      "scenario": "A table with two billion measurements is partitioned by month. Each month, the oldest partition has to go. A <code>DELETE</code> takes hours and fills the transaction log.",
+      "questionText": "What is the best way to remove the old month?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>TRUNCATE TABLE</code> for that partition, with every index aligned to the table's partitions"
+        },
+        {
+          "letter": "B",
+          "text": "<code>DELETE</code> in batches of 4,000 rows, with a <code>CHECKPOINT</code> after every batch"
+        },
+        {
+          "letter": "C",
+          "text": "<code>DELETE</code> with <code>TABLOCK</code>, after the indexes of the table have been disabled"
+        },
+        {
+          "letter": "D",
+          "text": "<code>ALTER PARTITION FUNCTION</code> with <code>MERGE RANGE</code> on the oldest boundary, while the partition is full"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Partitions can be emptied without touching each row. What must be true for the indexes?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "<code>TRUNCATE TABLE</code> with a partition number frees the pages of that partition and logs little, so it takes seconds. It works when every index is aligned, that is, partitioned like the table. Batches of deletes keep the log small, but they still log each deleted row and take hours. Merging a boundary moves the rows into the neighboring partition and removes none of them. A table lock doesn't change that each deleted row is logged."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The syntax is <code>TRUNCATE TABLE t WITH (PARTITIONS (1))</code>. You can also name a range of partitions.</li><li>If you need the old rows elsewhere, switch the partition to an empty table with the same structure.</li><li>Merge the empty boundary after the truncation, and split a new one before the next month arrives.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Partitioning",
+        "Large tables"
+      ]
+    },
+    {
+      "id": 6,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "Reports on the Order Table",
+      "scenario": "Orders are inserted and updated row by row, thousands of times per minute. The same table must now serve reports that add up three columns over almost all rows. The reports need current data, and there is no second database.",
+      "questionText": "Which index should the developer add?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A nonclustered rowstore index with the three columns as key columns"
+        },
+        {
+          "letter": "B",
+          "text": "A nonclustered columnstore index on the columns that the reports use"
+        },
+        {
+          "letter": "C",
+          "text": "A clustered columnstore index that replaces the clustered primary key"
+        },
+        {
+          "letter": "D",
+          "text": "A filtered rowstore index for each month, with the three columns included"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two kinds of work share one table. Which index helps the reports and leaves the rows as they are for the orders?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A nonclustered columnstore index stores a copy of the report columns in compressed column format, and the reports read just these columns in batches. The orders keep their rowstore table, which is good for small changes. A clustered columnstore index would store the whole table by column, and single-row updates and lookups become slower. A rowstore index on three columns can be read faster than the table, but it lacks the compression by column. Filtered indexes per month have to be managed and don't serve a query over all months well."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The columnstore index also has to be maintained by each insert and update. Measure the orders before and after.</li><li>With a filter on closed orders, you can keep the rows that change often out of the columnstore index.</li><li>New rows first go to a delta store and are compressed later in groups of up to about one million rows.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Columnstore indexes",
+        "Mixed workloads"
+      ]
+    },
+    {
+      "id": 7,
+      "categoryRef": "cat-design",
+      "difficulty": "basic",
+      "title": "The Check That Lets a Row Through",
+      "scenario": "A table has the constraint <code>CHECK (Discount &gt;= 0 AND Discount &lt;= 50)</code>. A developer finds rows without any discount value, and calculations with these rows fail.",
+      "questionText": "Which change prevents such rows in the future?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Create the check constraint again, <code>WITH CHECK</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Add a <code>DEFAULT</code> of 0 to the column <code>Discount</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Add a unique index on the column <code>Discount</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Declare the column <code>Discount</code> as <code>NOT NULL</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What is the result of a comparison with a missing value?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A check constraint rejects a row when its condition is false, and a comparison with <code>NULL</code> is unknown, not false. So the column itself has to be declared <code>NOT NULL</code>. A default is used when the insert doesn't name the column, but an explicit <code>NULL</code> still gets in. <code>WITH CHECK</code> tests the existing rows with the same condition, and <code>NULL</code> passes again. A unique index would allow one <code>NULL</code> and forbid equal discounts."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In a <code>WHERE</code> clause, unknown has the opposite effect: the row isn't returned.</li><li>Fill the existing <code>NULL</code> values before you change the column, or the change fails.</li><li>A foreign key also accepts <code>NULL</code>. Declare the column <code>NOT NULL</code> when the parent row is required.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CHECK constraints",
+        "NULL"
+      ]
+    },
+    {
+      "id": 8,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "A Function That Slows Down the Join",
+      "scenario": "A multi-statement table-valued function fills a table variable with one <code>SELECT</code> and returns it. A query joins the function to a large table. The execution plan shows a poor row estimate for the function, and the query takes a minute.",
+      "questionText": "What should the developer do first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add an index hint to the large table inside of the join"
+        },
+        {
+          "letter": "B",
+          "text": "Rewrite it as a scalar function that is called once for each row"
+        },
+        {
+          "letter": "C",
+          "text": "Rewrite it as an inline table-valued function with a single <code>SELECT</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Add <code>WITH SCHEMABINDING</code> to the function and keep its body"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Can the optimizer look inside the function?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An inline table-valued function is a single <code>SELECT</code>, and the optimizer expands it into the outer query like a view. It can then use the statistics and indexes of the tables in the function. In the multi-statement form, the optimizer sees a finished table variable and knows little about its content. A scalar function per row usually makes it worse. An index hint doesn't correct the wrong estimate. Schema binding protects the function from changes to its tables, but the body stays hidden."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Newer compatibility levels use interleaved execution for multi-statement functions. It improves the estimate for some queries, not all.</li><li>An inline function takes parameters, which a view can't. It's a good choice for a filter that is used in many places.</li><li>Compare estimated and actual rows in the plan, before and after the change.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Table-valued functions",
+        "Query optimization"
+      ]
+    },
+    {
+      "id": 9,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "The Trigger That Missed 99 Rows",
+      "scenario": "A trigger writes changes of prices to a log table. It starts with <code>SELECT @id = ProductId FROM inserted</code> and then inserts one row in the log. After an <code>UPDATE</code> of 100 products, the log has one new row.",
+      "questionText": "How should the developer repair the trigger?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Change the trigger from <code>AFTER UPDATE</code> to <code>INSTEAD OF UPDATE</code>, with the same body"
+        },
+        {
+          "letter": "B",
+          "text": "Set <code>RECURSIVE_TRIGGERS</code> on, so that the trigger is called again for the other rows"
+        },
+        {
+          "letter": "C",
+          "text": "Insert into the log with one <code>SELECT</code> from <code>inserted</code> joined to <code>deleted</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Declare the trigger with <code>FOR EACH ROW</code>, so that the variable gets each product"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How often does a trigger run for one statement?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A trigger runs once per statement, and <code>inserted</code> and <code>deleted</code> hold every changed row. One <code>SELECT</code> that joins the two tables writes all 100 rows to the log. An <code>INSTEAD OF</code> trigger also runs once, and with the same body the update itself would be lost. Recursive triggers are about a trigger that changes its own table. T-SQL has no <code>FOR EACH ROW</code>, which exists in other database systems."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The trigger also fires when the statement changes no row. Check with <code>IF NOT EXISTS (SELECT * FROM inserted) RETURN;</code> first.</li><li>Use <code>SET NOCOUNT ON</code> in triggers, so that extra row counts don't confuse the application.</li><li>If you want the history of each row, a temporal table does this without a trigger.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Triggers",
+        "Set-based code"
+      ]
+    },
+    {
+      "id": 10,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "The Parts List Stops at Level 100",
+      "scenario": "A recursive common table expression reads the parts list of a machine. The list has 130 levels and no loops. The query ends with an error that the maximum recursion was reached.",
+      "questionText": "What should the developer change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Replace <code>UNION ALL</code> with <code>UNION</code> in the expression"
+        },
+        {
+          "letter": "B",
+          "text": "Add <code>OPTION (MAXRECURSION 200)</code> to the statement"
+        },
+        {
+          "letter": "C",
+          "text": "Add <code>TOP (200)</code> to the recursive member of the expression"
+        },
+        {
+          "letter": "D",
+          "text": "Raise the compatibility level of the database to 170"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "There is a default limit that protects against endless loops."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A recursive expression stops after 100 levels by default, and the hint <code>OPTION (MAXRECURSION 200)</code> raises this limit for the statement. The list has 130 levels and no loops, so 200 is safe. A recursive member has to be joined with <code>UNION ALL</code>, so <code>UNION</code> causes an error. The compatibility level doesn't change the limit. <code>TOP</code> isn't allowed in the recursive member, and it would count rows, not levels."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The value 0 removes the limit. Then a loop in the data runs until you cancel the query.</li><li>You can't put the hint into a view. It belongs to the outer statement that uses the view.</li><li>To find loops, carry the path as text and stop when the next part is already in it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Common table expressions",
+        "Recursion"
+      ]
+    },
+    {
+      "id": 11,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "Two Orders, the Same Total",
+      "scenario": "A query calculates a running total with <code>SUM(Amount) OVER (ORDER BY OrderDate)</code>. When two orders have the same date, both rows show the same total, which already includes both amounts. Each row should add just its own amount.",
+      "questionText": "What should the developer change in the <code>OVER</code> clause?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add <code>OrderId</code> to the order, and set the frame to <code>ROWS UNBOUNDED PRECEDING</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Keep the order by date, and set the frame to <code>ROWS BETWEEN 1 PRECEDING AND CURRENT ROW</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Leave the order as it is, and set the frame to <code>RANGE UNBOUNDED PRECEDING</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Add <code>PARTITION BY OrderDate</code>, and leave the order and the frame as they are now"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Without a frame, SQL uses a default that treats equal dates as one group."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With <code>ORDER BY</code> and no frame, the default is <code>RANGE UNBOUNDED PRECEDING</code>, which includes all rows with the same date. The frame <code>ROWS UNBOUNDED PRECEDING</code> counts row by row, and <code>OrderId</code> makes the order of equal dates clear. A partition by date starts a new total each day. Writing the default <code>RANGE</code> frame changes nothing. A frame of two rows adds the row before, not all earlier rows."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Without a unique column in the order, <code>ROWS</code> can give different totals from run to run.</li><li><code>ROWS</code> is often faster, because the default <code>RANGE</code> frame may use a work table on disk.</li><li>The <code>WINDOW</code> clause lets several functions in a query share one definition. It needs compatibility level 160.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Window functions",
+        "Frames"
+      ]
+    },
+    {
+      "id": 12,
+      "categoryRef": "cat-design",
+      "difficulty": "basic",
+      "title": "No Customer Without Orders?",
+      "scenario": "The query <code>SELECT Name FROM Customers WHERE Id NOT IN (SELECT CustomerId FROM Orders)</code> returns no rows, although many customers have never ordered. Some orders have no value in <code>CustomerId</code>.",
+      "questionText": "Which condition should the developer use instead?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>NOT IN</code> with a subquery that uses <code>SELECT DISTINCT CustomerId</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>NOT IN</code> with a subquery that sorts the values of <code>CustomerId</code> and returns them with <code>TOP</code>"
+        },
+        {
+          "letter": "C",
+          "text": "<code>&lt;&gt; ALL</code> with a subquery that selects <code>CustomerId</code> from the orders"
+        },
+        {
+          "letter": "D",
+          "text": "<code>NOT EXISTS</code> with a subquery that compares <code>CustomerId</code> to the outer <code>Id</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One missing value in the list is enough to change the result of the whole condition."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "<code>NOT EXISTS</code> asks for each customer whether an order with this <code>CustomerId</code> exists, so orders without a customer simply don't match. The subquery is correlated: it compares <code>CustomerId</code> to the <code>Id</code> of the outer row. With <code>NOT IN</code>, a single <code>NULL</code> in the list makes the comparison unknown, and no row is returned. <code>DISTINCT</code> and sorting keep the <code>NULL</code>. <code>&lt;&gt; ALL</code> means the same as <code>NOT IN</code>."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li><code>NOT IN</code> works when the subquery adds <code>WHERE CustomerId IS NOT NULL</code>. <code>NOT EXISTS</code> doesn't depend on this.</li><li>An index on <code>Orders(CustomerId)</code> lets the optimizer find the missing customers quickly.</li><li>A <code>LEFT JOIN</code> with <code>WHERE Orders.Id IS NULL</code> gives the same customers.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Correlated subqueries",
+        "NULL"
+      ]
+    },
+    {
+      "id": 13,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "One Function Works, the Other Doesn't",
+      "scenario": "In an Azure SQL database with compatibility level 160, <code>REGEXP_REPLACE</code> works. A query with <code>WHERE REGEXP_LIKE(Email, '^[a-z]+@')</code> in the same database fails.",
+      "questionText": "What should the developer do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Turn on <code>PREVIEW_FEATURES</code> for the database"
+        },
+        {
+          "letter": "B",
+          "text": "Rebuild the column with a <code>BIN2</code> collation"
+        },
+        {
+          "letter": "C",
+          "text": "Add the flag <code>c</code> as the third argument"
+        },
+        {
+          "letter": "D",
+          "text": "Set the database to compatibility level 170"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Both functions belong to the same family. What does just one of them demand from the database?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "<code>REGEXP_LIKE</code> needs compatibility level 170 or higher, while <code>REGEXP_REPLACE</code> works at each level. The database has level 160, so the condition isn't recognized. The regular expression functions are generally available, so no preview setting is needed. The flag <code>c</code> means case-sensitive, which is the default anyway. These functions ignore collations."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li><code>REGEXP_LIKE</code> can use an index seek when the pattern begins with <code>^</code>. Other patterns have to read all rows.</li><li>Test the workload before you raise the level, because it also changes the optimizer. Query Store shows plans that got worse.</li><li><code>REGEXP_LIKE</code> can be used in a <code>CHECK</code> constraint, for example for the format of phone numbers.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Regular expressions",
+        "Compatibility level"
+      ]
+    },
+    {
+      "id": 14,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "Names That Aren't Similar at All",
+      "scenario": "A team looks for customers who were entered twice with small typing errors. The query keeps pairs of names <code>WHERE JARO_WINKLER_DISTANCE(a.Name, b.Name) &gt;= 0.9</code>. It returns pairs like Black and Red.",
+      "questionText": "What is wrong?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A distance near 0 means similar names, so the filter has to keep small values"
+        },
+        {
+          "letter": "B",
+          "text": "The names have to be sorted first, because the function compares neighboring rows"
+        },
+        {
+          "letter": "C",
+          "text": "The function is meant for whole documents, so names need <code>EDIT_DISTANCE</code>"
+        },
+        {
+          "letter": "D",
+          "text": "The function returns values from 0 to 100, so the filter has to compare with 90"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Read the name of the function again. What does a high value say?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The function returns a distance: 0 means that the names are equal, and values near 1 mean that they have almost nothing in common. To find similar names, the filter has to keep small values, for example up to 0.1. The scale from 0 to 100 belongs to the two functions with SIMILARITY in their name. Both families compare short strings such as names. Each call compares its two arguments, so the order of rows doesn't matter."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li><code>EDIT_DISTANCE</code> counts the changes between two strings. Colour and Color have the distance 1.</li><li>Jaro-Winkler gives more weight to the beginning of the strings, which suits names of people.</li><li>Comparing each row with each other row is slow. Limit the pairs first, for example to the same postal code.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Fuzzy matching",
+        "Data quality"
+      ]
+    },
+    {
+      "id": 15,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "How Are These Two People Connected?",
+      "scenario": "A graph database has the node table <code>Person</code> and the edge table <code>Knows</code>. For two given people, a query should find the smallest number of contacts between them. Nobody knows in advance how many steps it takes.",
+      "questionText": "Which query should the developer write?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>MATCH</code> with one pattern per number of steps, combined with <code>UNION ALL</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>MATCH</code> with <code>SHORTEST_PATH</code> and a pattern of any length over <code>Knows</code>"
+        },
+        {
+          "letter": "C",
+          "text": "A join of <code>Person</code> to <code>Knows</code> on <code>$node_id</code>, sorted by the edge ID"
+        },
+        {
+          "letter": "D",
+          "text": "<code>MATCH</code> with two edges between the people, and <code>COUNT</code> over the edges"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The number of steps is open. Which function repeats a pattern?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "<code>SHORTEST_PATH</code> inside <code>MATCH</code> repeats a pattern over <code>Knows</code> until the other person is reached, so the length can be any. The quantifier <code>+</code> stands for one or more steps. One pattern per length works just up to the number that the developer wrote. A single join gives direct contacts. Two edges find people with exactly one person between them, and no one else."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Mark the tables on the repeated part with <code>FOR PATH</code> in the <code>FROM</code> clause.</li><li><code>LAST_VALUE</code> and <code>STRING_AGG</code> with <code>WITHIN GROUP (GRAPH PATH)</code> return the end or the whole path.</li><li>The quantifier <code>{1,5}</code> limits the search to five steps. This helps in large networks.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Graph tables",
+        "SHORTEST_PATH"
+      ]
+    },
+    {
+      "id": 16,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "The Error That Couldn't Be Logged",
+      "scenario": "A procedure uses <code>SET XACT_ABORT ON</code>, opens a transaction and works in a <code>TRY</code> block. When an insert fails, the <code>CATCH</code> block first writes to the table <code>ErrorLog</code>. This write fails too, with a message that the transaction can't be committed.",
+      "questionText": "How should the <code>CATCH</code> block work?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Write to <code>ErrorLog</code> with <code>NOLOCK</code>, then roll back the transaction"
+        },
+        {
+          "letter": "B",
+          "text": "Commit the open transaction, then write to <code>ErrorLog</code>, then use <code>THROW</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Roll back the transaction, then write to <code>ErrorLog</code>, then use <code>THROW</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Open a nested transaction for <code>ErrorLog</code>, then roll back the outer one"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "In this state, a transaction allows just one way out."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "After the error, the transaction can't be committed, and it accepts no more writes: the procedure has to roll it back. After the rollback, the block can write to <code>ErrorLog</code>, and <code>THROW</code> passes the error to the caller. A commit is refused in this state. A nested <code>BEGIN TRANSACTION</code> just raises a counter and belongs to the same transaction. <code>NOLOCK</code> is a hint for reads."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li><code>XACT_STATE()</code> returns -1 for a transaction that can't be committed, 1 for one that can, and 0 for none.</li><li>Without arguments, <code>THROW</code> keeps the original error number. The statement before it needs a semicolon.</li><li>Save <code>ERROR_MESSAGE()</code> and the other details before the rollback if they aren't written right away.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Error handling",
+        "Transactions"
+      ]
+    },
+    {
+      "id": 17,
+      "categoryRef": "cat-design",
+      "difficulty": "basic",
+      "title": "Rules for T-SQL Files",
+      "scenario": "A team wants GitHub Copilot to follow its naming rules when it writes T-SQL in Visual Studio Code. The rules should apply to <code>.sql</code> files, not to the C# code in the same repository, and to everyone on the team.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Commit a <code>README.md</code> file with the naming rules to the folder of the <code>.sql</code> files"
+        },
+        {
+          "letter": "B",
+          "text": "Ask each member to paste the naming rules at the beginning of each chat session"
+        },
+        {
+          "letter": "C",
+          "text": "Add the naming rules as comments to the <code>.sqlproj</code> file of the database project"
+        },
+        {
+          "letter": "D",
+          "text": "Commit a <code>.instructions.md</code> file with <code>applyTo: \"**/*.sql\"</code> in <code>.github/instructions</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Copilot reads files with a certain ending, and each can say for which files it's meant."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Copilot picks up files that end in <code>.instructions.md</code> from <code>.github/instructions</code>, and the line <code>applyTo</code> limits the rules to <code>.sql</code> files. Because the file is committed, everyone who works in the repository gets it. A README or comments in a project file aren't applied as instructions to each request. Pasting works for one session and one person, and is soon forgotten."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Keep the rules short, as a list. One file per language is easier to maintain than one for the whole repository.</li><li>Rules for the whole repository can go into <code>.github/copilot-instructions.md</code>.</li><li>Instructions guide the model, but don't force it. Use code analysis in the build for rules that must hold.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Copilot",
+        "Instruction files"
+      ]
+    },
+    {
+      "id": 18,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "An Agent With Too Many Rights",
+      "scenario": "A developer uses GitHub Copilot in agent mode with tools that run queries. The connection uses the developer's account, which is <code>db_owner</code> in production. A reviewer warns that text in a table could contain instructions that mislead the agent.",
+      "questionText": "Which measure limits the possible damage most?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Keep the account, and review the statements that the agent ran at the end of the day"
+        },
+        {
+          "letter": "B",
+          "text": "Connect the agent with an account that can read just what the task needs, in a test database"
+        },
+        {
+          "letter": "C",
+          "text": "Choose a larger model that is better at telling data and instructions apart"
+        },
+        {
+          "letter": "D",
+          "text": "Write in the instruction file that the agent should ignore commands in tables"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Assume that the agent is misled one day. What decides what it can do then?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The agent acts with the rights of its connection. An account that can read just what the task needs, in a test database, can't destroy production data even when the agent is misled. Instructions and better models lower the risk, but they are no security boundary. A review at the end of the day finds the damage after it has happened."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Query results go to the model as part of the conversation. Don't let an agent read personal data that it doesn't need.</li><li>Read each confirmation before you approve a tool. An approval for the whole session removes this check.</li><li>Review generated T-SQL like code from a new colleague: permissions, string concatenation, and missing <code>WHERE</code> clauses.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AI-assisted tools",
+        "Least privilege"
+      ]
+    },
+    {
+      "id": 19,
+      "categoryRef": "cat-design",
+      "difficulty": "basic",
+      "title": "Copilot Is Missing in the Workspace",
+      "scenario": "A tenant administrator has turned on Copilot in Microsoft Fabric. Developers still can't use it with their SQL database. The workspace runs on a trial capacity in a supported region of the United States.",
+      "questionText": "What has to change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The workspace needs a paid capacity, F2 or larger"
+        },
+        {
+          "letter": "B",
+          "text": "The workspace needs a connection to a Git repository"
+        },
+        {
+          "letter": "C",
+          "text": "The developers need a GitHub Copilot license each"
+        },
+        {
+          "letter": "D",
+          "text": "The database needs compatibility level 170 or higher"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The setting is on, and the region is fine. What is left?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Copilot in Fabric needs a paid capacity of at least F2, or P1, and trial capacities aren't supported. So the workspace has to move to such a capacity. GitHub Copilot is a different product with its own license, for example for Visual Studio Code. The compatibility level and a Git connection don't matter for this feature."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Outside of the United States and France, an administrator must also allow that data is processed in another region.</li><li>For a SQL database, this Copilot sees the schema, not the rows. It can't judge the content of your data.</li><li>In the Fabric portal, Copilot doesn't run queries by itself. Changes to data need your approval.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Copilot in Fabric",
+        "Capacities"
+      ]
+    },
+    {
+      "id": 20,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Search in an Encrypted Column",
+      "scenario": "An Azure SQL database protects the column <code>NationalId</code> with Always Encrypted, so that administrators can't read it. The application finds people by the full number. Support now also wants to search by the first digits with <code>LIKE</code>. The administrators still shouldn't see the numbers.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Change the column from randomized to deterministic encryption"
+        },
+        {
+          "letter": "B",
+          "text": "Replace Always Encrypted with a dynamic data mask on the column"
+        },
+        {
+          "letter": "C",
+          "text": "Use Always Encrypted with secure enclaves for the column"
+        },
+        {
+          "letter": "D",
+          "text": "Replace Always Encrypted with transparent data encryption"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The database engine has to compare parts of a value without showing it to anyone."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With secure enclaves, the engine can process encrypted values in a protected memory area, so <code>LIKE</code> and range comparisons work on the column. Administrators still don't see the numbers. Deterministic encryption allows comparisons for equality, not for parts of a value. Transparent data encryption protects files and backups, and a person with access to the database reads plain text. A mask hides values from normal users, but administrators see them."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The search value must be sent as a parameter. The driver encrypts it, so a literal in the query fails.</li><li>Deterministic encryption shows which rows have equal values. Avoid it for columns with few different values.</li><li>The column master key stays outside of the database, for example in Azure Key Vault. Keep its rights away from the database administrators.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Always Encrypted",
+        "Secure enclaves"
+      ]
+    },
+    {
+      "id": 21,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "The Masked Salary Was Guessed",
+      "scenario": "The column <code>Salary</code> has a dynamic data mask. Analysts without the <code>UNMASK</code> permission write their own queries. One of them found out a colleague's salary by trying ranges in the <code>WHERE</code> clause.",
+      "questionText": "What should the administrator do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Change the mask to the function <code>random()</code> with a wide range"
+        },
+        {
+          "letter": "B",
+          "text": "Revoke <code>UNMASK</code> at the level of the column instead of the database"
+        },
+        {
+          "letter": "C",
+          "text": "Deny the analysts <code>SELECT</code> on the column <code>Salary</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Add the analysts to a role that has no <code>ALTER ANY MASK</code> permission"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A mask changes the output. What does the filter of a query work with?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Filters work with the real values, so a mask doesn't stop someone who can write queries. When analysts have no need for the salary, deny them <code>SELECT</code> on this column, and it can't be used in a filter either. Another mask function just changes what is shown. The analysts have no <code>UNMASK</code> permission already. The permission to change masks isn't what was used here."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Dynamic data masking helps when people use an application with fixed queries, such as a support page.</li><li>Since SQL Server 2022, <code>UNMASK</code> can be granted for a schema, a table or a single column.</li><li>A mask doesn't prevent updates. Someone with write permission can overwrite a masked value.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Dynamic data masking",
+        "Column permissions"
+      ]
+    },
+    {
+      "id": 22,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Rows for Another Tenant",
+      "scenario": "A table with data of many tenants uses Row-Level Security with a filter predicate on <code>TenantId</code>. Because of a bug, the application of tenant 7 inserted rows with <code>TenantId</code> 8. The inserts succeeded, and tenant 7 can't see these rows.",
+      "questionText": "What should be added so that such inserts fail?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A second filter predicate for the role that inserts the rows"
+        },
+        {
+          "letter": "B",
+          "text": "A <code>DENY INSERT</code> on the column <code>TenantId</code> for the role"
+        },
+        {
+          "letter": "C",
+          "text": "The option <code>SCHEMABINDING = ON</code> in the security policy"
+        },
+        {
+          "letter": "D",
+          "text": "A block predicate for <code>AFTER INSERT</code> in the security policy"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One kind of predicate hides rows, the other one refuses writes."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A filter predicate hides rows from reads, updates and deletes, but it doesn't check inserts. A block predicate for <code>AFTER INSERT</code> tests the new row and raises an error when it breaks the rule. Another filter predicate would hide rows too, not refuse them. <code>INSERT</code> can't be denied for a single column. Schema binding is about dependencies and permissions of the function."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Add <code>AFTER UPDATE</code> as well if users can change <code>TenantId</code>, or deny updates of this column.</li><li>When all users share one login, set the tenant with <code>sp_set_session_context</code> and <code>@read_only = 1</code>.</li><li>Policies aren't copied to the history table of a temporal table. Add the predicates there too.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Row-Level Security",
+        "Multitenant data"
+      ]
+    },
+    {
+      "id": 23,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "A Managed Identity That Can't Log In",
+      "scenario": "A web app in Azure App Service should connect to Azure SQL Database without a password. Its managed identity has the Azure role SQL DB Contributor on the database. Opening the connection fails with \"Login failed for user\" and a token-identified principal.",
+      "questionText": "What is missing?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A client secret for the identity, stored in the settings of the web app"
+        },
+        {
+          "letter": "B",
+          "text": "A user for the identity in the database, created <code>FROM EXTERNAL PROVIDER</code>"
+        },
+        {
+          "letter": "C",
+          "text": "The Azure role Contributor for the identity on the logical SQL server"
+        },
+        {
+          "letter": "D",
+          "text": "A SQL login for the identity in <code>master</code>, created <code>WITH PASSWORD</code>"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Managing the database in Azure and reading data in it are two different things."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The identity needs a user in the database itself, created with <code>CREATE USER ... FROM EXTERNAL PROVIDER</code>. This user then gets permissions, for example a database role. Azure roles such as SQL DB Contributor or Contributor manage the resource, but they give no access to the data. A managed identity needs no client secret, because Azure issues its tokens. A login with a password is what the team wants to avoid."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>To create such a user, connect with a Microsoft Entra account, for example the Entra administrator of the server.</li><li>In the connection string, use <code>Authentication=Active Directory Default</code> or <code>Active Directory Managed Identity</code>.</li><li>Entra-only authentication on the server turns off SQL logins, so nobody can go back to passwords.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Managed identity",
+        "Passwordless access"
+      ]
+    },
+    {
+      "id": 24,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Who Read the Patient Data?",
+      "scenario": "From now on, a security team wants to be able to see who runs <code>SELECT</code> statements on the table <code>Patients</code> in Azure SQL Database. It searches its other logs with KQL and wants to do the same here.",
+      "questionText": "What should be configured?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Auditing for the database, with a Log Analytics workspace as the destination"
+        },
+        {
+          "letter": "B",
+          "text": "Query Performance Insight for the database, with an alert for the table"
+        },
+        {
+          "letter": "C",
+          "text": "Change data capture for the table, with a job that copies the changes to the workspace"
+        },
+        {
+          "letter": "D",
+          "text": "Query Store for the database, with a longer retention for the collected queries"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The question is \"who\", not \"how fast\" or \"what changed\"."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Auditing for the database records events such as executed statements together with the account that ran them. With a Log Analytics workspace as the destination, the team can search the records with KQL. Query Store and Query Performance Insight show how queries perform, not who ran them. Change data capture records inserts, updates and deletes, and a <code>SELECT</code> leaves no trace there."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Set the retention of the workspace to the time that the auditors ask for. Reads before auditing was turned on can't be found.</li><li>Auditing at the server level also covers its databases, new ones included. Avoid two audits of the same events.</li><li>An application that uses one shared account hides the person behind it. Pass on the user, for example with the session context.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Auditing",
+        "Log Analytics"
+      ]
+    },
+    {
+      "id": 25,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Visible for the App, Not for Agents",
+      "scenario": "Data API builder publishes ten entities. A web app uses all of them over REST. AI agents use the same deployment through its MCP endpoint, but they shouldn't reach the entity <code>Salaries</code>.",
+      "questionText": "Which setting fits?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>enabled</code> set to <code>false</code> in the <code>rest</code> section of the entity <code>Salaries</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>dml-tools</code> set to <code>false</code> in the <code>mcp</code> section of the entity <code>Salaries</code>"
+        },
+        {
+          "letter": "C",
+          "text": "<code>enabled</code> set to <code>false</code> in the <code>mcp</code> section of the runtime settings"
+        },
+        {
+          "letter": "D",
+          "text": "<code>read-records</code> set to <code>false</code> in the <code>dml-tools</code> of the runtime settings"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One entity and one kind of access should be closed. Which part of the configuration covers exactly this?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The <code>mcp</code> section of an entity decides about access through MCP for this entity. With <code>dml-tools</code> set to <code>false</code> there, agents can't use <code>Salaries</code>, and REST works as before. Turning off MCP in the runtime settings would take away all ten entities from the agents. Turning off REST for the entity hits the web app instead. Without <code>read-records</code>, the agents could read no entity."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The permissions of the entity count for MCP too. Give agents a role of their own with few actions.</li><li>The SQL MCP Server offers fixed tools for reading and changing data. It doesn't let a model send its own T-SQL.</li><li>Descriptions of entities and fields help a model to choose the right one. Write them as carefully as the permissions.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Data API builder",
+        "MCP"
+      ]
+    },
+    {
+      "id": 26,
+      "categoryRef": "cat-operate",
+      "difficulty": "advanced",
+      "title": "Optimized Locking, Still Blocked",
+      "scenario": "A SQL Server 2025 database has accelerated database recovery and optimized locking turned on. Two sessions update different rows of a table that has no index on the filter column. The second session still waits for the first one. <code>READ_COMMITTED_SNAPSHOT</code> is off.",
+      "questionText": "What should the administrator change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Turn off accelerated database recovery for the database"
+        },
+        {
+          "letter": "B",
+          "text": "Add the hint <code>UPDLOCK</code> to the updates in both sessions"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on <code>READ_COMMITTED_SNAPSHOT</code> for the database"
+        },
+        {
+          "letter": "D",
+          "text": "Set the isolation level of both sessions to <code>REPEATABLE READ</code>"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Optimized locking has two parts, and one depends on row versions."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The part of optimized locking that checks a row before it locks it needs row versions, so it works only with <code>READ_COMMITTED_SNAPSHOT</code> turned on. Then the second session tests the last committed version of the other rows and doesn't wait. Accelerated database recovery is a requirement of optimized locking and has to stay on. <code>REPEATABLE READ</code> holds locks longer. Hints such as <code>UPDLOCK</code> force locks and reduce the benefit."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In Azure SQL Database and SQL database in Fabric, optimized locking is always on. In SQL Server 2025, you turn it on for each database.</li><li>Updates that rely on waiting for each other can give other results. Test such code, or use a stricter isolation level there.</li><li>An index on the filter column still helps, because each session reads fewer rows.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Optimized locking",
+        "Isolation levels"
+      ]
+    },
+    {
+      "id": 27,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Two Procedures, One Deadlock",
+      "scenario": "Procedure A updates <code>Orders</code> and then <code>Stock</code> in a transaction. Procedure B updates <code>Stock</code> and then <code>Orders</code>. Under load, one of them is often chosen as a deadlock victim.",
+      "questionText": "Which change removes the cause?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set <code>DEADLOCK_PRIORITY</code> to <code>HIGH</code> in both procedures"
+        },
+        {
+          "letter": "B",
+          "text": "Set <code>LOCK_TIMEOUT</code> to a few seconds in both procedures"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on <code>READ_COMMITTED_SNAPSHOT</code> for the database"
+        },
+        {
+          "letter": "D",
+          "text": "Let both procedures update the two tables in the same order"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Each one holds what the other one needs. How does this circle come about?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The deadlock comes from the different order: each procedure holds a lock on one table and waits for the other. When both update the tables in the same order, the second procedure waits at the first table, and no circle can form. A lock timeout replaces one error with another. When both have the same priority, there is still a victim. Row versions help when readers and writers block each other, but these are two writers."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Keep transactions short, and do calls to other systems before or after them.</li><li>Even with a good order, an application should catch error 1205 and repeat the whole transaction.</li><li>The deadlock graph shows both statements and the locks. The <code>system_health</code> session of SQL Server keeps recent ones.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Deadlocks",
+        "Transactions"
+      ]
+    },
+    {
+      "id": 28,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Slow Since Last Night",
+      "scenario": "Since last night, an important query in Azure SQL Database takes 40 times as long. The code and the amount of data are the same. Query Store shows two plans for it: the earlier fast one and a new slow one. Users need help now.",
+      "questionText": "What is the best first step?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Force the earlier plan in Query Store"
+        },
+        {
+          "letter": "B",
+          "text": "Clear Query Store and collect new data"
+        },
+        {
+          "letter": "C",
+          "text": "Rebuild each index of the tables in the query"
+        },
+        {
+          "letter": "D",
+          "text": "Scale the database to a higher service tier"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The good plan is still known. How can you bring it back without a change to the code?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Query Store keeps the earlier plan, and forcing it brings back the fast execution within seconds, without a change to the code. This gives time to look for the reason, for example new statistics or unusual parameter values. Clearing Query Store deletes the plan that is needed. More resources cost money and leave the bad plan in place. Rebuilding indexes takes long, and it might or might not lead to a better plan."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Forcing can fail, for example after an index was dropped. <code>sys.query_store_plan</code> shows the reason.</li><li>Automatic tuning can do this for you with the option <code>FORCE_LAST_GOOD_PLAN</code>.</li><li>A forced plan is a loan, not a repair. Note it, and check it again when data or indexes change.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Query Store",
+        "Plan regression"
+      ]
+    },
+    {
+      "id": 29,
+      "categoryRef": "cat-operate",
+      "difficulty": "advanced",
+      "title": "The Index Is Read From End to End",
+      "scenario": "The column <code>AccountNo</code> is <code>varchar(20)</code>, uses a SQL collation and has an index. The application sends its search value as <code>nvarchar</code>. The execution plan shows an index scan and <code>CONVERT_IMPLICIT</code> on the column.",
+      "questionText": "What should the developer change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Send the parameter as <code>varchar(20)</code> from the application"
+        },
+        {
+          "letter": "B",
+          "text": "Add the other selected columns to the index with <code>INCLUDE</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Update the statistics of the index with <code>FULLSCAN</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Add the hint <code>FORCESEEK</code> for the index to the query"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two types meet in the comparison. Which side is converted?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The parameter is <code>nvarchar</code>, which has the higher precedence, so each value of the column is converted before the comparison and the index can't be used for a seek. When the application sends <code>varchar(20)</code>, the types agree and a seek is possible. The hint can't remove the conversion. Better statistics or a wider index don't change the types either: the index would still be read from end to end."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In .NET, <code>AddWithValue</code> sends strings as <code>nvarchar</code>. Set the type and size of the parameter yourself.</li><li>The plan shows a warning for such conversions. Search Query Store plans for <code>CONVERT_IMPLICIT</code> to find more of them.</li><li>With a Windows collation, a seek may still be possible, but it costs more than with matching types.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Execution plans",
+        "Implicit conversion"
+      ]
+    },
+    {
+      "id": 30,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "A Renamed Column Loses Its Data",
+      "scenario": "In a SQL database project, a developer changes a column's name from <code>CustName</code> to <code>CustomerName</code> by editing the <code>.sql</code> file. The deploy report shows that <code>CustName</code> is dropped and <code>CustomerName</code> is created.",
+      "questionText": "What should the developer do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set the target platform of the project to the version of the production database"
+        },
+        {
+          "letter": "B",
+          "text": "Write the old name as a comment above the column, so that the build can match them"
+        },
+        {
+          "letter": "C",
+          "text": "Turn off <code>BlockOnPossibleDataLoss</code>, so that the deployment can keep both columns"
+        },
+        {
+          "letter": "D",
+          "text": "Rename the column with the refactoring command, so that the refactor log records it"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The deployment compares two states. How can it know that these two names mean the same column?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The deployment sees one column that disappeared and one that is new. The refactoring command writes the rename to the refactor log, and the deployment then renames the column in place and keeps the data. The target platform decides which T-SQL features the build accepts. Turning off the block for data loss makes it worse, because the column would be dropped with its content. Comments aren't read by the build."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The table <code>dbo.__RefactorLog</code> in the database stores which refactorings were already applied. Don't delete it.</li><li>Commit the <code>.refactorlog</code> file together with the change, or the next deployment drops the column.</li><li>Read the deploy report in each pull request. Look at drops and at the alerts about data motion.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SQL Database Projects",
+        "Refactor log"
+      ]
+    },
+    {
+      "id": 31,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "The Same Twelve Status Codes",
+      "scenario": "A table with 12 status codes must have the same content in development, test and production. Codes are added or renamed from time to time. The schema is deployed from a SQL database project, also to new empty databases.",
+      "questionText": "How should the team manage the codes?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "In a pre-deployment script with one <code>INSERT</code> for each of the codes"
+        },
+        {
+          "letter": "B",
+          "text": "In a <code>CHECK</code> constraint that lists the codes that are allowed"
+        },
+        {
+          "letter": "C",
+          "text": "In a post-deployment script with a <code>MERGE</code> that can run again and again"
+        },
+        {
+          "letter": "D",
+          "text": "In a backup of the table that is restored after the first deployment"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The script runs with each deployment. When does the table exist, and what happens the second time?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A post-deployment script runs after the schema has been created, so the table exists in a new database too. A <code>MERGE</code> that adds, updates and removes rows can run again and again, and always ends with the same 12 codes. A pre-deployment script runs before the table is created, and plain inserts fail or make duplicates the next time. A backup isn't readable in source control. A check constraint limits values, but it doesn't fill a table."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A project can have one post-deployment script. Use <code>:r</code> to include one file per table.</li><li>The build doesn't check these scripts against the schema like the other files. Test them with a real deployment.</li><li>Keep data that users edit out of this script, or the next deployment overwrites their work.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Static data",
+        "Post-deployment scripts"
+      ]
+    },
+    {
+      "id": 32,
+      "categoryRef": "cat-operate",
+      "difficulty": "advanced",
+      "title": "Changed by Hand in Production",
+      "scenario": "Sometimes an administrator changes the schema in production by hand. The next deployment with SqlPackage then silently overwrites the change. The team wants the publish action to stop when the schema was changed since the last deployment.",
+      "questionText": "What should the pipeline do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Build the project before each publish, and use <code>TreatTSqlWarningsAsErrors</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Register the database at each publish, and use <code>BlockWhenDriftDetected</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Create a deploy report at each publish, and use <code>BlockOnPossibleDataLoss</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Extract the database after each publish, and use <code>DropObjectsNotInSource</code>"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "To notice a change, the tool needs to know how the schema looked after the last deployment."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "When the publish action registers the database as a data-tier application, the schema of that moment is stored. With <code>BlockWhenDriftDetected</code>, the next publish compares the current schema to this registration and stops when they differ. The block for data loss reacts to dangerous changes in the new version, not to drift. <code>DropObjectsNotInSource</code> would even remove what the administrator added. Warnings in the build concern the project, not the database."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The property for registration is <code>RegisterDataTierApplication</code>.</li><li>The action <code>DriftReport</code> lists what has changed in a registered database since the registration.</li><li>Bring a useful manual change back to the project with a schema comparison, and commit it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Schema drift",
+        "SqlPackage"
+      ]
+    },
+    {
+      "id": 33,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "It Builds, but the Totals Are Wrong",
+      "scenario": "A SQL database project is built for each pull request. A change to a procedure passed the build and the review, but calculated wrong totals in production. The team wants to find such errors before the merge.",
+      "questionText": "What should the pull request pipeline do as well?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Create a deploy report against the production database"
+        },
+        {
+          "letter": "B",
+          "text": "Ask for the approval of a second code owner of the procedure"
+        },
+        {
+          "letter": "C",
+          "text": "Deploy to a temporary database and run unit tests with known data"
+        },
+        {
+          "letter": "D",
+          "text": "Treat the warnings of the static code analysis as build errors"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A build checks names and syntax. What would check a result?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The build checks syntax and references, but it doesn't run the procedure. To find wrong totals, the pipeline has to deploy the project to a temporary database, call the procedure with known data in unit tests, and compare the results. Code analysis finds risky patterns, not wrong calculations. A deploy report shows what would change in the schema. More reviewers may see the error, but one review has already missed it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A SQL Server container in the pipeline is a cheap temporary database. It's deleted after the run.</li><li>Branch protection can require that the tests pass before the merge. Without this, people skip them.</li><li>Give the pipeline a federated identity instead of a password for each database that it reaches in Azure.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Testing",
+        "Pull requests"
+      ]
+    },
+    {
+      "id": 34,
+      "categoryRef": "cat-operate",
+      "difficulty": "advanced",
+      "title": "The Cache That Never Answers",
+      "scenario": "Data API builder forwards the claims of each user to Azure SQL Database with <code>set-session-context</code>, because the database uses Row-Level Security. A developer turns on caching globally and for the entity <code>Products</code>, with 60 seconds. Each request still reaches the database.",
+      "questionText": "What is the reason?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Session context turns off response caching for this data source"
+        },
+        {
+          "letter": "B",
+          "text": "The entity needs a distributed cache in Redis for caching"
+        },
+        {
+          "letter": "C",
+          "text": "The time to live is limited to 5 seconds for each entity"
+        },
+        {
+          "letter": "D",
+          "text": "Response caching works just in the host mode for development"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Would it be safe to give one user's cached rows to the next user?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With session context, the same request can return different rows for each user, so Data API builder turns off response caching for this data source. The settings for the entity then have no effect. A cache in memory works without Redis, which is an additional second level. Five seconds is the default, not a limit. Caching doesn't depend on the host mode."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For data that is the same for all users, a second configuration without session context can use the cache.</li><li>A database policy in Data API builder is an alternative. It adds a filter to the query instead of using rules in the database.</li><li>Index the column of the predicate, because the filter now runs with each request.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Data API builder",
+        "Caching"
+      ]
+    },
+    {
+      "id": 35,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Books, Authors and a Join Table",
+      "scenario": "Data API builder publishes the entities <code>Book</code> and <code>Author</code>. A book can have several authors, and an author several books. The table <code>dbo.books_authors</code> connects them. A GraphQL query should return each book with its authors.",
+      "questionText": "What should the developer configure for <code>Book</code>?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A relationship to <code>Author</code> with cardinality <code>one</code> and <code>source.fields</code>"
+        },
+        {
+          "letter": "B",
+          "text": "A field with the alias <code>authors</code> that points to the key of <code>Author</code>"
+        },
+        {
+          "letter": "C",
+          "text": "A stored procedure entity that returns books and authors as one text"
+        },
+        {
+          "letter": "D",
+          "text": "A relationship to <code>Author</code> with cardinality <code>many</code> and <code>linking.object</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two entities are connected through a third table. The configuration has a property for it."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "This is a many-to-many connection, so <code>Book</code> needs a relationship to <code>Author</code> with cardinality <code>many</code>. The property <code>linking.object</code> names the join table <code>dbo.books_authors</code>, with its fields for both sides. Cardinality <code>one</code> returns a single author per book. A stored procedure returns rows, but gives no nested objects to choose fields from. An alias just gives a column another name."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Relationships serve GraphQL. A REST call to an entity doesn't return the related entity with it.</li><li>If <code>Author</code> should show its books, configure the relationship there too.</li><li>Nested queries can become expensive. <code>depth-limit</code> in the GraphQL settings restricts how deep they go.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GraphQL relationships",
+        "Data API builder"
+      ]
+    },
+    {
+      "id": 36,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "A Stream Without the Old Orders",
+      "scenario": "A team turns on change event streaming (preview) for the table <code>Orders</code> in Azure SQL Database and sends the events to Azure Event Hubs. New orders and changes arrive. The two million orders from before are missing in the target system.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Turn on change data capture for the table as well, because it sends the existing rows"
+        },
+        {
+          "letter": "B",
+          "text": "Load the existing orders with a separate job, because the stream carries just new changes"
+        },
+        {
+          "letter": "C",
+          "text": "Wait until the stream has worked through the older part of the transaction log"
+        },
+        {
+          "letter": "D",
+          "text": "Raise the retention of the event hub, because the older events have already expired"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "When does the stream begin to look at the table?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The stream sends only changes made after it was configured, and there is no first copy of the table. So the team has to load the existing orders in a separate job. Change data capture also records just changes, and it can't be used in the same database together with event streaming. Older parts of the log aren't read. No events for the old orders were ever created, so a longer retention can't help."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Delivery is \"at least once\". The consumer must handle an event that arrives twice.</li><li>When Event Hubs can't be reached, the transaction log can't be truncated and grows. Set an alert for this.</li><li>Row-Level Security and data masks don't apply to the stream. Protect the event hub like the table.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Change event streaming",
+        "Event Hubs"
+      ]
+    },
+    {
+      "id": 37,
+      "categoryRef": "cat-operate",
+      "difficulty": "advanced",
+      "title": "Prices Between Two Polls",
+      "scenario": "An Azure function with the SQL trigger reacts to changes in <code>Prices</code>. Auditors now need each intermediate price. When a price changes three times within a second, the function gets one item with the last value.",
+      "questionText": "What should the team use for the auditors?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Change Tracking, read by an own job with a retention of several days"
+        },
+        {
+          "letter": "B",
+          "text": "Change data capture, which records each change from the transaction log"
+        },
+        {
+          "letter": "C",
+          "text": "The same trigger, with <code>MaxBatchSize</code> set to 1 and a shorter polling interval"
+        },
+        {
+          "letter": "D",
+          "text": "The same trigger, with more instances of the function app running in parallel"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The trigger is built on a feature that knows which rows changed, but not each value."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Change data capture reads each change from the transaction log and records it, so all three prices are stored. The SQL trigger for functions is built on Change Tracking, and puts several changes of a row between two polls into one item. Smaller batches and shorter intervals make lost values less frequent, but don't rule them out. More instances share the work, they don't see more. Reading Change Tracking yourself has the same limit: it says that a row changed, not each value."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The trigger is still a good choice when just the current state matters, for example to refresh a search index.</li><li>Change data capture keeps rows for three days by default. Copy them for the auditors before the cleanup.</li><li>A system-versioned temporal table is another way to keep each version, inside of the database.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Change data capture",
+        "Azure Functions"
+      ]
+    },
+    {
+      "id": 38,
+      "categoryRef": "cat-ai",
+      "difficulty": "intermediate",
+      "title": "A Vector With 3,072 Dimensions",
+      "scenario": "A team stores embeddings with 3,072 dimensions in Azure SQL Database. The statement with a column of type <code>vector(3072)</code> fails. Tests showed that the team needs the full number of dimensions, and that a small loss of precision per number is acceptable.",
+      "questionText": "Which column type should the team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>varbinary(max)</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>varchar(max)</code>"
+        },
+        {
+          "letter": "C",
+          "text": "<code>vector(3072, float16)</code>"
+        },
+        {
+          "letter": "D",
+          "text": "<code>vector(3072, float64)</code>"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Fewer bytes for each number leave room for more numbers."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With the base type <code>float16</code>, each number takes 2 bytes instead of 4, and a vector can have up to 3,996 dimensions. The default type <code>float32</code> ends at 1,998, so 3,072 dimensions don't fit. A <code>float64</code> base type doesn't exist for vectors, and it would need more space. Binary or text columns can store the data, but not serve vector functions and vector indexes directly."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In SQL Server 2025, <code>float16</code> is in preview and needs the setting <code>PREVIEW_FEATURES</code>. In Azure SQL, it's generally available.</li><li>Some models can return shorter embeddings with the parameter <code>dimensions</code>. Test how much quality this costs.</li><li>A vector column can't have a default or a check constraint, and Always Encrypted doesn't support it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Vector data type",
+        "Dimensions"
+      ]
+    },
+    {
+      "id": 39,
+      "categoryRef": "cat-ai",
+      "difficulty": "intermediate",
+      "title": "Exact Results Are Required",
+      "scenario": "A legal department searches 12,000 contract sections by meaning. For each search, it has to be certain that the ten nearest sections are really the nearest. A response within a second is fast enough.",
+      "questionText": "How should the search work?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Create a DiskANN index and use <code>TOP (10) WITH APPROXIMATE</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Compare vectors with <code>=</code> after <code>VECTOR_NORMALIZE</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Create a full-text index and use <code>FREETEXTTABLE</code> with ten rows"
+        },
+        {
+          "letter": "D",
+          "text": "Sort by <code>VECTOR_DISTANCE</code> over the rows and take the first ten"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "An index makes a trade. Is it needed for this amount of data?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Sorting by <code>VECTOR_DISTANCE</code> compares the query with each of the rows, so the first ten are exactly the nearest. For 12,000 vectors, this is fast enough. A DiskANN index is approximate: it saves work on large tables and may miss a near row. Full-text search looks for words, not for meaning. Vectors can't be compared with <code>=</code>, and two texts rarely have the same vector."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Exact search is called KNN, approximate search ANN. Microsoft's advice depends on the number of vectors that are left after the filter.</li><li>A normal index on a filter column, such as the client, reduces how many distances are calculated.</li><li>To measure recall, compare the approximate results with the exact ones for a set of real questions.</li></ul>"
+        }
+      ],
+      "tags": [
+        "KNN and ANN",
+        "VECTOR_DISTANCE"
+      ]
+    },
+    {
+      "id": 40,
+      "categoryRef": "cat-ai",
+      "difficulty": "intermediate",
+      "title": "Error 42274 After the Rebuild",
+      "scenario": "A team in Azure SQL Database drops an old vector index and creates it again. Since then, a query with <code>VECTOR_SEARCH(..., METRIC = 'cosine', TOP_N = 10)</code> fails with error 42274.",
+      "questionText": "How should the developer change the query?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Remove <code>TOP_N</code> and write <code>SELECT TOP (10) WITH APPROXIMATE</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Keep <code>TOP_N</code> and set <code>PREVIEW_FEATURES</code> to <code>ON</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Keep <code>TOP_N</code> and set <code>ALLOW_STALE_VECTOR_INDEX</code> to <code>ON</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Remove <code>METRIC</code>, which the new index already contains"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The new index has a newer version, and with it the number of rows has moved to another place."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The new index has the latest version, which doesn't support <code>TOP_N</code> inside of the function. The number of rows now belongs in <code>SELECT TOP (10) WITH APPROXIMATE</code>, together with <code>ORDER BY</code> on the distance. The option for stale indexes allowed changes to tables with an older index. In Azure SQL Database, vector indexes are generally available and need no preview setting. The metric is still a required argument."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The latest version applies the <code>WHERE</code> clause during the search. Older ones filtered afterwards and could return too few rows.</li><li>Tables with the latest index can be changed as usual. Tables with an older index were read-only by default.</li><li>In SQL Server 2025, vector indexes and <code>VECTOR_SEARCH</code> are still in preview and need <code>PREVIEW_FEATURES</code>.</li></ul>"
+        }
+      ],
+      "tags": [
+        "VECTOR_SEARCH",
+        "Vector index"
+      ]
+    },
+    {
+      "id": 41,
+      "categoryRef": "cat-ai",
+      "difficulty": "advanced",
+      "title": "An Index That Isn't Used",
+      "scenario": "A table with five million rows has a vector index with <code>METRIC = 'cosine'</code>. A query calls <code>VECTOR_SEARCH</code> with <code>METRIC = 'euclidean'</code> and <code>TOP (10) WITH APPROXIMATE</code>. It returns rows and a warning, but needs very long.",
+      "questionText": "What is the reason?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The metric differs from the index, so the engine calculates each distance exactly"
+        },
+        {
+          "letter": "B",
+          "text": "The index was built for fewer rows, so the engine rebuilds it during the query"
+        },
+        {
+          "letter": "C",
+          "text": "The index is out of date after the last changes, so the engine reads the row versions"
+        },
+        {
+          "letter": "D",
+          "text": "The euclidean metric needs normalized vectors, so the engine normalizes each row"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare the two statements word by word."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An approximate index can be used only when it was built with the same metric on the same column. Here the metric differs, so the engine gives a warning and calculates the exact distance to each of the five million rows. An index isn't rebuilt by a query. The euclidean distance works with vectors of any length. Changes to the table are maintained in the index, and they don't lead to a scan of all rows."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Use the metric that the documentation of the embedding model recommends, and the same one everywhere.</li><li>For normalized vectors, cosine and euclidean distance give the same order of results.</li><li>The hint <code>FORCE_ANN_ONLY</code> lets the query fail when no fitting index is there. This is useful in tests.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Distance metrics",
+        "Vector index"
+      ]
+    },
+    {
+      "id": 42,
+      "categoryRef": "cat-ai",
+      "difficulty": "advanced",
+      "title": "Two Lists, Two Scales",
+      "scenario": "A search for spare parts runs a full-text query and a vector query. The developer adds the full-text rank and the vector distance to one score and sorts by it. The results are poor: the full-text rank goes up to 1,000, while the distance is between 0 and 2, and there a small value is good.",
+      "questionText": "How should the two lists be combined?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "With a cosine distance that is multiplied by 1,000 before the two are added"
+        },
+        {
+          "letter": "B",
+          "text": "With reciprocal rank fusion, which adds up 1 / (k + position) from each list"
+        },
+        {
+          "letter": "C",
+          "text": "With the higher of the two values for each part, sorted in descending order"
+        },
+        {
+          "letter": "D",
+          "text": "With the full-text list first, followed by the parts found just by the vector query"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The values can't be compared. What can be compared in two sorted lists?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Reciprocal rank fusion ignores the values and uses just the position in each list. It adds up 1 / (k + position) for each part, so a part that is near the top in both lists wins. The higher of two values is still a comparison of different scales. One list after the other puts a weak full-text match before the best vector match. Multiplying the distance makes the numbers similar in size, but the two still point in opposite directions."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In T-SQL, use <code>ROW_NUMBER</code> or <code>RANK</code> for each list, and join them with <code>FULL OUTER JOIN</code>.</li><li>A common value for k is 60. A larger value makes the difference between the top positions smaller.</li><li>Hybrid search helps with part numbers and names, which embeddings alone often miss.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Hybrid search",
+        "Reciprocal rank fusion"
+      ]
+    },
+    {
+      "id": 43,
+      "categoryRef": "cat-ai",
+      "difficulty": "intermediate",
+      "title": "Inserts Wait for the Model",
+      "scenario": "A trigger on <code>Products</code> calls an embedding model for each new or changed description. Since then, inserts take seconds, and they fail when the model endpoint can't be reached. It's fine when an embedding is a minute late.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Create the embeddings in an <code>INSTEAD OF</code> trigger, before the row is written"
+        },
+        {
+          "letter": "B",
+          "text": "Create the embeddings in a computed column that calls the model at each read"
+        },
+        {
+          "letter": "C",
+          "text": "Create the embeddings in the same trigger, with a higher retry count for the call"
+        },
+        {
+          "letter": "D",
+          "text": "Create the embeddings after the commit, in an Azure function with a SQL trigger"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The insert shouldn't depend on another system. When may the slow work happen?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The embeddings may be a minute late, so they can be created after the commit. An Azure function with a SQL trigger notices the changed rows, calls the model and writes the vectors, and the insert no longer waits for the model. More retries make the insert even slower. A call of the model at each read would be slow and expensive. An <code>INSTEAD OF</code> trigger also runs inside of the insert."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Keep the vectors in a table of their own. Otherwise the function's update of <code>Products</code> triggers the function again.</li><li>Store a hash of the text. When it hasn't changed, no new embedding is needed.</li><li>After five failures, the trigger ignores a row. Look for products without a current embedding from time to time.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Embedding maintenance",
+        "Azure Functions"
+      ]
+    },
+    {
+      "id": 44,
+      "categoryRef": "cat-ai",
+      "difficulty": "intermediate",
+      "title": "Sentences Cut in Two",
+      "scenario": "A developer splits manuals with <code>AI_GENERATE_CHUNKS</code>, with <code>CHUNK_TYPE = FIXED</code> and <code>CHUNK_SIZE = 1000</code>. Answers are often incomplete, because an important sentence begins in one chunk and ends in the next.",
+      "questionText": "Which change addresses this directly?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set <code>CHUNK_TYPE = SENTENCE</code>, so that a chunk ends after a full sentence"
+        },
+        {
+          "letter": "B",
+          "text": "Set <code>CHUNK_SIZE = 300</code>, so that a chunk holds fewer sentences than it did before"
+        },
+        {
+          "letter": "C",
+          "text": "Add <code>OVERLAP = 15</code>, so that a chunk repeats the end of the one before"
+        },
+        {
+          "letter": "D",
+          "text": "Add <code>ENABLE_CHUNK_SET_ID = 1</code>, so that the chunks of a manual are joined"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Neighboring chunks should have something in common."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With <code>OVERLAP = 15</code>, a chunk repeats the last 15 percent of the text before it, so a sentence at the border is complete in at least one chunk. Smaller chunks have more borders and cut more sentences. The chunk set ID is a number that shows which chunks belong to the same source, and it changes no text. <code>FIXED</code> is the only type that the function accepts."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li><code>CHUNK_SIZE</code> counts characters, not tokens. Check that a chunk fits the token limit of the model.</li><li>The overlap is a whole number from 0 to 50, in percent of the chunk size. More overlap means more vectors to store.</li><li>The function needs compatibility level 170. It also returns the order and the position of each chunk.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Chunking",
+        "AI_GENERATE_CHUNKS"
+      ]
+    },
+    {
+      "id": 45,
+      "categoryRef": "cat-ai",
+      "difficulty": "basic",
+      "title": "What Belongs in the Embedding?",
+      "scenario": "A shop wants to find products by meaning, for example \"something warm for a rainy hike\". The table has the columns name, description, material, price, stock and last change. Price and stock change several times a day.",
+      "questionText": "What should the team turn into embeddings?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Just the name, while the other columns are added to the prompt for each search"
+        },
+        {
+          "letter": "B",
+          "text": "Name, description and material, while price and stock stay normal columns for filters"
+        },
+        {
+          "letter": "C",
+          "text": "All columns as one JSON text, so that the model knows as much as possible of a product"
+        },
+        {
+          "letter": "D",
+          "text": "Price and stock, while name and description are searched with a full-text index"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which columns carry meaning, and which ones are facts that change often?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Name, description and material say what a product is and what it's good for, and this is what an embedding can represent. Price and stock are exact values that change often: as normal columns, they work as filters and stay current. With all columns in the text, each change of the stock needs a new embedding, and the numbers blur the meaning. An embedding of just the name misses the rain and the warmth in the description."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Join the columns with short labels, such as \"Material: wool\", so that the model understands the parts.</li><li>Use the same way to build the text for all rows. When you change it, create all embeddings again.</li><li>The search then combines <code>VECTOR_SEARCH</code> with a condition such as <code>Stock &gt; 0</code>.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Embeddings",
+        "Column choice"
+      ]
+    },
+    {
+      "id": 46,
+      "categoryRef": "cat-ai",
+      "difficulty": "intermediate",
+      "title": "Permission to Use the Model",
+      "scenario": "An administrator has created the external model <code>EmbedModel</code> in a SQL Server 2025 database. An application role can read the tables and may use the credential of the model. Its calls of <code>AI_GENERATE_EMBEDDINGS</code> with this model are still refused.",
+      "questionText": "Which permission should the administrator grant?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "<code>EXECUTE</code> on the external model <code>EmbedModel</code>"
+        },
+        {
+          "letter": "B",
+          "text": "<code>ALTER ANY EXTERNAL MODEL</code> in the database"
+        },
+        {
+          "letter": "C",
+          "text": "<code>CONTROL</code> on the database for the role"
+        },
+        {
+          "letter": "D",
+          "text": "<code>CREATE EXTERNAL MODEL</code> in the database"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The role should use the model, not manage it."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "To use a model in an AI function, a principal needs <code>EXECUTE</code> on that external model, for example with <code>GRANT EXECUTE ON EXTERNAL MODEL::EmbedModel</code>. This gives the right to use this one model and nothing else. The permissions to create or alter external models are for people who manage them. <code>CONTROL</code> on the database includes far more than the application needs."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>On SQL Server, the setting <code>external rest endpoint enabled</code> must also be turned on with <code>sp_configure</code>.</li><li>With a managed identity in the credential, no API key is stored. SQL Server 2025 needs a connection to Azure Arc for this.</li><li>An external model has the type <code>EMBEDDINGS</code>. For a chat model, call its endpoint with <code>sp_invoke_external_rest_endpoint</code>.</li></ul>"
+        }
+      ],
+      "tags": [
+        "External models",
+        "Permissions"
+      ]
+    },
+    {
+      "id": 47,
+      "categoryRef": "cat-ai",
+      "difficulty": "intermediate",
+      "title": "Half Old, Half New",
+      "scenario": "A team changes its external model from one embedding model to a newer one with the same number of dimensions. New texts and all queries use the new model. The old rows keep their vectors. The search now returns strange results, without any error.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Cast the old vectors to a column of type <code>float16</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Convert the old vectors with <code>VECTOR_NORMALIZE</code>"
+        },
+        {
+          "letter": "C",
+          "text": "Create the vectors of the old rows again with the new model"
+        },
+        {
+          "letter": "D",
+          "text": "Rebuild the vector index with a different distance metric"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two models can produce lists of the same length. Do the numbers mean the same?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Each embedding model has its own space, and vectors of different models can't be compared, even with the same number of dimensions. So the old rows need vectors from the new model. The engine sees no error, because the types fit. Another metric, a normalized length or another number type changes how the numbers are measured or stored, but not which model created them."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Fill a second vector column in the background, and switch the queries when it's complete. This avoids a time with mixed results.</li><li>Store the name and version of the model next to each vector. Then old rows are easy to find.</li><li>Compare the search quality before the switch, with the same set of questions for both models.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Embedding models",
+        "Migration"
+      ]
+    },
+    {
+      "id": 48,
+      "categoryRef": "cat-ai",
+      "difficulty": "advanced",
+      "title": "Long Answers Come Back Empty",
+      "scenario": "A procedure calls a chat model with <code>sp_invoke_external_rest_endpoint</code> and reads the answer with <code>JSON_VALUE(@response, '$.result.choices[0].message.content')</code>. Short answers arrive. For answers of more than 4,000 characters, the result is <code>NULL</code>.",
+      "questionText": "How should the developer read the answer?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "With <code>JSON_VALUE</code> and <code>CAST</code> of its result to <code>nvarchar(max)</code>"
+        },
+        {
+          "letter": "B",
+          "text": "With <code>JSON_QUERY</code> and the same path, because the answer is a long text"
+        },
+        {
+          "letter": "C",
+          "text": "With <code>JSON_VALUE</code> and the path <code>'$.choices[0].message.content'</code>"
+        },
+        {
+          "letter": "D",
+          "text": "With <code>OPENJSON</code> and a column of type <code>nvarchar(max)</code> in its <code>WITH</code> clause"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The path is right, because short answers arrive. What does the function return at most?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Used like this, <code>JSON_VALUE</code> returns at most 4,000 characters, and in the default lax mode a longer text becomes <code>NULL</code>. <code>OPENJSON</code> with a column of type <code>nvarchar(max)</code> in the <code>WITH</code> clause returns the whole answer. The path without <code>$.result</code> is wrong, because the procedure puts the body of the answer there. <code>JSON_QUERY</code> returns objects and arrays, and the answer is a string. A cast afterwards comes too late, since the value is already <code>NULL</code>."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If the response is stored as type <code>json</code>, SQL Server 2025 also accepts <code>RETURNING nvarchar(max)</code> in <code>JSON_VALUE</code>. In strict mode, a text that is too long raises an error.</li><li>Read <code>finish_reason</code> too. The value <code>length</code> means that the model stopped at the token limit.</li><li>With structured output, the content is a JSON text itself, and a second <code>OPENJSON</code> can turn it into columns.</li></ul>"
+        }
+      ],
+      "tags": [
+        "OPENJSON",
+        "Model responses"
+      ]
+    },
+    {
+      "id": 49,
+      "categoryRef": "cat-ai",
+      "difficulty": "intermediate",
+      "title": "One Quotation Mark Breaks the Request",
+      "scenario": "A procedure builds the request for a chat model by joining strings: the JSON text, then the customer's question, then the closing brackets. It works until a question contains a quotation mark. Then the endpoint answers that the body isn't valid JSON.",
+      "questionText": "What is the best way to build the request?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Build it with <code>JSON_OBJECT</code> and <code>JSON_ARRAY</code>, and pass the question as a value"
+        },
+        {
+          "letter": "B",
+          "text": "Put the question into the <code>@headers</code> parameter, and leave the JSON text without it"
+        },
+        {
+          "letter": "C",
+          "text": "Check the finished text with <code>ISJSON</code>, and send it again if the result is 0"
+        },
+        {
+          "letter": "D",
+          "text": "Remove the quotation marks from the question with <code>REPLACE</code>, and then join the strings"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Some functions take care of special characters by themselves."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "<code>JSON_OBJECT</code> and <code>JSON_ARRAY</code> build valid JSON and escape special characters in each value, so the question can contain anything. Removing quotation marks changes what the customer wrote, and backslashes and line breaks still cause errors. Headers aren't part of the message that the model reads. <code>ISJSON</code> finds the broken text but doesn't repair it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>To add rows from tables as context, use <code>FOR JSON PATH</code> or <code>JSON_ARRAYAGG</code>. Send just the columns that the answer needs.</li><li>Valid JSON doesn't protect against instructions in the question. Keep your rules in the system message and limit what the answer can trigger.</li><li>The payload can have up to 100 MB, but the model's context window is the limit that you reach first.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Prompt construction",
+        "JSON functions"
+      ]
+    },
+    {
+      "id": 50,
+      "categoryRef": "cat-ai",
+      "difficulty": "advanced",
+      "title": "Success Without an Answer",
+      "scenario": "A procedure calls a model with <code>EXECUTE sp_invoke_external_rest_endpoint</code> inside of <code>TRY ... CATCH</code>. In busy hours, the endpoint answers with status 429, too many requests. The <code>CATCH</code> block doesn't run, and the application stores empty answers.",
+      "questionText": "How should the developer handle this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set <code>XACT_ABORT</code> to <code>ON</code>, so that a status such as 429 leads to the <code>CATCH</code> block"
+        },
+        {
+          "letter": "B",
+          "text": "Check <code>@@ROWCOUNT</code> after the call, and repeat the call when the value is 0"
+        },
+        {
+          "letter": "C",
+          "text": "Check the return value of the procedure, and set <code>@retry_count</code> for short overloads"
+        },
+        {
+          "letter": "D",
+          "text": "Raise <code>@timeout</code> to the maximum, so that the procedure waits until the limit is over"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The call itself worked. Where does the procedure report what the endpoint said?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "For a status such as 429, the procedure raises no error but reports the HTTP code as its return value, so the caller has to check it: 0 means success. With <code>@retry_count</code>, the procedure repeats the call by itself after short overloads, that is, after statuses such as 429 or 503. A longer timeout doesn't help, because the endpoint answers at once. <code>XACT_ABORT</code> reacts to errors, and there is none. The number of rows says nothing about the call."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>By default, there are no retries, and the timeout is 30 seconds. With retries, the timeout covers all attempts together.</li><li>The status and the headers are also in <code>@response</code>, under <code>$.response</code>.</li><li>Don't keep a transaction open during the call. Its locks would last as long as the model needs.</li></ul>"
+        }
+      ],
+      "tags": [
+        "sp_invoke_external_rest_endpoint",
+        "Error handling"
+      ]
+    }
+  ]
+}

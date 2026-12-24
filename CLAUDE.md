@@ -23,7 +23,7 @@ No build step — pure static site. Tests use vitest + jsdom (configured in `vit
 | Provider | Prefix pattern | Landing page | Data dir |
 |----------|---------------|--------------|----------|
 | Azure | `az-*`, `dp-*`, `ai-*`, `sc-*` | `azure.html` | `data/azure/` |
-| AWS | `clf-*`, `saa-*`, `dva-*`, `soa-*`, `dea-*`, `mla-*`, `aif-*`, `aip-*`, `sap-*` | `aws.html` | `data/aws/` |
+| AWS | `clf-*`, `saa-*`, `dva-*`, `soa-*`, `dea-*`, `mla-*`, `aif-*`, `aip-*`, `aib-*`, `sap-*` | `aws.html` | `data/aws/` |
 | GCP | `gcp-*`, `cloud-data-engineer`, `gen-ai-leader`, `pro-ml-eng` | `gcp.html` | `data/gcp/` |
 | Anthropic | `cca-*`, `ccar-*`, `ccdv-*`, `ccao-*` | `anthropic.html` | `data/anthropic/` |
 | CompTIA | `sy0-*`, `cas-*`, `cv0-*`, `core*`, `pt0-*`, `cs0-*` | `comptia.html` | `data/comptia/` |

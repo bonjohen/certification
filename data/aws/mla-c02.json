@@ -1,0 +1,2426 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "examCode": "MLA-C02",
+    "examTitle": "AWS Certified Machine Learning Engineer - Associate",
+    "provider": "Amazon Web Services",
+    "description": "Practice for the AWS Certified Machine Learning Engineer - Associate exam (MLA-C02), written to the official exam guide: data preparation, development of ML and foundation models, deployment and orchestration, and operating, monitoring and securing ML and AI solutions, with Amazon SageMaker AI, Amazon Bedrock and AgentCore.",
+    "totalQuestions": 50,
+    "createdDate": "2026-12-24",
+    "lastModified": "2026-12-24T00:00:00Z",
+    "categories": {
+      "cat-data": "Data Preparation for ML and AI",
+      "cat-model": "ML Model and Foundation Model Development",
+      "cat-deploy": "Deployment and Orchestration of ML and AI Workflows",
+      "cat-operate": "Operating, Monitoring, and Securing ML and AI Solutions"
+    }
+  },
+  "glossary": {},
+  "questions": [
+    {
+      "id": 1,
+      "categoryRef": "cat-data",
+      "difficulty": "advanced",
+      "title": "The Backfill That Brought Back Old Values",
+      "scenario": "A feature group in Amazon SageMaker Feature Store has an online and an offline store. An engineer loads last year's records again to fill gaps in the history. The job sets the event time of each record to the current time. Since then, the live model gets last year's values from the online store.",
+      "questionText": "What should the engineer change in the load job?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set the event time to the moment when each value was valid"
+        },
+        {
+          "letter": "B",
+          "text": "Send the records in the order of their size, largest first"
+        },
+        {
+          "letter": "C",
+          "text": "Set the record identifier to a new random value for each row"
+        },
+        {
+          "letter": "D",
+          "text": "Raise the number of parallel calls, so that the load ends sooner"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How does the online store decide which of two records for the same customer is newer?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The online store keeps the record with the latest event time, so the event time has to be the moment when the value was valid. With the current time, last year's values look newer than the real ones and replace them. A random identifier would create customers that no one can look up. Neither the order nor the speed of the load changes which record counts as the latest."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The offline store keeps all records, so the old and the new values are both there for training.</li><li>A record that arrives late with an earlier event time doesn't overwrite a newer one in the online store. That makes backfills safe when the times are right.</li><li>After such a mistake, write the current values again with a later event time to repair the online store.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SageMaker Feature Store",
+        "Event time"
+      ]
+    },
+    {
+      "id": 2,
+      "categoryRef": "cat-data",
+      "difficulty": "advanced",
+      "title": "Great in Training, Poor in Production",
+      "scenario": "A model predicts whether a customer will cancel next month. For training, the team joins each past customer month with the newest feature values in the offline store. The scores are excellent in training and poor in production. One feature is the number of support calls, which rises sharply after a cancellation.",
+      "questionText": "How should the team build the training set?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Join each label with the values in the online store at the start of training"
+        },
+        {
+          "letter": "B",
+          "text": "Join each label with the newest values, and leave out customers who cancelled"
+        },
+        {
+          "letter": "C",
+          "text": "Join each label with the feature values known at that point in time"
+        },
+        {
+          "letter": "D",
+          "text": "Join each label with the average of the feature values over the whole history"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of these numbers did the company know on the day of the prediction?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The training set must contain just the feature values that were known at the point in time of each label. The newest values include calls made after the cancellation, so the model learns from the future, which is data leakage. An average over the whole history contains the same future calls. The online store holds the latest values too, and without the cancelled customers there is nothing left to learn."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The offline store in Amazon S3 keeps each record with its event time, so you can write this join in Amazon Athena or Spark.</li><li>A single feature that explains almost everything is a warning sign. Check when its value becomes known.</li><li>Add the usual delay of your pipelines to the cut-off. A value that arrives a day late isn't there in production either.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Data leakage",
+        "SageMaker Feature Store"
+      ]
+    },
+    {
+      "id": 3,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "A Large Archive, Few Searches",
+      "scenario": "A museum has 40 million embeddings of its documents. Staff run a few hundred searches a day, and an answer within a second is fast enough. Today the vectors are in a search cluster that runs day and night and costs more than the rest of the application.",
+      "questionText": "Which store fits these searches at the lowest cost?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Amazon Neptune"
+        },
+        {
+          "letter": "B",
+          "text": "Amazon S3 Vectors"
+        },
+        {
+          "letter": "C",
+          "text": "Amazon ElastiCache"
+        },
+        {
+          "letter": "D",
+          "text": "Amazon FSx for Lustre"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The searches are rare and can take a moment. Which store needs no running servers for that?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Amazon S3 Vectors stores and searches vectors without servers to run, and it suits workloads with infrequent queries that can take up to about a second. You pay for storage and requests, not for a cluster that waits. ElastiCache holds data in memory, which is fast and costly for 40 million vectors. Neptune is a graph database, and FSx for Lustre is a file system without vector search."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For many queries per second with low latency, OpenSearch is the better fit. You can export a snapshot of an S3 vector index to OpenSearch Serverless.</li><li>Amazon Bedrock Knowledge Bases can use an S3 vector index as its vector store.</li><li>Hierarchical chunking isn't recommended with an S3 vector bucket, because the metadata per vector is limited.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Vector stores",
+        "Amazon S3 Vectors",
+        "Cost"
+      ]
+    },
+    {
+      "id": 4,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "Forty Minutes Before the First Step",
+      "scenario": "A SageMaker training job reads 3 TB of data from Amazon S3 as a few hundred large files. It uses File mode. The GPU instances wait 40 minutes for the download before training starts. The training code reads the files from start to end, and the team doesn't want to run a file system or change the code.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Use a larger storage volume for the instances"
+        },
+        {
+          "letter": "B",
+          "text": "Use managed spot training for the job"
+        },
+        {
+          "letter": "C",
+          "text": "Use a second channel with the same files"
+        },
+        {
+          "letter": "D",
+          "text": "Use Fast File mode for the input channel"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Does the job need the whole data set on its disk before the first step?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Fast File mode streams the files from Amazon S3 while the training code reads them, so the job starts without the download. The code still sees normal files, and reading large files from start to end is where this mode works best. A larger volume holds more data but doesn't load it faster. A second channel doubles the download, and spot capacity lowers the price, not the wait."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Fast File mode accepts S3 prefixes, not manifest files.</li><li>Its start gets slower with very many files under the prefix. Pack small files into larger ones first.</li><li>Amazon FSx for Lustre is an alternative for high throughput and random reads. It needs a VPC and a file system that you pay for.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SageMaker training",
+        "Input modes"
+      ]
+    },
+    {
+      "id": 5,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "A Few Very Large Incomes",
+      "scenario": "A linear regression model predicts spending. The feature \"income\" is always positive. Most values lie between 20,000 and 90,000, but a few reach 30 million. These few pull the line away from everyone else. They are correct and should stay in the data.",
+      "questionText": "Which transformation helps most?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A log transformation of the income"
+        },
+        {
+          "letter": "B",
+          "text": "One-hot encoding of the income"
+        },
+        {
+          "letter": "C",
+          "text": "Target encoding of the income"
+        },
+        {
+          "letter": "D",
+          "text": "Min-max scaling of the income"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "You want to shrink the distance between large values more than between small ones."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A log transformation compresses large values much more than small ones, so the few huge incomes lose their pull. The order of the incomes stays the same and no row is lost. Min-max scaling keeps the shape: one value sits at 1 and nearly all others are squeezed together near 0. One-hot and target encoding are meant for categories, not for a continuous number."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For values that can be zero, use the logarithm of one plus the value.</li><li>Tree models such as XGBoost split on the order of values, so this transformation changes little for them.</li><li>Apply the same transformation at inference. A step that exists just in the training code is a common cause of bad predictions.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Feature engineering",
+        "Outliers"
+      ]
+    },
+    {
+      "id": 6,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "The Mean Knew the Test Data",
+      "scenario": "A team standardizes 60 features. It computes the mean and standard deviation of the whole data set, transforms it, and then splits it into training and test data. A reviewer says that the test score can't be trusted.",
+      "questionText": "How should the team change the preparation?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Compute the statistics on the test data, and apply them to both parts before training"
+        },
+        {
+          "letter": "B",
+          "text": "Compute the statistics on the whole set, split it, and repeat this with new random seeds"
+        },
+        {
+          "letter": "C",
+          "text": "Split first, compute the statistics on the training data, and apply them to both parts"
+        },
+        {
+          "letter": "D",
+          "text": "Split first, compute separate statistics for each part, and apply each to its own part"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which data may the preparation learn from?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The statistics have to come from the training data after the split, and are then applied to both parts unchanged. Otherwise the test data influences the preparation, and the score no longer shows how the model does on new data. Separate statistics give the same raw value two different meanings. New random seeds repeat the leak, and statistics from the test data make it worse."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Save the statistics with the model, so that inference uses the same numbers.</li><li>The same rule holds for filling gaps, for target encoding and for the selection of features.</li><li>In cross-validation, compute the statistics again inside each fold.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Feature scaling",
+        "Data leakage"
+      ]
+    },
+    {
+      "id": 7,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "Copies on Both Sides",
+      "scenario": "In a data set of machine readings, 1 percent of the rows are failures. An engineer copies the failure rows until both classes have the same size, and then splits the data at random into training and validation sets. Recall for failures is 99 percent in validation and 41 percent in production.",
+      "questionText": "What went wrong, and what fixes it?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The two classes have the same size now, so copy the failure rows more often and train the model again"
+        },
+        {
+          "letter": "B",
+          "text": "Copies of the same rows are in both sets, so split first and oversample the training set"
+        },
+        {
+          "letter": "C",
+          "text": "The validation set is too large, so move most of its rows into the training set"
+        },
+        {
+          "letter": "D",
+          "text": "The model is too simple for the data, so add layers and train it for longer"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Where do the copies of one failure end up after a random split?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Because the rows were copied before the split, copies of the same failure are in the training set and in the validation set, and the model just recognizes them. Split first, and then oversample the training set alone. More copies make the overlap larger. A smaller validation set or a larger model doesn't remove the rows that both sets share."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Leave the validation and test sets at the real class ratio, so that precision shows what production will see.</li><li>Class weights are an alternative without copies. In XGBoost, <code>scale_pos_weight</code> raises the weight of the rare class.</li><li>If several rows come from one machine, keep them in the same set. Otherwise the leak comes back in another form.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Class imbalance",
+        "Dataset splitting"
+      ]
+    },
+    {
+      "id": 8,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "Predicting Yesterday From Tomorrow",
+      "scenario": "A team forecasts daily sales for 200 stores with a regression model on three years of data. It assigns 20 percent of the days to the test set at random. The test error is small. In live use, the error is three times as large.",
+      "questionText": "How should the team split the data?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Train on random days and test on fewer random days"
+        },
+        {
+          "letter": "B",
+          "text": "Train on weekdays and test on weekends and holidays"
+        },
+        {
+          "letter": "C",
+          "text": "Train on large stores and test on the small ones"
+        },
+        {
+          "letter": "D",
+          "text": "Train on the earlier period and test on the latest one"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "In live use, what does the model know about the days around the one that it predicts?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A forecast is about the future, so the model should train on an earlier period and be tested on the latest one. With random days, the model has seen the days before and after each test day, which makes the test far too easy. A split by weekday or by store size tests something else than the future. Fewer random test days have the same fault."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Repeat the test with several cut-off dates. One period can be unusual by chance.</li><li>Features such as a moving average need the same care. They may use just the days before the forecast.</li><li>Leave a gap between the two periods if live data arrives with a delay.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Dataset splitting",
+        "Forecasting"
+      ]
+    },
+    {
+      "id": 9,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "Three Labelers, Three Opinions",
+      "scenario": "Three people label the tone of the same 5,000 customer emails as positive, neutral or negative. They agree on just 55 percent of them. Most of the differences are between neutral and negative. A classifier trained on these labels performs badly.",
+      "questionText": "What should the team do first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Define the borderline cases with examples, and label a sample again"
+        },
+        {
+          "letter": "B",
+          "text": "Collect 50,000 more emails, and label them with the same instructions"
+        },
+        {
+          "letter": "C",
+          "text": "Train a larger model, and let it work out the noise in the labels"
+        },
+        {
+          "letter": "D",
+          "text": "Take the label of the fastest person whenever the three differ"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "If people can't agree on what neutral means, what should a model learn?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Low agreement between people shows that the instructions leave the borderline cases open, so define them with examples and label a sample again to see if agreement rises. A model can't be more consistent than the labels that it learns from. More emails with the same instructions add more of the same noise. Speed says nothing about quality, and a larger model can also learn the errors."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Cohen's kappa and similar measures correct agreement for chance. With three classes, some agreement is luck.</li><li>Mix in emails with a known label, to find labelers who drift away from the rules.</li><li>SageMaker Ground Truth has been in maintenance since June 30, 2026. The guide still expects you to know how to label data, with whatever tool.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Labeling",
+        "Data quality"
+      ]
+    },
+    {
+      "id": 10,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "Two Answers to One Question",
+      "scenario": "A team wants to fine-tune a foundation model on 8,000 question and answer pairs from its help desk. A check finds that 900 questions appear several times, often with answers that contradict each other, because the return policy changed last year.",
+      "questionText": "What should the team do before fine-tuning?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Keep each version, and raise the number of training epochs"
+        },
+        {
+          "letter": "B",
+          "text": "Keep one current answer for each question, and remove the rest"
+        },
+        {
+          "letter": "C",
+          "text": "Keep each version, and let the model learn the most frequent answer"
+        },
+        {
+          "letter": "D",
+          "text": "Keep the longest answer for each question, whatever its date"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the model learn from two examples with the same input and opposite outputs?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Pairs that contradict each other teach the model that both answers are right, so keep one current answer for each question and remove the rest. The most frequent answer may well be the old policy, since it was used for longer. More epochs make the model remember the conflict better. The length of an answer doesn't show if it is still correct."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For fine-tuning, a small clean set usually beats a large one with errors.</li><li>Rules that change often belong in a retrieval system, not in the weights. Otherwise each change needs a new training run.</li><li>Also screen the pairs for personal data and unsafe content. A model can repeat what it was trained on.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Fine-tuning data",
+        "Data validation"
+      ]
+    },
+    {
+      "id": 11,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "Names in the Training Texts",
+      "scenario": "A company wants to fine-tune a model on 400,000 English support tickets in Amazon S3. The free text contains names, addresses and card numbers in no fixed position. Before training, these have to be replaced in a copy of the files, with little code of its own.",
+      "questionText": "What should the company use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An Amazon Macie job that finds sensitive data in the S3 bucket"
+        },
+        {
+          "letter": "B",
+          "text": "A column filter in AWS Lake Formation on the table of tickets"
+        },
+        {
+          "letter": "C",
+          "text": "An AWS KMS key that encrypts the tickets in the S3 bucket"
+        },
+        {
+          "letter": "D",
+          "text": "An asynchronous job in Amazon Comprehend that redacts personal data"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The task is to change the text in a copy, not to find it or to lock it."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An asynchronous job in Amazon Comprehend finds personal data in free text and writes a redacted copy, with each entity replaced. Names and addresses have no fixed pattern, so a trained model does better here than own rules. Macie reports which files contain sensitive data, but it doesn't change them. Encryption hides the whole file until the training job decrypts it, and a column filter can't remove a name from within a text."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Redaction works for English and Spanish texts, and just as a batch job. The real-time API returns the positions of the entities.</li><li>No detector finds everything. Check a random sample by hand before training.</li><li>If the model needs to see that a person was named, replace the name with a label such as NAME rather than deleting it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon Comprehend",
+        "Personal data"
+      ]
+    },
+    {
+      "id": 12,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "Entries Cut in Half",
+      "scenario": "A company prepares 3,000 FAQ entries of about 150 words each for Amazon Bedrock Knowledge Bases. They are all in one long file. With fixed-size chunks, many chunks contain the end of one entry and the start of the next, and the assistant mixes up the answers.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Store the entries in one file, and set the overlap to zero"
+        },
+        {
+          "letter": "B",
+          "text": "Store each entry as its own file, and set very small chunks"
+        },
+        {
+          "letter": "C",
+          "text": "Store each entry as its own file, and select no chunking"
+        },
+        {
+          "letter": "D",
+          "text": "Store the entries in one file, and double the chunk size"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The entries already have the right size. What still cuts them?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With no chunking, each file is treated as a single chunk, so when each entry is its own file, each chunk contains one complete entry. The entries are short and make sense alone, so there is no reason to cut them. Larger chunks put even more entries together. Without overlap, the borders still fall inside entries, and very small chunks cut a single entry into pieces."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Without chunking, citations can't show a page number. For FAQ entries this rarely matters.</li><li>Add a metadata file for each entry, for example with the product, so that a search can filter.</li><li>Semantic chunking finds borders by meaning, but it calls a model and costs extra.</li></ul>"
+        }
+      ],
+      "tags": [
+        "RAG",
+        "Chunking"
+      ]
+    },
+    {
+      "id": 13,
+      "categoryRef": "cat-data",
+      "difficulty": "basic",
+      "title": "Finding Photos With Words",
+      "scenario": "A shop has 500,000 product photos without descriptions. Customers should find them by typing something like \"red garden chair with a high back\". The team plans to use vector search.",
+      "questionText": "How should the team create the vectors?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "With an image classifier that gives each photo one of 50 labels"
+        },
+        {
+          "letter": "B",
+          "text": "With a text embedding model for the file names and the queries"
+        },
+        {
+          "letter": "C",
+          "text": "With an image model for the photos and a text model for the queries"
+        },
+        {
+          "letter": "D",
+          "text": "With one multimodal embedding model for the photos and the queries"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two vectors can be compared if they come from the same space."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A multimodal embedding model maps photos and text into the same vector space, so a query in words lands near the photos that show it. Vectors from two separate models have no common meaning, even when their length is the same. File names rarely describe what is in the picture. A list of 50 labels loses details such as the high back."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Use the same model and the same number of dimensions for the index and for the queries.</li><li>Fewer dimensions save storage and time, and usually cost some accuracy. Test this with real queries.</li><li>If you change the model later, you have to embed all photos again.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Embeddings",
+        "Multimodal"
+      ]
+    },
+    {
+      "id": 14,
+      "categoryRef": "cat-data",
+      "difficulty": "intermediate",
+      "title": "Good on Average",
+      "scenario": "A clinic trains a model on skin images. The overall accuracy is 93 percent. Just 4 percent of the images show dark skin, and a doctor suspects that the model is worse for these patients.",
+      "questionText": "What should the team do first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add rotated copies of all images, so that the training set becomes twice as large"
+        },
+        {
+          "letter": "B",
+          "text": "Measure the results for each skin type, and collect more images for the weak groups"
+        },
+        {
+          "letter": "C",
+          "text": "Remove the skin type from the data, so that the model can't treat the groups differently"
+        },
+        {
+          "letter": "D",
+          "text": "Shuffle the images again, and check if the overall accuracy stays above 90 percent"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which number would hide a failure that affects 4 percent of the images?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An average hides a small group, so measure the results for each skin type, and then collect more images where the model is weak. With 4 percent of the images, a group could fail badly and the overall accuracy would hardly move. Removing the label hides the problem, because the skin is still in the picture. Shuffling and copying all images keep the same proportions."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Compare the error that matters most, here the share of illnesses that were missed, for each group.</li><li>Each group needs enough test images. With ten images, the result is mostly chance.</li><li>SageMaker Clarify, which computes bias metrics, is closed to new customers since 2026. You can compute metrics per group with open-source tools.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Bias",
+        "Model evaluation"
+      ]
+    },
+    {
+      "id": 15,
+      "categoryRef": "cat-model",
+      "difficulty": "basic",
+      "title": "Forty Columns and One Yes or No",
+      "scenario": "A telecom company wants to predict which customers will leave. It has 300,000 labeled rows with 40 numeric and categorical columns. The model has to answer in a few milliseconds, train at low cost and show which columns matter.",
+      "questionText": "Which approach should the team try first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "XGBoost, a built-in algorithm of SageMaker AI"
+        },
+        {
+          "letter": "B",
+          "text": "K-means, a built-in algorithm of SageMaker AI"
+        },
+        {
+          "letter": "C",
+          "text": "A foundation model with the rows in the prompt"
+        },
+        {
+          "letter": "D",
+          "text": "A convolutional network trained from scratch"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look at the kind of data and at the labels."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "XGBoost is a strong first choice for labeled data in rows and columns: it trains quickly on CPUs, answers in milliseconds and reports the importance of each feature. It's a built-in algorithm of SageMaker AI, so no training code is needed. A foundation model would be slower and cost more for each prediction. A convolutional network is made for images, and K-means finds groups without using the labels."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Start with something simple, such as a logistic regression, as a baseline. It shows what the extra effort brings.</li><li>The importance of a feature shows its use in the model, not that it causes the result.</li><li>Most customers stay, so accuracy alone says little here. Look at precision and recall too.</li></ul>"
+        }
+      ],
+      "tags": [
+        "XGBoost",
+        "Algorithm selection"
+      ]
+    },
+    {
+      "id": 16,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "Product Names That No One Understands",
+      "scenario": "A company transcribes support calls with Amazon Transcribe. Normal speech comes out well. About 60 product names, such as \"Zyntrek\", are written differently in each call, so searches for them fail. The audio quality is good.",
+      "questionText": "What should the team do first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Turn on the redaction of personal data for the calls"
+        },
+        {
+          "letter": "B",
+          "text": "Send the calls to Amazon Comprehend for custom entities"
+        },
+        {
+          "letter": "C",
+          "text": "Create a custom vocabulary with the product names"
+        },
+        {
+          "letter": "D",
+          "text": "Train a new speech model in SageMaker AI on all calls"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The service hears the words, but it doesn't know how to write them."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A custom vocabulary tells Amazon Transcribe which product names to expect and how to write them. It's a list that takes minutes to create, so it's the right first step for 60 known words. Training an own speech model costs far more and gives up what already works. Redaction removes text, and Comprehend works on text that has already been transcribed wrongly."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In a vocabulary table, you can also set how a word sounds and how it should be displayed.</li><li>If the way of speaking is special, not just single words, a custom language model trained on texts of your field can help.</li><li>Test with calls that you have transcribed by hand, and compare the word error rate before and after.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon Transcribe",
+        "AI services"
+      ]
+    },
+    {
+      "id": 17,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "The Large Model Is Right but Too Slow",
+      "scenario": "A large model on Amazon Bedrock sorts complaints very well, but it's too slow and too expensive for the volume. A small model of the same provider is fast, but often wrong. The team has 5,000 real complaints without labels and no time to label them.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Use supervised fine-tuning of the small model on the raw complaints"
+        },
+        {
+          "letter": "B",
+          "text": "Use continued pre-training of the large model on the complaints"
+        },
+        {
+          "letter": "C",
+          "text": "Use model distillation, with the large model as the teacher"
+        },
+        {
+          "letter": "D",
+          "text": "Use provisioned throughput for the small model at peak times"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of the two models could write the missing labels?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "In model distillation, the large model is the teacher: Amazon Bedrock lets it answer your prompts and fine-tunes the small model on these answers. So prompts without labels are enough, and the result keeps the speed and price of the small model. Supervised fine-tuning needs the right answer for each complaint. More training makes the large model neither faster nor cheaper, and more throughput doesn't correct wrong answers."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Amazon Bedrock can add synthetic data, up to 15,000 pairs in total. You pay for the teacher's answers.</li><li>You can also use answers of the teacher from the model invocation logs, if the teacher is the same model.</li><li>The student copies the teacher's errors as well. Test it on complaints that people have labeled.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Model distillation",
+        "Amazon Bedrock"
+      ]
+    },
+    {
+      "id": 18,
+      "categoryRef": "cat-model",
+      "difficulty": "advanced",
+      "title": "It Forgot How to Summarize",
+      "scenario": "A team fine-tunes all weights of an open model on 20,000 legal questions. Afterwards it answers legal questions well. But it can no longer write simple summaries or follow a requested format, which the original model did without trouble. The team needs both.",
+      "questionText": "Which change addresses this best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Train all weights again at a higher learning rate, and use the legal questions alone"
+        },
+        {
+          "letter": "B",
+          "text": "Train LoRA adapters at a low learning rate, and mix in examples of general tasks"
+        },
+        {
+          "letter": "C",
+          "text": "Train all weights for more epochs, and stop when the legal score no longer rises"
+        },
+        {
+          "letter": "D",
+          "text": "Train a new tokenizer on the legal texts, and repeat the training of all weights"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The new knowledge has overwritten something. How can you change less, and remind the model of the rest?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The model shows catastrophic forgetting: training on one narrow task overwrote general skills. LoRA adapters leave the original weights as they are, a low learning rate keeps the changes small, and examples of general tasks remind the model of what it should still do. A higher rate or more epochs on legal questions alone push it further away. A new tokenizer no longer fits the embeddings that the model has learned."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Test the general tasks after each training run, not just the new one. Otherwise you notice the loss in production.</li><li>Adapters are small, and you can switch them off or load several of them for one base model.</li><li>If the model needs facts rather than a new behavior, retrieval avoids this risk.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Fine-tuning",
+        "LoRA",
+        "Catastrophic forgetting"
+      ]
+    },
+    {
+      "id": 19,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "Most Trials Are Hopeless",
+      "scenario": "A team tunes a neural network with automatic model tuning in SageMaker AI. Each training job runs for 50 epochs and reports the validation loss after each epoch. Most combinations are clearly bad after five epochs, but they still run to the end. The team wants to test many combinations in parallel at lower cost.",
+      "questionText": "Which tuning strategy fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Hyperband"
+        },
+        {
+          "letter": "B",
+          "text": "Bayesian optimization"
+        },
+        {
+          "letter": "C",
+          "text": "Grid search"
+        },
+        {
+          "letter": "D",
+          "text": "Random search"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which strategy decides during a job if it deserves more epochs?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Hyperband uses the results after each epoch to stop weak training jobs and give more epochs to the promising ones, and it runs many jobs in parallel. It needs an algorithm that reports a metric at each stage, as this one does. Random search and grid search choose the combinations without looking at how the jobs go. Bayesian optimization learns from finished jobs, so it works better one after another than with many at once."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Hyperband has its own early stopping. Set <code>TrainingJobEarlyStoppingType</code> to <code>OFF</code> when you use it.</li><li>With the other strategies, automatic early stopping can also end weak jobs.</li><li>Use a logarithmic scale for ranges such as 0.00001 to 0.1. Otherwise nearly all tests fall into the upper part.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Hyperparameter tuning",
+        "SageMaker AI"
+      ]
+    },
+    {
+      "id": 20,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "Too Large for One GPU",
+      "scenario": "A team wants to train a language model. The weights alone need more memory than one GPU has, even with a batch size of one and mixed precision. An instance with eight GPUs is available.",
+      "questionText": "Which approach makes the training possible?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Gradient accumulation, which adds up several small batches"
+        },
+        {
+          "letter": "B",
+          "text": "Early stopping, which ends the training after a few epochs"
+        },
+        {
+          "letter": "C",
+          "text": "Data parallelism, which puts a full copy on each GPU"
+        },
+        {
+          "letter": "D",
+          "text": "Model parallelism, which splits the model across the GPUs"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What exactly doesn't fit, the batch or the model?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Model parallelism splits the model across the GPUs, so that no single GPU has to hold all weights. With data parallelism, each GPU holds a full copy of the model, and this copy doesn't fit. Gradient accumulation lowers the memory for a batch, but the batch is already as small as it can be. Early stopping shortens the training and changes nothing about memory."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Sharded data parallelism is a mix: the GPUs share the weights, gradients and optimizer states and still work on different data.</li><li>If the model does fit on one GPU, data parallelism is simpler and usually faster.</li><li>GPUs that share a model exchange data all the time. Fast connections between them matter a lot.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Distributed training",
+        "GPU memory"
+      ]
+    },
+    {
+      "id": 21,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "The Loss Jumps Up and Down",
+      "scenario": "A training job for a neural network starts well. After 200 steps the loss swings up and down, grows, and becomes NaN. The data has been checked. Restarting the job with another random seed gives the same picture.",
+      "questionText": "What should the engineer try first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Lower the learning rate, and clip the gradients"
+        },
+        {
+          "letter": "B",
+          "text": "Raise the learning rate, and train for more epochs"
+        },
+        {
+          "letter": "C",
+          "text": "Lower the batch size to one, and keep the learning rate"
+        },
+        {
+          "letter": "D",
+          "text": "Add more layers, and remove the normalization"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The steps that the optimizer takes seem to jump over the target."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A loss that swings, grows and ends as NaN is typical of steps that are too large, so lower the learning rate first. Clipping the gradients also limits the size of a single step. A higher rate makes the jumps larger. A batch size of one makes the gradients noisier, and more layers without normalization make the training less stable."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A warm-up phase, in which the learning rate rises slowly, helps with large models.</li><li>A loss that falls very slowly and stays high points the other way: the rate may be too small.</li><li>Log the size of the gradients. SageMaker Debugger, which did this, is in maintenance, but MLflow or your own code can do it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Convergence",
+        "Learning rate"
+      ]
+    },
+    {
+      "id": 22,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "99.8 Percent and Useless",
+      "scenario": "Of 1 million payments, 2,000 are fraud. A model that never reports fraud reaches 99.8 percent accuracy. The bank wants to compare several models across all thresholds, with a focus on how well they find the few fraud cases without too many false alarms.",
+      "questionText": "Which metric should the bank use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The specificity at a threshold of 0.5"
+        },
+        {
+          "letter": "B",
+          "text": "The mean absolute error of the scores"
+        },
+        {
+          "letter": "C",
+          "text": "The accuracy at a threshold of 0.5"
+        },
+        {
+          "letter": "D",
+          "text": "The area under the precision-recall curve"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look for a measure in which the many normal payments can't hide the result."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Precision shows how many alarms are real, and recall shows how many fraud cases are found. The area under the precision-recall curve combines both across all thresholds, and the 998,000 normal payments don't flatter it. Accuracy and specificity are high when a model just says no, and both look at one threshold. The mean absolute error is a measure for predicted numbers, and it's tiny here for a model that finds nothing."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The ROC curve can look good with rare classes, because the false alarm rate is divided by a huge number of normal cases.</li><li>A useless model reaches an area of about 0.002 here, the share of fraud. Compare with that, not with 0.5.</li><li>For live use, choose the threshold from the cost of a missed fraud and of a false alarm.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Evaluation metrics",
+        "Class imbalance"
+      ]
+    },
+    {
+      "id": 23,
+      "categoryRef": "cat-model",
+      "difficulty": "basic",
+      "title": "Which Run Was the Good One?",
+      "scenario": "Four data scientists train models in SageMaker AI and keep notes in a spreadsheet. Three weeks later, no one can repeat the best result: the parameters are incomplete, and the data version is unknown. The team wants to record and compare runs in one place.",
+      "questionText": "What should the team set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Amazon CloudWatch, with an alarm on the validation loss and the duration of each training job"
+        },
+        {
+          "letter": "B",
+          "text": "MLflow on SageMaker AI, with parameters, metrics, artifacts and data version for each run"
+        },
+        {
+          "letter": "C",
+          "text": "AWS CloudTrail, with an event for each training job and a trail that keeps it for a year"
+        },
+        {
+          "letter": "D",
+          "text": "Amazon ECR, with a new image tag for each training job that a data scientist starts by hand"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The team needs a tool made to log and compare experiments."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "MLflow on SageMaker AI records the parameters, metrics and artifacts of each run in one place, where the team can compare them. With the version of the data and the code logged as well, a run can be repeated. CloudWatch shows how a job went, but not which data and settings produced it. Image tags cover just the code environment, and CloudTrail records who called an API, not how good a model was."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Set and log the random seeds. Even then, GPU computations can differ slightly.</li><li>Models in the MLflow registry can be registered automatically in SageMaker Model Registry, for approval and deployment.</li><li>MLflow can also trace generative AI applications, with the inputs and outputs of each step.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MLflow",
+        "Experiment tracking"
+      ]
+    },
+    {
+      "id": 24,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "Real Traffic, No Risk",
+      "scenario": "A team has a new version of a pricing model on a real-time endpoint in SageMaker AI. It wants to see latency and answers under the full live traffic for a week. During this time, no customer may see an answer of the new version.",
+      "questionText": "What should the team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A batch transform job on the requests of the previous week"
+        },
+        {
+          "letter": "B",
+          "text": "A canary deployment that starts with 10 percent of the traffic"
+        },
+        {
+          "letter": "C",
+          "text": "A shadow variant that gets a copy of the live requests"
+        },
+        {
+          "letter": "D",
+          "text": "A second production variant with 5 percent of the traffic"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who receives the answer of the new version in each case?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A shadow variant gets a copy of each live request, while just the answer of the production variant goes back to the caller. So the team sees the new version under real load, and customers don't notice. A second production variant and a canary both send real answers of the new version to some customers. A batch job can compare answers, but it doesn't show latency under live traffic."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>You can log the answers of the shadow variant and compare them later, or discard them.</li><li>The shadow variant runs on instances of its own, and you pay for them during the test.</li><li>Shadow tests don't work with serverless or asynchronous inference, or with multi-model endpoints.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Shadow testing",
+        "SageMaker endpoints"
+      ]
+    },
+    {
+      "id": 25,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "Right Meaning, Low Score",
+      "scenario": "A team evaluates summaries with ROUGE against texts written by people. Reviewers like the summaries of a new model, but its ROUGE score is low. It says \"the firm cut jobs\" where the reference says \"the company laid off staff\".",
+      "questionText": "Which metric should the team add?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Perplexity, which shows how well a model predicts a text"
+        },
+        {
+          "letter": "B",
+          "text": "BLEU, which compares short sequences of the same words"
+        },
+        {
+          "letter": "C",
+          "text": "BERTScore, which compares the embeddings of the words"
+        },
+        {
+          "letter": "D",
+          "text": "Exact match, which counts the answers that are identical"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The words differ, and the meaning is the same."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "BERTScore compares the embeddings of the words, so \"firm\" and \"company\" count as close even though they are different words. ROUGE counts words and sequences that occur in both texts, and a good paraphrase shares few of them. BLEU has the same weakness, and exact match is even stricter. Perplexity says how likely a text is for a model, not if two texts mean the same."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>ROUGE is still useful: a low value with a high BERTScore points to paraphrases.</li><li>A high BERTScore doesn't prove that the facts are right. \"Profits rose\" and \"profits fell\" have similar embeddings.</li><li>Check from time to time that the metric agrees with the reviewers. Otherwise you optimize the wrong thing.</li></ul>"
+        }
+      ],
+      "tags": [
+        "BERTScore",
+        "ROUGE",
+        "Evaluation"
+      ]
+    },
+    {
+      "id": 26,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "Why Was This Loan Refused?",
+      "scenario": "A bank uses a gradient boosting model for loans. A customer asks why the application was refused. The staff need to see how much each input pushed this single decision up or down, without replacing the model.",
+      "questionText": "What should the team compute?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "SHAP values for this customer's prediction"
+        },
+        {
+          "letter": "B",
+          "text": "The confusion matrix for customers like this one"
+        },
+        {
+          "letter": "C",
+          "text": "The correlation of each input with the refusals"
+        },
+        {
+          "letter": "D",
+          "text": "Feature importance over the whole training set"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The question is about one decision, not about the model in general."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "SHAP values split a single prediction into the contribution of each input, so staff can see what pushed this customer's result up or down. They work with the existing model, and there is a fast version for tree models. Feature importance describes the model as a whole, not one case. A confusion matrix counts errors, and a correlation describes the data, not what the model did."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The contributions add up to the difference between this prediction and the average prediction.</li><li>SHAP explains the model, not the world. A large value doesn't mean that changing this input would cause another decision.</li><li>SageMaker Clarify offers SHAP but has been in maintenance since June 30, 2026. The open-source library <code>shap</code> works in any training or processing job.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Explainability",
+        "SHAP"
+      ]
+    },
+    {
+      "id": 27,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Large Scans, Long Waits",
+      "scenario": "A clinic sends 3D scans of up to 600 MB to a model. One prediction takes about 15 minutes. Scans arrive a few times a day at unknown times, and a result within an hour is fine. The clinic doesn't want to pay for instances between the scans.",
+      "questionText": "Which inference option of SageMaker AI fits?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Real-time inference, with a policy for auto scaling"
+        },
+        {
+          "letter": "B",
+          "text": "Real-time inference, with a streamed response"
+        },
+        {
+          "letter": "C",
+          "text": "Serverless inference, with the largest memory size"
+        },
+        {
+          "letter": "D",
+          "text": "Asynchronous inference, scaled in to zero instances"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare the size of the input and the processing time with the limits of each option."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Asynchronous inference accepts payloads of up to 1 GB and processing times of up to one hour, and it can scale in to zero instances when the queue is empty. That fits scans of 600 MB, 15 minutes of work and long idle times. Serverless inference accepts 4 MB. Real-time inference accepts 25 MB and stops after 60 seconds, or eight minutes with streaming."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Requests that arrive at zero instances wait in the queue until an instance is ready.</li><li>The request contains the S3 path of the input, and the result is written to S3. Amazon SNS can report success or failure.</li><li>For a large set that is complete from the start, use batch transform. It needs no endpoint.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Asynchronous inference",
+        "SageMaker endpoints"
+      ]
+    },
+    {
+      "id": 28,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "One Model for Each Shop",
+      "scenario": "A provider has trained 1,200 small XGBoost models, one for each shop. They have similar sizes and use the same framework. Most of them get a few requests an hour. A separate endpoint for each model is too expensive, and a short delay for the first request is fine.",
+      "questionText": "How should the provider host them?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "On a serial inference pipeline"
+        },
+        {
+          "letter": "B",
+          "text": "On a multi-model endpoint"
+        },
+        {
+          "letter": "C",
+          "text": "On an endpoint with shadow variants"
+        },
+        {
+          "letter": "D",
+          "text": "On a multi-container endpoint"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Many models of the same kind, and most of them idle: what can they share?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A multi-model endpoint hosts thousands of models behind one endpoint on the same instances, and loads each model from Amazon S3 when it's needed. This works best with the same framework and similar sizes, as here. A multi-container endpoint holds up to 15 containers, for different frameworks. A serial pipeline runs containers one after another for the same request, and shadow variants serve to test a new version."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The request names the model with <code>TargetModel</code>.</li><li>The first request to a model that isn't in memory takes longer. Models that aren't used are removed from memory when space is needed.</li><li>For large generative models, inference components are the usual way to share an instance.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Multi-model endpoints",
+        "Cost"
+      ]
+    },
+    {
+      "id": 29,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Two Steps for Each Request",
+      "scenario": "A model expects 80 scaled numbers. The scaling code uses scikit-learn, and the model runs in a PyTorch container. Today each client application does the scaling, and two of them do it differently. Each request needs both steps, with low latency.",
+      "questionText": "What should the team deploy?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A serial inference pipeline with both containers on one endpoint"
+        },
+        {
+          "letter": "B",
+          "text": "A batch transform job that scales the inputs before each request"
+        },
+        {
+          "letter": "C",
+          "text": "Two endpoints that each client application calls one after the other"
+        },
+        {
+          "letter": "D",
+          "text": "A multi-model endpoint with both artifacts in the same S3 folder"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The output of the first step is the input of the second, for each request."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A serial inference pipeline runs the containers in order on one endpoint: the first scales the input, and the second makes the prediction. Clients send raw data in one call, and all of them get the same scaling. A multi-model endpoint picks one model per request and doesn't chain them. Two calls leave the order to the clients and add latency, and a batch job isn't made for single live requests."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A pipeline can have 2 to 15 containers. All of them run on the same instance, so there is little delay between them.</li><li>Fit the scaler during training, and deploy the saved object. This keeps training and inference the same.</li><li>You can use the same pipeline model for batch transform.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Inference pipeline",
+        "Preprocessing"
+      ]
+    },
+    {
+      "id": 30,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Weights From Another Place",
+      "scenario": "A team has fine-tuned a Llama 3.1 model on its own servers. The weights are in the Hugging Face format as safetensors files. The team wants to call the model through the Amazon Bedrock API, without choosing or managing instances.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Deploy the weights with SageMaker JumpStart"
+        },
+        {
+          "letter": "B",
+          "text": "Upload the weights to a knowledge base"
+        },
+        {
+          "letter": "C",
+          "text": "Import the weights with Custom Model Import"
+        },
+        {
+          "letter": "D",
+          "text": "Register the weights as a prompt version"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Amazon Bedrock can host a model that was trained elsewhere, if the architecture is supported."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Custom Model Import takes weights from Amazon S3 in the Hugging Face format and makes the model available through the Amazon Bedrock API, without instances to manage. Llama 3.1 is one of the supported architectures. A knowledge base stores documents for retrieval, and Prompt Management stores prompts. SageMaker JumpStart deploys models to endpoints, for which you choose and pay for instances."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>You pay for the running copies of the model in windows of five minutes, counted in custom model units.</li><li>Text models have to be smaller than 200 GB, with a context of less than 128K tokens. Embedding models can't be imported.</li><li>Imported models don't work with batch inference.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Custom Model Import",
+        "Amazon Bedrock"
+      ]
+    },
+    {
+      "id": 31,
+      "categoryRef": "cat-deploy",
+      "difficulty": "advanced",
+      "title": "Asleep and Not Waking Up",
+      "scenario": "A real-time endpoint hosts a language model as an inference component. A target tracking policy scales it in to zero copies at night, which works. In the morning, all requests fail and no instance starts. The metric <code>NoCapacityInvocationFailures</code> rises.",
+      "questionText": "What is missing?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A higher value for the maximum number of copies"
+        },
+        {
+          "letter": "B",
+          "text": "A step scaling policy, with an alarm on this metric"
+        },
+        {
+          "letter": "C",
+          "text": "A second endpoint with the same inference component"
+        },
+        {
+          "letter": "D",
+          "text": "A longer cooldown period in the target tracking policy"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The metric in the scenario is counting something that nobody reacts to."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "To scale out from zero, the endpoint needs a step scaling policy that is started by an alarm on the metric <code>NoCapacityInvocationFailures</code>. Target tracking measures invocations per copy, and with zero copies that gives it nothing to act on. A higher maximum doesn't start the first copy. A longer cooldown delays scaling even more, and a second endpoint has the same problem."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Requests fail until an instance is ready, which takes several minutes. Clients need retries or a queue.</li><li>If users come at the same hour each day, a scheduled action can start the first copy before they arrive.</li><li>Scaling to zero needs inference components and a minimum instance count of 0 in the managed instance scaling of the variant.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Inference components",
+        "Auto scaling"
+      ]
+    },
+    {
+      "id": 32,
+      "categoryRef": "cat-deploy",
+      "difficulty": "advanced",
+      "title": "New Instances Come Too Late",
+      "scenario": "An endpoint streams answers of a language model. An answer can take 3 to 90 seconds. Auto scaling uses the number of invocations per instance, which arrives once a minute. At peak times, new instances start late, or not at all when a few long answers fill the GPUs.",
+      "questionText": "Which metric should the scaling policy use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "CPU utilization of the instances, as an average"
+        },
+        {
+          "letter": "B",
+          "text": "Disk utilization of the instances, as a maximum"
+        },
+        {
+          "letter": "C",
+          "text": "Invocations per instance, with a much lower target"
+        },
+        {
+          "letter": "D",
+          "text": "Concurrent requests per model, in high resolution"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Ten long answers and ten short ones are the same number of invocations. Are they the same load?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Concurrent requests per model show how many requests the model is working on at the moment, and a streamed answer counts until its last token. In high resolution, the metric arrives each ten seconds, so new instances start sooner. The number of invocations treats a short and a long answer alike, whatever the target. CPU and disk hardly show how busy the GPUs are."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Find the target with a load test: the number of parallel requests at which the latency is still acceptable.</li><li>A new instance also has to load the model, which can take minutes. Keep some spare capacity for sudden peaks.</li><li>For inference components there is a matching metric for each copy.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Auto scaling",
+        "GPU",
+        "Generative AI"
+      ]
+    },
+    {
+      "id": 33,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "A Careful Start for the New Version",
+      "scenario": "A new model version goes to a busy real-time endpoint in SageMaker AI. At first it should get 10 percent of the traffic for 15 minutes. If the error rate rises, the old version should take over again without anyone at the keyboard. Otherwise the rest should follow in one step.",
+      "questionText": "What should the team configure?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A shadow test with a duration of 15 minutes and a dashboard for the errors"
+        },
+        {
+          "letter": "B",
+          "text": "Two production variants with weights that an engineer changes after 15 minutes"
+        },
+        {
+          "letter": "C",
+          "text": "A blue/green deployment with all-at-once traffic shifting and a baking period"
+        },
+        {
+          "letter": "D",
+          "text": "A blue/green deployment with canary traffic shifting and CloudWatch alarms"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "First a small part, then the rest, with an automatic way back."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With canary traffic shifting, a blue/green deployment sends a small part of the traffic to the new version, watches it for a set time, and then shifts the rest. If one of the CloudWatch alarms goes off during this time, SageMaker AI rolls back by itself. All-at-once shifting exposes all users from the start. Weights that a person changes aren't automatic, and a shadow test sends no answers of the new version to users."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Linear shifting moves the traffic in several equal steps instead of two.</li><li>During a blue/green deployment, both fleets run, so you need capacity and quota for both. A rolling deployment needs less.</li><li>Choose alarms that react within the watching time, for example on errors and latency.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Deployment guardrails",
+        "Canary deployment"
+      ]
+    },
+    {
+      "id": 34,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Approved, but Not Deployed",
+      "scenario": "A data scientist registers each new model in SageMaker Model Registry. A manager reviews it and sets the status to Approved. Then an engineer notices this, sometimes days later, and starts the deployment pipeline in AWS CodePipeline by hand. The approval by a person should stay.",
+      "questionText": "How should the team automate the last step?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "With an Amazon S3 event that starts the pipeline for each new artifact"
+        },
+        {
+          "letter": "B",
+          "text": "With an Amazon EventBridge rule for the status change that starts the pipeline"
+        },
+        {
+          "letter": "C",
+          "text": "With a schedule that deploys the newest registered model each night"
+        },
+        {
+          "letter": "D",
+          "text": "With a status of Approved that the training job sets when it registers"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The approval itself is an event. What can listen to it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "SageMaker AI sends an event to Amazon EventBridge when the status of a model package changes, and a rule can start the pipeline when the new status is Approved. The manager still decides, and the deployment follows within moments. A nightly schedule and an S3 event would also deploy models that no one has reviewed. If the training job sets the status, the review disappears."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Filter the rule on the model package group and on the approval status. Otherwise a rejection starts the pipeline too.</li><li>The registry also stores the metrics, the container and the S3 path of each version, which helps in audits.</li><li>To go back, reject the bad version and deploy the previous approved one.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Model Registry",
+        "Amazon EventBridge",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": 35,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "Six Hours for a Typo",
+      "scenario": "A pipeline in Amazon SageMaker Pipelines prepares data for five hours, trains for one hour and then evaluates the model. The evaluation script has a typo. After each small fix, the team starts the pipeline again, and all steps run from the beginning with the same inputs.",
+      "questionText": "What should the team turn on?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Managed spot capacity for the step for data preparation"
+        },
+        {
+          "letter": "B",
+          "text": "A retry policy for the step that evaluates the model"
+        },
+        {
+          "letter": "C",
+          "text": "Step caching for the steps for data preparation and training"
+        },
+        {
+          "letter": "D",
+          "text": "Parallel execution for the steps for training and evaluation"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The first two steps produce the same result each time."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With step caching, SageMaker Pipelines looks for an earlier successful run of the same step with the same settings, and reuses its output. So data preparation and training are skipped, and just the evaluation runs again. Parallel execution isn't possible for steps that wait for each other. Spot capacity lowers the price but repeats the work, and a retry runs into the same typo."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Caching is off by default. You set how old a run may be to be reused.</li><li>If new data arrives under the same S3 path, don't rely on the cache to notice it. Use a path with a date or version.</li><li>Failed runs are never reused, and a step can't reuse the result of another pipeline.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SageMaker Pipelines",
+        "Caching"
+      ]
+    },
+    {
+      "id": 36,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "No Way to the Bucket",
+      "scenario": "For security reasons, SageMaker training jobs now run in private subnets of a VPC without internet access. Since then, they fail because they can't load the data from Amazon S3. The execution role is unchanged and has the right permissions. The company won't allow a way to the internet.",
+      "questionText": "What should the team add?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A gateway VPC endpoint for Amazon S3, with a route in the subnets"
+        },
+        {
+          "letter": "B",
+          "text": "A second execution role, with full access to Amazon S3"
+        },
+        {
+          "letter": "C",
+          "text": "A NAT gateway, with an outbound rule in the security group"
+        },
+        {
+          "letter": "D",
+          "text": "An internet gateway, with a public IP address for each instance"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The permissions are fine. What about the path in the network?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A gateway VPC endpoint gives the subnets a route to Amazon S3 without the internet. Jobs in a VPC use the network of its subnets, and without such a route they can't reach the bucket. An internet gateway and a NAT gateway both open a way to the internet, which the company forbids. More rights in the role don't help when the request never arrives."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A policy on the endpoint can limit it to certain buckets, and a bucket policy can accept just this endpoint.</li><li>Other services, such as CloudWatch Logs or Amazon ECR, need interface endpoints.</li><li>For distributed training, the security group must allow traffic between its own members.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon VPC",
+        "SageMaker training"
+      ]
+    },
+    {
+      "id": 37,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "The Update Hit Production at Once",
+      "scenario": "An agent runs on Amazon Bedrock AgentCore Runtime. The production application calls the DEFAULT endpoint. A developer updated the runtime to test a new tool, and production immediately used the untested version.",
+      "questionText": "How should the team separate test and production?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Give production the DEFAULT endpoint, and update it at night"
+        },
+        {
+          "letter": "B",
+          "text": "Give production the same version number as the test runtime"
+        },
+        {
+          "letter": "C",
+          "text": "Give production a longer session timeout and a larger memory"
+        },
+        {
+          "letter": "D",
+          "text": "Give production its own endpoint that points to a tested version"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which version does DEFAULT point to after each update?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "If production has its own endpoint, this endpoint points to a tested version until the team changes it. In AgentCore Runtime, each update creates a new version, and just the DEFAULT endpoint moves to it by itself. Updates at night put untested code into production just as well. Timeouts, memory and matching numbers don't decide which version a call reaches."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Versions can't be changed after they have been created. Each contains the full configuration.</li><li>To go back, point the production endpoint to the earlier version.</li><li>Let the CI/CD pipeline run the agent's tests against a test endpoint, and move the production endpoint when they pass.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AgentCore Runtime",
+        "Versioning"
+      ]
+    },
+    {
+      "id": 38,
+      "categoryRef": "cat-deploy",
+      "difficulty": "intermediate",
+      "title": "The Container That Never Gets Healthy",
+      "scenario": "A team brings its own container with a model server to a real-time endpoint in SageMaker AI. On a laptop, the server works at <code>/predict</code> on port 5000. The endpoint creation fails, because the container doesn't pass the health check.",
+      "questionText": "What does the container have to provide?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A Lambda function that forwards calls to port 5000"
+        },
+        {
+          "letter": "B",
+          "text": "Answers to <code>/ping</code> and <code>/invocations</code> on port 8080"
+        },
+        {
+          "letter": "C",
+          "text": "A public address for <code>/predict</code> on port 5000"
+        },
+        {
+          "letter": "D",
+          "text": "Answers to <code>/health</code> and <code>/predict</code> on port 443"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "SageMaker AI expects fixed paths and a fixed port."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "SageMaker AI checks the health of a container at <code>/ping</code> and sends the requests to <code>/invocations</code>, both on port 8080. The server listens on another path and port, so the health check gets no answer. The names <code>/health</code> and <code>/predict</code> aren't part of this contract. SageMaker AI calls the container directly, so a public address or a Lambda function in front of it changes nothing."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>SageMaker AI unpacks the model artifact into <code>/opt/ml/model</code>. The server should load it from there.</li><li>If the model takes long to load, raise the start-up timeout for the health check in the endpoint configuration.</li><li>Script mode with a ready-made container saves this work, if your framework is supported.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Containers",
+        "SageMaker endpoints"
+      ]
+    },
+    {
+      "id": 39,
+      "categoryRef": "cat-operate",
+      "difficulty": "advanced",
+      "title": "The Truth Comes Two Months Later",
+      "scenario": "A credit model runs in production. If a loan fails, the bank learns this about 60 days later. The team wants to notice within a day when something changes that could make the model worse. The AWS account is new and has never used SageMaker Model Monitor.",
+      "questionText": "What should the team set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A daily job that compares the distribution of the inputs with the training data"
+        },
+        {
+          "letter": "B",
+          "text": "A monthly job that trains the model again on the data of the previous 30 days"
+        },
+        {
+          "letter": "C",
+          "text": "A daily job that computes the recall of the model for the loans of the day before"
+        },
+        {
+          "letter": "D",
+          "text": "A CloudWatch alarm on the number of failed requests and the latency of the endpoint"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which signal exists on the same day, before anyone knows the truth?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The inputs are known at once, so a daily job can compare their distribution with the training data and report a shift. It doesn't prove that the model is worse, but it's the earliest warning while the results are missing. Recall needs the outcome, which comes 60 days later. A monthly training run doesn't detect anything, and errors and latency can look normal while the model is wrong."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Common measures for a shift are the population stability index and the Kolmogorov-Smirnov test, for each feature.</li><li>Model Monitor is closed to new customers. AWS points to Evidently AI with MLflow, or to your own metrics in CloudWatch.</li><li>When the results arrive, match them with the stored predictions by ID, and compute the real quality as well.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Data drift",
+        "Monitoring"
+      ]
+    },
+    {
+      "id": 40,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Which Version Sells More?",
+      "scenario": "A shop wants to know which of two recommendation models leads to more purchases. Both should run on the same real-time endpoint in SageMaker AI for two weeks. Real customers should see the results, with 80 percent of the traffic for the current model.",
+      "questionText": "How should the team set this up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "One production variant and one shadow variant, and purchases measured for each variant"
+        },
+        {
+          "letter": "B",
+          "text": "Two endpoints with one model each, and the client application calls both for each customer"
+        },
+        {
+          "letter": "C",
+          "text": "Two production variants with weights of 8 and 2, and purchases measured for each variant"
+        },
+        {
+          "letter": "D",
+          "text": "One multi-model endpoint with both models, and the endpoint picks one for each customer"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A purchase can only be influenced by a model whose result the customer sees."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With two production variants, SageMaker AI splits the traffic by weight, so 8 and 2 give 80 and 20 percent. Both variants answer real customers, so the shop can compare the purchases. The answers of a shadow variant never reach a customer. With two calls for each customer, no one can say which model led to the purchase, and a multi-model endpoint doesn't split traffic: the caller names the model."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Random routing can show one customer both models. With <code>TargetVariant</code>, your application can keep each customer on one variant.</li><li>Decide before the start how long the test runs and which difference counts. Stopping at the first good day misleads.</li><li>You can shift the weights later without a new endpoint, using <code>UpdateEndpointWeightsAndCapacities</code>.</li></ul>"
+        }
+      ],
+      "tags": [
+        "A/B testing",
+        "Production variants"
+      ]
+    },
+    {
+      "id": 41,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Which Step Went Wrong?",
+      "scenario": "A travel agent runs on Amazon Bedrock AgentCore. Some sessions take 40 seconds and end with a wrong booking. The team sees the final answers but not which tool was called, with which input, or how long each step took.",
+      "questionText": "What should the team look at?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The traces of these sessions in AgentCore Observability"
+        },
+        {
+          "letter": "B",
+          "text": "The token totals in AWS Cost Explorer"
+        },
+        {
+          "letter": "C",
+          "text": "The CPU and memory metrics of the runtime"
+        },
+        {
+          "letter": "D",
+          "text": "The events of these sessions in AWS CloudTrail"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The team needs a view of the steps within a session."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "AgentCore Observability shows sessions as traces, with a span for each step, such as a model call or a tool call. So the team can see for these sessions which step was slow or got the wrong input. CloudTrail records calls to AWS APIs, not the reasoning of the agent. CPU, memory and token totals show the load and the cost, but not a single step."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The data uses the OpenTelemetry format, so you can also send it to other tools.</li><li>You can add spans of your own to the agent's code, for example around a call to a partner's system.</li><li>Traces can contain customer data. Decide who may read them, and how long they are kept.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AgentCore Observability",
+        "Tracing"
+      ]
+    },
+    {
+      "id": 42,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "A GPU With Nothing to Do",
+      "scenario": "A small XGBoost model runs on an endpoint with the instance type ml.g5.xlarge. The GPU utilization is below 2 percent, the CPU is at 30 percent, and the latency is well below the limit. The team wants to lower the cost without losing speed.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Move to an AWS Trainium instance, because it's made for machine learning"
+        },
+        {
+          "letter": "B",
+          "text": "Move to a larger GPU instance, so that each request ends sooner than now"
+        },
+        {
+          "letter": "C",
+          "text": "Keep the instance type, and add a second one to spread the requests"
+        },
+        {
+          "letter": "D",
+          "text": "Load test CPU instance types, and move to the cheapest that meets the limit"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which part of the instance is the team paying for without using it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Small tree models run well on CPU instances, so a load test shows which is the cheapest type that still meets the latency limit. The team pays for a GPU that does almost nothing. A larger GPU instance costs more and would be even less busy. Trainium is built for deep learning, and a second instance doubles the cost."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>SageMaker Inference Recommender can run such load tests on several instance types.</li><li>AWS Inferentia suits deep learning models with steady traffic. The model has to be compiled for it.</li><li>Look at the cost per 1,000 predictions, not at the price per hour. A faster instance can be cheaper in the end.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Instance selection",
+        "Cost"
+      ]
+    },
+    {
+      "id": 43,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "The Same Base Load for Years",
+      "scenario": "A company uses SageMaker AI around the clock for training, processing and real-time inference. The total has been steady for two years and will stay so. The instance types, and even the Region, change now and then. The company wants a lower price without changing its workloads.",
+      "questionText": "What should it buy?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Provisioned throughput in Amazon Bedrock for one year"
+        },
+        {
+          "letter": "B",
+          "text": "Amazon EC2 Reserved Instances for the types in use today"
+        },
+        {
+          "letter": "C",
+          "text": "A SageMaker AI Savings Plan for the steady part of the usage"
+        },
+        {
+          "letter": "D",
+          "text": "Amazon EC2 Spot Instances for the inference endpoints"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The amount is steady, the instance types aren't."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A SageMaker AI Savings Plan lowers the price in return for a commitment to a steady amount per hour, for one or three years. It applies across instance types, Regions and uses such as training, processing and inference. Reserved Instances of Amazon EC2 don't cover SageMaker ML instances. Provisioned throughput is for models on Amazon Bedrock, and Spot capacity can be taken away, which doesn't suit a live endpoint."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Commit to the level that you never go below. Usage above it is charged at the On-Demand price.</li><li>The savings are up to 64 percent, depending on the term and the way you pay.</li><li>First remove waste, such as idle notebooks and oversized endpoints. Otherwise you commit to paying for it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Savings Plans",
+        "Cost"
+      ]
+    },
+    {
+      "id": 44,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Cheap Until the Interruption",
+      "scenario": "A training job takes 30 hours on GPU instances. The team turned on managed spot training to save money. Yesterday the job was interrupted after 26 hours and started again from zero. The deadline allows some delay, but not this.",
+      "questionText": "What should the team add?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A second training job with the same data, and the first one of the two to finish wins"
+        },
+        {
+          "letter": "B",
+          "text": "Checkpoints in Amazon S3, and code that resumes from the latest one"
+        },
+        {
+          "letter": "C",
+          "text": "A higher value for <code>MaxRuntimeInSeconds</code>, and a larger volume"
+        },
+        {
+          "letter": "D",
+          "text": "A switch to On-Demand capacity that SageMaker AI makes after an interruption"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The interruption can't be prevented. What can be saved?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With checkpoints, the job saves its state to Amazon S3 at regular times, and after an interruption the code resumes from the latest one. Then an interruption costs minutes, not 26 hours. A longer maximum runtime allows the job to repeat the work, but it doesn't save any. A second job doubles the cost and has the same risk, and managed spot training doesn't change to On-Demand capacity by itself."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>SageMaker AI copies the files between the local checkpoint folder and Amazon S3. Your code has to write them and load them at the start.</li><li><code>MaxWaitTimeInSeconds</code> has to be larger than the maximum runtime. It limits the total time, with the wait for capacity.</li><li>Save the state of the optimizer and the number of the step too, not just the weights.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Managed spot training",
+        "Checkpoints"
+      ]
+    },
+    {
+      "id": 45,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Safe on Monday, Unsafe on Friday",
+      "scenario": "A team stores its inference images in Amazon ECR. A basic scan runs when an image is pushed. Last month, a serious flaw in a Python package became known a week after the push, and the team learned about it from the news. It wants a message in such cases.",
+      "questionText": "What should the team set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Enhanced scanning with Amazon Inspector, continuously, with EventBridge for the findings"
+        },
+        {
+          "letter": "B",
+          "text": "Basic scanning on push, with an EventBridge rule that reports each completed push"
+        },
+        {
+          "letter": "C",
+          "text": "Tag immutability for the repository, with a new tag and a new basic scan for each version of the image"
+        },
+        {
+          "letter": "D",
+          "text": "An Amazon Macie job for the repository, with a report of its findings each week"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The image didn't change. The knowledge about it did."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With enhanced scanning, Amazon Inspector watches the images continuously and scans them again when a relevant flaw becomes known. It also covers packages of programming languages such as Python, and sends findings to EventBridge, which can notify the team. A scan on push looks just once. Fixed tags prevent an image from being replaced, and Macie looks for sensitive data in Amazon S3."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Inspector stops watching images that haven't been pushed or used for a set time. Check that this setting fits your endpoints.</li><li>Let the CI/CD pipeline stop when a scan finds a serious flaw, before the image reaches production.</li><li>Small base images contain fewer packages, and so fewer flaws.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon Inspector",
+        "Amazon ECR"
+      ]
+    },
+    {
+      "id": 46,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Not Authorized to Pass the Role",
+      "scenario": "A data scientist may call <code>sagemaker:CreateTrainingJob</code>. The call names the execution role \"TrainRole\", which can read the training data. It fails with the message that the user is not authorized to perform <code>iam:PassRole</code>.",
+      "questionText": "What is the right fix with the fewest rights?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Allow <code>iam:*</code> for this user on all resources of the account"
+        },
+        {
+          "letter": "B",
+          "text": "Allow <code>iam:PassRole</code> for this user on the TrainRole, for SageMaker AI"
+        },
+        {
+          "letter": "C",
+          "text": "Allow <code>iam:PassRole</code> for the TrainRole on all roles of the account"
+        },
+        {
+          "letter": "D",
+          "text": "Allow the user to read the training data in S3 with an own policy"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who needs the missing right, and for which role?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The user hands the TrainRole to SageMaker AI, and for this the user needs <code>iam:PassRole</code> on exactly this role. A condition on the service limits it further, so that the role can be passed to SageMaker AI and nothing else. All IAM actions would let the user grant any right. The TrainRole isn't the one that passes a role, and reading the data was never the problem."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The condition key is <code>iam:PassedToService</code>, with the value <code>sagemaker.amazonaws.com</code>.</li><li>The right to pass any role is dangerous: a user could start a job with an administrator role and use its rights.</li><li>The trust policy of the role must also allow SageMaker AI to assume it. If that is missing, the error is a different one.</li></ul>"
+        }
+      ],
+      "tags": [
+        "IAM",
+        "Least privilege"
+      ]
+    },
+    {
+      "id": 47,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "A Key for the Live Application",
+      "scenario": "An application in production uses a framework that can call Amazon Bedrock just with an API key. A developer created a long-term key without an end date during a test, and wants to keep using it. The security team refuses.",
+      "questionText": "What should the application use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The access key of the root user, stored in AWS Secrets Manager"
+        },
+        {
+          "letter": "B",
+          "text": "The same long-term key, stored in an environment variable of the application"
+        },
+        {
+          "letter": "C",
+          "text": "A new long-term key for each developer, with an end date in five years"
+        },
+        {
+          "letter": "D",
+          "text": "Short-term API keys that it creates again and again from its IAM role"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How long can someone use a key that has leaked?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Short-term API keys are valid for 12 hours at most and carry the rights of the IAM role that created them, so AWS recommends them for production. The application creates a new key before the old one ends. A long-term key works until it expires or is deleted, belongs to an IAM user, and is meant for first tests. The root user's access key gives access to the whole account and shouldn't exist."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If the framework can sign requests with IAM credentials, use the role directly. Then no key is needed.</li><li>A short-term key works just in the Region in which it was created.</li><li>If a role's session ends sooner than 12 hours, the key ends with it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon Bedrock API keys",
+        "Credentials"
+      ]
+    },
+    {
+      "id": 48,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "One Bill for Six Teams",
+      "scenario": "Six teams call the same model on Amazon Bedrock on demand, from the same AWS account. Finance sees a single amount for the model and wants to know the cost for each team. The teams can change the model ID in their code, but want no new component between them and the model.",
+      "questionText": "What should the company set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An AWS budget for each team, with an alert at 80 percent of the amount"
+        },
+        {
+          "letter": "B",
+          "text": "A prompt for each team in Prompt Management, with a variable for its name"
+        },
+        {
+          "letter": "C",
+          "text": "An application inference profile for each team, with a cost allocation tag"
+        },
+        {
+          "letter": "D",
+          "text": "A guardrail for each team, with the name of the team in its description"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What can carry a tag and also be used in place of the model ID?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An application inference profile can be tagged, and the teams use its ARN in place of the model ID. The cost of the calls then appears under the tag of each team. A budget needs such a split first, because it can't tell the teams apart. Descriptions of guardrails and variables in prompts don't show up in the bill."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Activate the tag for cost allocation in the billing settings. It works from then on, not for the past.</li><li>The profile also gives you metrics for each team, such as the number of tokens.</li><li>With IAM policies, you can allow each team just its own profile, so that no usage goes unassigned.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Inference profiles",
+        "Cost allocation"
+      ]
+    },
+    {
+      "id": 49,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "A Container From Someone Else",
+      "scenario": "A company wants to train with a container image from a partner. The training data is confidential. The security team wants to make sure that the code in the container can't send data anywhere, not even to Amazon S3. The job still has to read its data and save the model.",
+      "questionText": "What should the team set for the training job?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Network isolation for the container"
+        },
+        {
+          "letter": "B",
+          "text": "A smaller maximum runtime for the job"
+        },
+        {
+          "letter": "C",
+          "text": "A private subnet with a NAT gateway"
+        },
+        {
+          "letter": "D",
+          "text": "Encryption for the training volume"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who loads the data from S3, the container or SageMaker AI?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With network isolation, the container can't open any connection to the outside, and it gets no AWS credentials. SageMaker AI itself loads the data from Amazon S3 and saves the model, outside the container, so the job still works. Encryption protects a stored volume, but the code in the container reads plain data. A NAT gateway opens the way out, and less time is still enough to send data."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The parameter is <code>EnableNetworkIsolation</code>. It also exists for models, so you can protect inference in the same way.</li><li>In a job with several instances, the containers can still talk to each other.</li><li>The model file itself can contain copied data. Check the output before you share it with the partner.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Network isolation",
+        "Security"
+      ]
+    },
+    {
+      "id": 50,
+      "categoryRef": "cat-operate",
+      "difficulty": "intermediate",
+      "title": "Where Do the Seconds Go?",
+      "scenario": "The response time of a real-time endpoint has more than doubled. In Amazon CloudWatch, <code>ModelLatency</code> is unchanged at 80 milliseconds, while <code>OverheadLatency</code> has risen from 20 to 180 milliseconds. Since last week, clients send full images in place of small ones.",
+      "questionText": "What should the engineer look at first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The number of GPUs, because the time is lost waiting for free memory"
+        },
+        {
+          "letter": "B",
+          "text": "The size of the model, because the time is lost during the inference"
+        },
+        {
+          "letter": "C",
+          "text": "The size of the requests, because the time is lost outside the container"
+        },
+        {
+          "letter": "D",
+          "text": "The version of the framework, because the time is lost in the container"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of the two metrics includes the work of the container?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "<code>OverheadLatency</code> is the time that is added outside the container, and it can grow with the size of the requests. <code>ModelLatency</code> covers the container with the inference, and it hasn't changed. So the model, the GPUs and the framework aren't the cause. The change to full images fits the point in time and the metric."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Let the clients scale the images down before sending, if the model does so anyway.</li><li>Both metrics are in microseconds. A wrong unit in a dashboard is a common source of confusion.</li><li>Look at percentiles such as p99, not just at the average. A few slow requests disappear in an average.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon CloudWatch",
+        "Latency"
+      ]
+    }
+  ]
+}

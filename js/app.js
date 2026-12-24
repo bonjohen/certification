@@ -41,7 +41,7 @@ export function getProviderFromExam(examId, metaProvider) {
         // AWS exams: clf-*, saa-*, sap-*, dva-*, soa-*, dea-*, mla-*, aif-*, aip-*
         if (id.startsWith('clf-') || id.startsWith('saa-') || id.startsWith('sap-') ||
             id.startsWith('dva-') || id.startsWith('soa-') || id.startsWith('dea-') ||
-            id.startsWith('mla-') || id.startsWith('aif-') || id.startsWith('aip-')) return 'aws';
+            id.startsWith('mla-') || id.startsWith('aif-') || id.startsWith('aip-') || id.startsWith('aib-')) return 'aws';
         // GCP exams: gcp-*, cloud-data-engineer, gen-ai-leader, pro-ml-eng
         if (id.startsWith('gcp-') || id === 'cloud-data-engineer' ||
             id === 'gen-ai-leader' || id === 'pro-ml-eng') return 'gcp';
