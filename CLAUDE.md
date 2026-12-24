@@ -100,6 +100,8 @@ When facing architectural or implementation choices:
 
 - Never delete user data; only move or rename
 - Questions must not be guessable from their form: `tests/unit/guessing.test.js` limits it. Never raise a ceiling in `tests/fixtures/guessing-ceilings.json`; fix the choices
+- Bank text may use `code`, `em` and `strong` tags; the quiz shows other markup as text (`rich()` in `js/quiz-page.js`)
+- `tests/unit/answer-keys.test.js` fails when a bank's keys don't fit its explanations. Fix the keys, never the limit
 - Never reorder a question's choices without updating the letters in its hints; name options by content in new explanations
 - Processing must be idempotent and restart-safe
 - Completed outputs must never be silently overwritten

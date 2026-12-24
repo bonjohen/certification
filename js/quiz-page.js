@@ -96,7 +96,7 @@
 
     const last = state.idx === questions.length - 1;
     const hint = level => (q.hints || []).find(h => h.level === level);
-    const body = h => h.content.trim().startsWith('<') ? h.content : `<p>${escapeHtml(h.content)}</p>`;
+    const body = h => /^\s*<ul>/.test(h.content) ? h.content : `<p>${rich(h.content)}</p>`;
 
     progNum.textContent = `${state.idx + 1} of ${questions.length}`;
     progBar.style.width = ((state.idx + 1) / questions.length * 100) + '%';
@@ -108,7 +108,7 @@
       return `
         <button type="button" class="choice" data-letter="${c.letter}" aria-pressed="${picked === c.letter}"${right ? ' data-state="correct"' : mine ? ' data-state="wrong"' : ''}${revealed ? ' disabled' : ''}>
           <b class="key">${c.letter}</b>
-          <span>${mark ? `<b class="mark">${mark}</b>` : ''}${escapeHtml(c.text)}</span>
+          <span>${mark ? `<b class="mark">${mark}</b>` : ''}${rich(c.text)}</span>
         </button>`;
     }).join('');
 
@@ -116,8 +116,8 @@
     const brief = hint(1), why = hint(2), deep = hint(3);
     root.innerHTML = `
       <p class="topic-line">${escapeHtml(cat)}${q.difficulty ? `, ${escapeHtml(q.difficulty)}` : ''}</p>
-      <p class="scenario">${escapeHtml(q.scenario || '')}</p>
-      <h1>${escapeHtml(q.questionText)}</h1>
+      <p class="scenario">${rich(q.scenario || '')}</p>
+      <h1>${rich(q.questionText)}</h1>
       <div class="choices" role="group" aria-label="Answers">${choicesHtml}</div>
       ${!revealed && brief && hintsOpen.includes(1) ? `<div class="hint-text" role="status">${body(brief)}</div>` : ''}
       ${revealed ? `<section class="why">
@@ -221,6 +221,13 @@
 
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // Bank text: code, em, strong and escaped characters show as meant, any other markup stays text.
+  function rich(s){
+    return escapeHtml(s)
+      .replace(/&lt;(\/?(?:code|em|strong))&gt;/g, '<$1>')
+      .replace(/&amp;(lt|gt|amp|quot);/g, '&$1;');
   }
 
   // initial render handled by fetch().then()
