@@ -32,3 +32,9 @@ Result: 0 kept, 0 corrected, 50 replaced. 16, 12, 12 and 10 questions for weight
 
 ## Questions for John
 None.
+
+## Review
+Reviewed in the gcp-cloud-eng session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 9, 31, 38, 48. All were right, and nothing had to be fixed.
+- Read again without a look at the documentation: 10, 11, 13, 15, 19, 20, 25, 28, 39, 47, 50. No contradiction found, but these facts are still from knowledge.
