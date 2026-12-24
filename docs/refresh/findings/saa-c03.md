@@ -23,3 +23,13 @@ Result: 0 kept, 0 corrected, 50 replaced. 15, 13, 12 and 10 questions for weight
 
 ## Questions for John
 None.
+
+## Review
+Blind answers agree with the key on 50 of 50. All 50 explanations read, and the right answers fit them. Nine with facts from memory were compared with the AWS documentation (stored copies read through a fetch tool): 2 (external ID), 12 (renewal by DNS validation), 23 (task tokens), 25 (AWS Backup across accounts), 28 (global tables), 31 (FSx for Lustre), 33 (RDS Proxy), 38 (AWS Batch), 39 (DataSync). No answer key changed. Five deep points were corrected or completed:
+- 31 said that persistent Lustre file systems replicate within one Availability Zone. With Intelligent-Tiering storage, they replicate across several.
+- 38 left out the limits of Fargate jobs (32 vCPUs, 244 GiB) and that EC2 suits very many jobs at the same moment.
+- 28 left out that one of the three Regions can be a witness.
+- 33 left out that the proxy can sign in to the database with IAM.
+- 25 left out that the receiving vault needs a customer managed key too.
+
+Not checked: IAM Identity Center with SCIM (3), Cognito (8), GuardDuty plans (15), EFS (26), prices of CloudFront (46).
