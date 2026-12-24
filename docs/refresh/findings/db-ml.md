@@ -29,3 +29,12 @@ The certification page still showed the older weights (38, 19, 31, 12) in the co
 
 ## Questions for John
 None.
+
+## Review
+Reviewed on December 24, 2026, in a session of its own. 50 of 50 answers agree with the key. Nothing in the bank was changed.
+
+Looked up: the explanations of questions 4, 7, 8, 9, 10, 12, 15, 16, 18, 24, 25, 31, 34, 45, 47, 48, 49 and 50, in the documentation of Databricks, MLflow and Spark. No errors found. This confirms facts that were listed above as written from memory: a primary key isn't checked for duplicates (4), an endpoint doesn't follow an alias (16), log_metric uses step 0 by default and log_figure saves an artifact (10), the Imputer has mean, median and mode (24), and the OneHotEncoder drops the last category (25).
+
+Still from memory: weightCol (30), SHAP (43), and what an MLflow run page shows (11). The Databricks page on Optuna uses n_jobs without explaining it (34). WebFetch gave summaries and stored copies, not the full pages.
+
+The certification page still shows the older weights (38, 19, 31, 12) and links the guide of December 9, 2026.
