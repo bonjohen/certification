@@ -32,3 +32,11 @@ Result: 0 kept, 0 corrected, 50 replaced. 10, 15, 15 and 10 questions for weight
 
 ## Questions for John
 None.
+
+## Review
+Reviewed in the gcp-cloud-arch session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 12, 18, 31, 35, 45, 50. The answers were right.
+- Fixed in 12: a longer notice of 120 seconds can now be set for Spot VMs. The hint says so.
+- Read again without a look at the documentation: 3, 5, 16, 21, 28, 39, 43, 49. No contradiction found, but these facts are still from knowledge.
+- Still not confirmed: that running VMs aren't interrupted when a subnet is expanded (35), and that a URL can be signed through impersonation without a key file (50). The pages that were read don't say it.
