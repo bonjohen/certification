@@ -24,3 +24,13 @@ Result: 0 kept, 0 corrected, 50 replaced. 10, 12, 14, 7 and 7 questions for weig
 
 ## Questions for John
 None.
+
+## Review
+Blind answers agree with the key on 50 of 50. Explanations of 32 questions read. Ten with facts from memory or facts that change were compared with the AWS documentation: 8, 20, 21, 27, 35, 38, 43, 44, 46 and 47. They are right, with two additions.
+
+Fixed:
+- 44 said that Amazon Bedrock doesn't share prompts and answers with model providers. That is still true, but AWS may now retain them for a time to detect abuse, depending on the model. Added.
+- 27 gave five minutes or one hour as the life of a prompt cache. Newer models on Bedrock use 30 minutes. Added.
+- 25 had "Orders" in the title, but the question is about products.
+
+Not checked: BERTScore and BLEU (34) and the terms of copyright protection by providers (41) are still from general knowledge. The numbers of four questions in "Not checked" above are off by one or two: the judge model is 35, the service cards 43, copyright 41 and AWS Artifact 47.
