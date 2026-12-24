@@ -30,3 +30,10 @@ Result: 0 kept, 0 corrected, 50 replaced. 12, 10, 10, 9 and 9 questions. The cou
 
 ## Questions for John
 - Two banks now serve the Professional Cloud Architect exam. Keep both, or join them as one bank of 100 questions?
+
+## Review
+Reviewed in the gcp-cloud-fnd session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 5, 8, 11, 18, 28, 33, 36, 44. The answers were right. For 5, Workflows can run for up to a year. For 36, the network price list doesn't name Cloud Storage, so free reading in the same region is still from knowledge.
+- Fixed in 44: Cloud Shell no longer contains Terraform by default, since June 20, 2026. The explanation said that it does.
+- Read again without a look at the documentation: 4, 22, 23, 34, 35, 38, 41, 45, 48. No contradiction found.
