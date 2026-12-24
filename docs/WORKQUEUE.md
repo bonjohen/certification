@@ -48,7 +48,7 @@ Restyle certification.johnboen.com in the Signal system: paper #F4F1EA, raised #
 | 4 | Dead CSS left on 10 provider pages (old .filters, .badge-state.new/.ending/.prep rules) now that system.css owns the catalog list | certification | proposed |  |  |
 | 5 | Accessibility: quiz page landmark regions and missing h1 on results and lesson shells (axe moderate; logged in May, still open) | certification | proposed |  |  |
 | 6 | Results page has only been checked empty; finish a quiz and check scores, breakdowns and certificate in light and dark | certification | proposed |  |  |
-| 7 | Lessons (29) were last touched May 13; add lessons from this session's work (catalog status model, Signal restyle, phone layout) | certification | proposed |  |  |
+| 7 | Lessons (29) were last touched May 13; add lessons from this session's work (catalog status model, Signal restyle, phone layout) | certification | rejected |  |  · overtaken by S5 20, lessons are rebuilt elsewhere |
 | 8 | Monthly catalog check as a scheduled task: re-check every provider's certification page and propose status changes | certification | proposed |  | would run unattended and only add `proposed` rows |
 
 ## Batch S4 · source: John 2026-12-23 14:15 (chat): rework the pages, refresh the questions, add exams
@@ -64,7 +64,7 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 | 5 | New banks, next six: SY0-801, DP-750, DP-800, Databricks Context Engineer, AWS AI Business Strategist (beta), MLA-C02 (beta) | certification | open |  | after S4 4 |
 | 6 | Site files: phone and tablet icons, favicon.ico, web manifest, page descriptions, link preview image, 404 page, robots.txt, sitemap.xml | certification | done |  | John 14:22: "make sure that it has an icon" |
 | 7 | Remove code nothing loads any more: js/app.js, js/results-app.js, js/quiz-engine.js, js/exam-loader.js, js/progress-tracker.js, css/results.css and their tests | certification | proposed |  | the live quiz is js/quiz-page.js and results is js/results-page.js; deleting needs John's yes |
-| 8 | Lessons pages: only the header, footer and title match the redesign; the card grid still has the old small capitals | certification | proposed |  |  |
+| 8 | Lessons pages: only the header, footer and title match the redesign; the card grid still has the old small capitals | certification | rejected |  |  · overtaken by S5 20, lessons are rebuilt elsewhere |
 | 9 | Test for answer giveaways in every bank: letters, longest choice, words like "only" and "never". Input: the 50 banks. Process: a vitest check with each bank's current numbers as its ceiling, so none can get worse, and a target for refreshed banks. Output: the build fails when a bank gets easier to guess | certification | done |  | approved by John 2026-12-23 · tests/unit/guessing.test.js, ceilings in tests/fixtures/guessing-ceilings.json (43 older banks) · aip-c01 and cca-f evened out, 12 of 50 each |
 
 ## Batch S5 · source: docs/refresh/SUMMARY.md (end of the refresh, 2026-12-24)
@@ -83,13 +83,14 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 | 10 | Course cards: name the company in the title, and list courses by Whizlabs and LearnKartS under a heading of their own | certification | done |  | approved by John 2026-12-24 (chat) · catalog field `by`; four courses under "Courses by other companies" |
 | 11 | Dated changes in 2027: retire mla-c01 (Jan 14), az-400 (Feb 1) and sy0-701 (Jun 11); update the questions in the date table of SUMMARY.md; new CISSP outline (Apr 15) | certification | proposed |  |  |
 | 12 | Replace questions on ended products when the guides drop them: ai-103 33 (Sora 2), gh-300 20 (GitHub Spark) | certification | proposed |  |  |
-| 13 | Drop the course gcp-db-devops from the list, bank kept (its course teaches three services that are closed or gone) | certification | proposed |  |  |
+| 13 | Drop the course gcp-db-devops from the list, bank kept (its course teaches three services that are closed or gone) | certification | done |  | approved by John 2026-12-24 (chat) · shown under "Show retired" from now on |
 | 14 | Consider new banks: NVIDIA NCA-AMAD, Google Professional Cloud Network Engineer | certification | proposed |  |  |
 | 15 | Store a fingerprint of each right answer when a bank is built, and test it, so that a single key or choice changed by accident fails (S5 2 can't see that) | certification | done |  | approved by John 2026-12-24 (chat) · tests/fixtures/answer-fingerprints.json; build stores them, `python3 scripts/refresh.py seal <id>` after a deliberate change |
 | 16 | John, at a computer: allow certification.johnboen.com, cdn.jsdelivr.net, learn.microsoft.com, docs.aws.amazon.com, docs.cloud.google.com, docs.github.com and docs.databricks.com under claude.ai Settings > Capabilities | john | needs-john |  | lets scripts read full documentation pages |
 | 17 | Publish only when the tests pass: an agent adds a deploy workflow, then John sets Pages > Source to GitHub Actions | john | needs-john |  | do both together, because the workflow fails until the setting is changed |
-| 18 | Compare cca-f with a newer Architect Foundations guide: Anthropic updated its other guides on December 7, 2026, and one for this exam seems to be in the same place | certification | proposed |  | found by the ccdv-f agent, not opened |
+| 18 | Compare cca-f with a newer Architect Foundations guide: Anthropic updated its other guides on December 7, 2026, and one for this exam seems to be in the same place | certification | done |  | approved by John 2026-12-24 (chat) · no change needed: the bank follows version 1.2 of December 2026, the other file is version 1.1 of November |
 | 19 | Consider banks for CCDV-P (Claude Certified Developer, Professional) and NVIDIA NCP-GENL | certification | proposed |  | both exist, with official pages |
+| 20 | Remove the Lessons links from all pages and the sitemap. The files stay in docs/lessons and lessons.html as a source for the rebuild | certification | done |  | John 2026-12-24 (chat) · the rebuild is planned in https://claude.ai/artifact/Q93jDHvrQK1fB44NHjYyKJ |
 
 ## Questions for John
 
