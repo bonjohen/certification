@@ -10,6 +10,7 @@ Result: 0 kept, 0 corrected, 50 replaced. 17, 13, 11 and 9 questions for weights
 - Nothing on topics of the current guide: vector indexes, language models in pipelines, Iceberg maintenance, SageMaker Catalog, zero-ETL, Lambda storage, data skew, locks, SQL windows.
 
 ## Not checked
+- The live page: certification.johnboen.com is blocked from the agent's session. GitHub reported test, build and deploy as successful.
 - The guide and the documentation were read through a fetch tool that returns summaries, not the original pages.
 - Written from knowledge: the comparison of HNSW and IVFFlat (18), salting and Adaptive Query Execution (40), SQL windows (34), session windows and watermarks in Flink (9), NAT gateway for a fixed address (8), S3 events through EventBridge (7), locks taken by TRUNCATE (37), IAM authentication for RDS (43), the actions of Glue Data Quality on single rows in a job (39, only the existence of row-level results was checked).
 - Checked in the documentation: limits and retention of Kinesis Data Streams, error handling of the Lambda mapping, SQS concurrency, Lambda limits and EFS, Firehose conversion, file grouping and bookmarks in Glue, Redshift Data API, Distributed Map, partition projection, crawler grouping, S3 classes, S3 Tables, TTL, distribution styles, COPY, zero-ETL, Redshift Serverless, data masking, data sharing, DMS Schema Conversion, MWAA workers, Logs Insights, Glue events, LF-Tags, KMS across accounts, Secrets Manager, CloudTrail, Region deny policy, AWS Config, and the lists of services in maintenance and sunset.
