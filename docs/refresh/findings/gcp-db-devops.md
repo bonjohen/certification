@@ -32,3 +32,10 @@ Result: 0 kept, 0 corrected, 50 replaced. 20 questions on databases, 12 on big d
 
 ## Questions for John
 - This course teaches three services that no longer exist or are closed. Should the site go on listing it, or drop it in favor of gcp-data-eng and gcp-db-stor?
+
+## Review
+Reviewed in the gcp-db-stor session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 5, 10, 14, 17, 37, 47. All were right, and nothing had to be fixed.
+- Read again without a look at the documentation: 1, 7, 12, 15, 19, 20, 26, 27, 32, 38, 49. No contradiction found, but these facts are still from knowledge.
+- Not confirmed: that real-time updates are off by default in the Enterprise edition of Firestore (hint in 11). The page on editions says that both editions support them, and nothing on the default.
