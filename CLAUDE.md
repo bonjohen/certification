@@ -87,6 +87,7 @@ Add the bank under `data/{provider}/` and its row in `data/catalog.json`. To ret
 ### Scripts (`scripts/`)
 
 - `accessibility-audit.js` — Runs axe-core accessibility checks
+- `refresh.py` — Claims, checks and builds one exam bank at a time from a draft. Method: `docs/refresh/PRIMER.md`
 
 ## Decision-Making
 

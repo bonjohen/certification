@@ -26,6 +26,10 @@ John approves all work. Nothing is worked until he has approved it.
 - John approves by setting a row to `open` in the queue, or by saying so in chat; then the agent sets it `open` and notes "approved by John <date>". He rejects by setting `rejected`.
 - Questions go in the **Questions for John** table. Ask them in chat too, in plain text, one short question each, with the option you'd pick first.
 
+## Refreshing exams (scheduled, from 2026-12-24)
+
+An hourly scheduled task works through the exams, one per run. If you were woken by it, follow [docs/refresh/PRIMER.md](refresh/PRIMER.md) and nothing else in this file. Any other session: don't refresh an exam by hand while the task is running, and don't edit a bank that `docs/refresh/queue.json` shows as `claimed`.
+
 ## Every run
 
 1. **Pull.**
