@@ -27,3 +27,9 @@ Result: 0 kept, 0 corrected, 50 replaced. 12, 15, 17 and 6 questions for weights
 
 ## Questions for John
 None.
+
+## Review
+December 24, 2026. A blind test agreed with the key on 50 of 50. No question was unclear.
+- Looked up in the AWS documentation (stored copies, read through a fetch tool): CloudTrail event history (16), Security Hub sources (18), GuardDuty trial (19), ACM prices (20), Parameter Store rotation (26), Outposts (29), network ACL order (37), Direct Connect encryption (38), FSx (40), SQS retention (43), X-Ray and OpenTelemetry (44), cost allocation tags (49). For the 30 minutes of Lambda (34) and the name AWS Quick (42), only search results were seen, which agree.
+- Fixed: deep point 1 of question 49. AWS states two waits of up to 24 hours: before a tag can be activated, and before Cost Explorer shows it.
+- Still from knowledge: 4, 17, 32, 33, 41.
