@@ -65,6 +65,7 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 | 6 | Site files: phone and tablet icons, favicon.ico, web manifest, page descriptions, link preview image, 404 page, robots.txt, sitemap.xml | certification | done |  | John 14:22: "make sure that it has an icon" |
 | 7 | Remove code nothing loads any more: js/app.js, js/results-app.js, js/quiz-engine.js, js/exam-loader.js, js/progress-tracker.js, css/results.css and their tests | certification | proposed |  | the live quiz is js/quiz-page.js and results is js/results-page.js; deleting needs John's yes |
 | 8 | Lessons pages: only the header, footer and title match the redesign; the card grid still has the old small capitals | certification | proposed |  |  |
+| 9 | Test for answer giveaways in every bank: letters, longest choice, words like "only" and "never". Input: the 50 banks. Process: a vitest check with each bank's current numbers as its ceiling, so none can get worse, and a target for refreshed banks. Output: the build fails when a bank gets easier to guess | certification | proposed |  | nothing in the build checks this today, see docs/lessons/29 · refreshed banks still lean: aip-c01 24 of 50, cca-f 30 of 50, bring both near 13 |
 
 ## Questions for John
 
