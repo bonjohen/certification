@@ -27,3 +27,8 @@ Result: 0 kept, 0 corrected, 50 replaced. 8, 5, 7, 6, 6, 6, 7 and 5 questions fo
 
 ## Questions for John
 None.
+December 24, 2026. A blind test agreed with the key on 50 of 50. No question was unclear.
+- Looked up (stored copies, read through a fetch tool): root of trust and maker's data, NIST SP 1800-34 (7); revocation and offline access of protected files (13); Biba rules, Wikipedia only (14); IR 8547 dates (17); sprinkler types (20); AH, ESP and NAT, RFC 3715 (23); MAC bypass (25); attribute-based control, SP 800-162 (29); 120-character managed passwords (31); EPSS (35); disclosure limits (38); fail safe and fail secure (45); insecure direct object reference (46); SLSA levels (47). The status of the 96-hour proposal (3) was also confirmed: the Council has a position, the Parliament hasn't voted.
+- Fixed: deep point 2 of question 38. 90 days is still common, but Google's Project Zero announced 60 days from February 2, 2027 and 30 days from January 3, 2028.
+- The order of the canons (1): neither the ISC2 ethics page nor its conduct e-book states a ranking. The key holds without one, because hiding the danger breaks the first canon by itself.
+- Still open: the OWASP 2025 page moved and couldn't be opened, so 46 rests on a vendor article and search results. WPA3 (22) wasn't checked again. The management questions are judgment and have no source.
