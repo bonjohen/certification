@@ -17,7 +17,7 @@ Result: 0 kept, 0 corrected, 50 replaced. 12, 15, 17 and 6 questions for weights
 - Taken from the findings on dea-c01, because the page couldn't be opened again: Lambda functions of 30 minutes (34).
 - Written from knowledge: Well-Architected pillars (4), CloudTrail history (16), AWS Config (17), GuardDuty trial (19), ACM (20), Outposts (29), instance families (32), EKS and Fargate (33), network ACLs (37), VPN and Direct Connect (38), FSx and EFS (40), Textract (41), SQS retention (43), X-Ray and OpenTelemetry (44), activation of cost allocation tags within 24 hours (49).
 - Guide items without a question of their own: data transfer costs, storage tiers in billing, AWS Partner Network and Marketplace, Trust and Safety team, re:Post and Prescriptive Guidance, AWS Health Dashboard (in a deep point), WorkSpaces, Amplify, IoT Core, Amazon Connect, EventBridge, AWS Backup, Storage Gateway (in a deep point), SageMaker AI, Free Tier (the guide doesn't name it).
-- certification.johnboen.com: not opened yet.
+- certification.johnboen.com is blocked from the agent's session, so no question was opened there. GitHub reported test, build and deploy as successful.
 
 ## Should change, not done
 - Names: the guide uses Application Migration Service, Amazon Quick, Amazon AppStream 2.0 and Amazon Connect. The products are now AWS Transform MGN, AWS Quick, WorkSpaces Applications and Amazon Connect Customer. Look again at the next guide version.
