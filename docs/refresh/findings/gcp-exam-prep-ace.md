@@ -32,3 +32,10 @@ Result: 0 kept, 0 corrected, 50 replaced. 19, 16 and 15 questions for the three 
 
 ## Questions for John
 - As in gcp-db-stor: should the Google page list courses by other companies at all? This is the third one, after gcp-db-stor and gcp-db-devops.
+
+## Review
+Reviewed in the gcp-fund-core session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 2, 15, 28, 33, 38. The answers were right. That Autopilot bills the requests of normal Pods (28) is now confirmed.
+- Made exact in 15: a VPN tunnel carries 1 to 3 Gbit/s, depending on the packet size. In 33: to remove the cron jobs, the file must contain the line `cron:`, not be empty.
+- Read again without a look at the documentation: 3, 8, 12, 14, 17, 19, 20, 22, 23, 24, 26, 29, 30, 42, 45, 46, 49, 50. No contradiction found, but these facts are still from knowledge.
