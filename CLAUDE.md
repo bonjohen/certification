@@ -25,7 +25,7 @@ No build step — pure static site. Tests use vitest + jsdom (configured in `vit
 | Azure | `az-*`, `dp-*`, `ai-*`, `sc-*` | `azure.html` | `data/azure/` |
 | AWS | `clf-*`, `saa-*`, `dva-*`, `soa-*`, `dea-*`, `mla-*`, `aif-*`, `aip-*`, `sap-*` | `aws.html` | `data/aws/` |
 | GCP | `gcp-*`, `cloud-data-engineer`, `gen-ai-leader`, `pro-ml-eng` | `gcp.html` | `data/gcp/` |
-| Anthropic | `cca-*` | `anthropic.html` | `data/anthropic/` |
+| Anthropic | `cca-*`, `ccar-*`, `ccdv-*`, `ccao-*` | `anthropic.html` | `data/anthropic/` |
 | CompTIA | `sy0-*`, `cas-*`, `cv0-*`, `core*`, `pt0-*`, `cs0-*` | `comptia.html` | `data/comptia/` |
 | ISC2 | `cissp`, `ccsp`, `sscp`, `cap` | `isc2.html` | `data/isc2/` |
 | GitHub | `gh-*` | `github.html` | `data/github/` |
@@ -63,7 +63,7 @@ Every page head carries a description, link preview tags, icons (`favicon.ico`, 
 
 Exam data is JSON at `data/{provider}/{exam-code}.json`, validated against `data/schema/certification.schema.json`.
 
-`data/catalog.json` holds the editorial metadata for every exam: display code, title, description, level, `status` (`active`, `beta`, `updating`, `retiring`, `retired`, `course`), `gaDate`, `retireDate`, `replacedBy`, `note`, `source` URL and `checked` date. "New" is computed from `gaDate` (`newDays`, default 180), never stored. Provider pages, the index counts and the quiz status banner all render from it (`js/catalog.js`, `js/catalog-page.js`, `js/catalog-index.js`, `js/catalog-quiz.js`). Retired exams are hidden unless the visitor turns on "Show retired"; their banks are kept. `tests/unit/catalog.test.js` fails if an exam file has no catalog entry.
+`data/catalog.json` holds the editorial metadata for every exam: display code, title, description, level, `status` (`active`, `beta`, `updating`, `retiring`, `retired`, `course`), `gaDate`, `retireDate`, `replacedBy`, `note`, `source` URL and `checked` date. A course that isn't the provider's own names its company in `by` and gets its own section. "New" is computed from `gaDate` (`newDays`, default 180), never stored. Provider pages, the index counts and the quiz status banner all render from it (`js/catalog.js`, `js/catalog-page.js`, `js/catalog-index.js`, `js/catalog-quiz.js`). Retired exams are hidden unless the visitor turns on "Show retired"; their banks are kept. `tests/unit/catalog.test.js` fails if an exam file has no catalog entry.
 
 ### Key pages
 

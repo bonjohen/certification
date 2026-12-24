@@ -12,17 +12,21 @@ function store(key, val) {
   try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch { return null; }
 }
 
-/** Sections in order: certification exams by level, then training courses. Retired exams are left out. */
+const COURSES = 'Training courses', OTHERS = 'Courses by other companies';
+
+/** Sections in order: certification exams by level, the provider's courses, courses by other companies (`by`). Retired exams are left out. */
 export function groupExams(list) {
   const groups = new Map();
   for (const e of list) {
     if (e.status === 'retired') continue;
-    const name = e.status === 'course' ? 'Training courses' : e.level || 'Other';
+    const name = e.status === 'course' ? (e.by ? OTHERS : COURSES) : e.level || 'Other';
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(e);
   }
-  const courses = groups.get('Training courses');
-  if (courses) { groups.delete('Training courses'); groups.set('Training courses', courses); }
+  for (const last of [COURSES, OTHERS]) {
+    const courses = groups.get(last);
+    if (courses) { groups.delete(last); groups.set(last, courses); }
+  }
   return [...groups];
 }
 

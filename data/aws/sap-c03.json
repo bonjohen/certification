@@ -1,0 +1,2446 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "examCode": "SAP-C03",
+    "examTitle": "AWS Certified Solutions Architect - Professional",
+    "provider": "Amazon Web Services",
+    "description": "Practice for the AWS Certified Solutions Architect - Professional exam (SAP-C03), written to the official exam guide: cloud architecture with AI and hybrid networks, security and governance, cost, resilience and migration, and operations and automation.",
+    "totalQuestions": 50,
+    "createdDate": "2026-12-24",
+    "lastModified": "2026-12-24T00:00:00Z",
+    "categories": {
+      "cat-design": "Architecture Design and Implementation Built for the Cloud",
+      "cat-security": "Security, Compliance, and Governance",
+      "cat-cost": "Cost-Optimized Architecture Design",
+      "cat-resilience": "Resilience, Migration, and Business Continuity",
+      "cat-operations": "Operational Excellence and Automation"
+    }
+  },
+  "glossary": {},
+  "questions": [
+    {
+      "id": 1,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "Events That Stop Halfway",
+      "scenario": "Forty accounts send their events to a central Amazon EventBridge bus in a hub account. A rule in the hub account sends all order events on to a bus in the billing account. Orders from the hub account itself arrive there. Orders from the forty accounts reach the hub, but never the billing account.",
+      "questionText": "What should the architect change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Let a rule in each source account send its order events to the billing bus"
+        },
+        {
+          "letter": "B",
+          "text": "Add the organization's ID to the resource policy of the billing bus"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on an archive for the hub bus, and replay the events each hour"
+        },
+        {
+          "letter": "D",
+          "text": "Give the rule in the hub account a new IAM role for the billing bus"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "An event may cross from one account to another. How many times?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Each source account needs a rule that sends the order events to the billing bus itself. EventBridge doesn't pass an event that came from another account on to a third account. The policy and the role are fine, because the hub's own events arrive. An archive replays events to the bus that they came from, so the same limit applies."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The same limit applies to three buses in one account: an event that was forwarded once isn't forwarded again.</li><li>A rule with a bus in another account as its target needs an IAM role in the sending account. The receiving bus needs a resource policy.</li><li>Events sent to another account are billed to the sender as custom events. Filter in the source account to keep this small.</li></ul>"
+        }
+      ],
+      "tags": [
+        "EventBridge",
+        "Multi-account"
+      ]
+    },
+    {
+      "id": 2,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "Ten Days Without an Answer",
+      "scenario": "A team writes an insurance process in Python, in one AWS Lambda function. The function checks a claim, asks a partner for a report and then calculates the payment. The partner answers with a callback after up to ten days. The team wants to keep the flow in its Python code and not pay for the waiting time.",
+      "questionText": "Which design fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A Step Functions Express Workflow that waits with a task token"
+        },
+        {
+          "letter": "B",
+          "text": "A Lambda function with the longest timeout that polls the partner's service"
+        },
+        {
+          "letter": "C",
+          "text": "A durable Lambda function that suspends until the callback arrives"
+        },
+        {
+          "letter": "D",
+          "text": "An Amazon SQS queue that delays the next message for ten days"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare ten days with the limits of each service."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A durable function saves its progress in checkpoints and suspends while it waits, so there's no charge for compute until the callback arrives. A durable execution can run for up to one year. Express Workflows end after five minutes and don't support task tokens. An on-demand Lambda function runs for 30 minutes at most. Amazon SQS can delay a message for 15 minutes at most."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>After a wait, the function starts from the top and skips the steps that are already saved. Code outside of a step runs again, so it must give the same result each time.</li><li>A Step Functions Standard Workflow can also wait for up to a year. It fits better when the flow connects many AWS services and others need to see it as a diagram.</li><li>Set a timeout for the callback. Otherwise a lost answer is noticed very late.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Lambda",
+        "Durable execution"
+      ]
+    },
+    {
+      "id": 3,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "Services in Sixty VPCs",
+      "scenario": "A company runs HTTP services on Amazon ECS, Amazon EKS and AWS Lambda, in 60 VPCs of 35 accounts. Many of the VPCs use the same address ranges. Services should call each other by name, with routing by path. Each call should be authorized with IAM. The teams don't want to run proxies in their containers.",
+      "questionText": "Which solution fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "VPC peering between the VPCs, with a load balancer in each"
+        },
+        {
+          "letter": "B",
+          "text": "An Amazon VPC Lattice service network, shared through AWS RAM"
+        },
+        {
+          "letter": "C",
+          "text": "An AWS Transit Gateway, with one route table for each of the teams"
+        },
+        {
+          "letter": "D",
+          "text": "Amazon ECS Service Connect, with one namespace for all teams"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two facts exclude most choices: equal address ranges, and three kinds of compute."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "VPC Lattice connects services across VPCs and accounts through a service network, and it works with overlapping address ranges. AWS RAM shares the network, and auth policies check each call with IAM. A transit gateway and VPC peering route by IP address, so equal ranges are a problem, and they know nothing about paths. Service Connect is made for services on Amazon ECS, not for Lambda or Amazon EKS."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Auth policies can sit on the service network and on a single service. Use the network for broad rules, such as the organization, and the service for exact callers.</li><li>Callers have to sign their requests with SigV4 when the policy checks an IAM identity.</li><li>You pay per service and hour, per request and for the data. For one very large data flow between two VPCs, compare this with other paths.</li></ul>"
+        }
+      ],
+      "tags": [
+        "VPC Lattice",
+        "AWS RAM",
+        "Microservices"
+      ]
+    },
+    {
+      "id": 4,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "Busy Queue, Bored Processors",
+      "scenario": "Worker tasks on Amazon ECS with AWS Fargate take jobs from an Amazon SQS queue. Each job waits most of its time for an external service. The service scales with target tracking on CPU at 60 percent. The queue grows for hours, but CPU stays at 15 percent and no tasks are added.",
+      "questionText": "Which scaling signal should the team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The total number of messages in the queue"
+        },
+        {
+          "letter": "B",
+          "text": "The average CPU use, with a target of 14 percent"
+        },
+        {
+          "letter": "C",
+          "text": "The average memory use of all running tasks"
+        },
+        {
+          "letter": "D",
+          "text": "The number of waiting messages per running task"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The signal should fall when tasks are added, and it should show the work that waits."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The number of messages per running task shows how much work waits for each worker. It falls when tasks are added, so target tracking can hold it at a fixed value. CPU and memory don't show the backlog here, because the tasks spend their time waiting. The total number of messages says nothing about whether the present number of tasks can handle them in time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Work out the target from the acceptable delay: with 10 seconds per job and a delay of 5 minutes, one task may have 30 messages waiting.</li><li>Set a maximum number of tasks that the external service can take. Otherwise scaling moves the problem there.</li><li>Protect tasks that are in the middle of a long job with ECS task scale-in protection.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon ECS",
+        "Amazon SQS",
+        "Auto scaling"
+      ]
+    },
+    {
+      "id": 5,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "Eight Thousand Tenants, One Table",
+      "scenario": "A software company keeps the data of 8,000 tenants in one Amazon DynamoDB table. The partition key starts with the tenant ID. After an error in the code, one tenant saw data of another. In future, IAM should prevent this, even if the code asks for the wrong key.",
+      "questionText": "Which design fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "One role for each tenant, with a policy that names its keys and is created at sign-up"
+        },
+        {
+          "letter": "B",
+          "text": "One role for the service, with a filter expression for the tenant ID in every query"
+        },
+        {
+          "letter": "C",
+          "text": "One role, assumed with the tenant ID as a session tag, that is checked against <code>dynamodb:LeadingKeys</code>"
+        },
+        {
+          "letter": "D",
+          "text": "One customer managed KMS key for each tenant, with the tenant ID in the encryption context of the table"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The policy has to know the tenant of the current request."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The service assumes the role for each tenant with the tenant ID as a session tag, and the policy compares the tag with <code>dynamodb:LeadingKeys</code>. IAM then denies each key of another tenant, whatever the code asks for. With 8,000 roles, the company runs into the quota for roles in an account. A filter expression is part of the code, so an error in the code can leave it out. A DynamoDB table is encrypted with one key, not with one per tenant."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The tenant ID must come from a verified token, for example from Amazon Cognito. If the caller can choose it, the check is worthless.</li><li>A policy with this condition should allow Query and GetItem, but not Scan, because a scan has no partition key.</li><li>Keep the temporary credentials for some minutes per tenant. Calling AWS STS for each request adds latency and can be throttled.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Multi-tenant",
+        "DynamoDB",
+        "ABAC"
+      ]
+    },
+    {
+      "id": 6,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "A Check on Every Request",
+      "scenario": "A media site delivers 200,000 requests per second through Amazon CloudFront, and nearly all are answered from the cache. Each request carries a signed token. An invalid token has to be refused before the cache answers. The check takes much less than a millisecond, and the key for it changes each week.",
+      "questionText": "Where should the check run?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "In a Lambda@Edge function on origin request, with the key in the code of the function"
+        },
+        {
+          "letter": "B",
+          "text": "In a Lambda@Edge function on viewer request, with the key in AWS Secrets Manager"
+        },
+        {
+          "letter": "C",
+          "text": "In a Lambda authorizer at Amazon API Gateway, which serves as the origin of the site"
+        },
+        {
+          "letter": "D",
+          "text": "In a CloudFront function on viewer request, with the key in CloudFront KeyValueStore"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look at the number of requests, and at where a cached answer comes from."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A CloudFront function runs on each viewer request, before the cache, and scales to millions of requests per second. It can read the key from KeyValueStore, so a new key needs no new version of the code. Lambda@Edge is limited to 10,000 requests per second in each Region, and a call to Secrets Manager adds latency. An origin request happens after a cache miss, so cached files would go out unchecked. The same is true for an authorizer at the origin."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>CloudFront Functions can't read the body of a request. For that, use Lambda@Edge.</li><li>A CloudFront function has at most 10 KB of code and 2 MB of memory.</li><li>If the check is all you need, look at signed URLs and signed cookies first. CloudFront checks them without your code.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CloudFront",
+        "Edge"
+      ]
+    },
+    {
+      "id": 7,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "Thirty APIs for Many Agents",
+      "scenario": "A bank has 30 internal REST APIs with OpenAPI descriptions, and some Lambda functions. Several teams build AI agents with different frameworks. All agents should find and call these APIs as tools through MCP. Access should be controlled at one place, and no team wants to write MCP servers.",
+      "questionText": "What should the architect use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Amazon Bedrock AgentCore Gateway, with the APIs and functions as targets"
+        },
+        {
+          "letter": "B",
+          "text": "Amazon Bedrock Agents Classic, with an action group for each of the APIs"
+        },
+        {
+          "letter": "C",
+          "text": "Amazon API Gateway, with a usage plan and an API key for each of the agents"
+        },
+        {
+          "letter": "D",
+          "text": "Amazon Bedrock Knowledge Bases, with the OpenAPI files as a data source"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Something has to translate between MCP and the APIs that exist."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "AgentCore Gateway turns APIs and Lambda functions into tools that agents reach through MCP at one endpoint. The targets are described by the OpenAPI files that exist, and the gateway checks who may call it. Agents Classic is in maintenance, and its action groups belong to one agent. A knowledge base finds text, but it doesn't call an API. API Gateway controls access to APIs, but usage plans and keys don't make them MCP tools."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The gateway has two sides: it checks the token of the caller, and it adds the credentials that each target needs.</li><li>With many tools, turn on the semantic search. The agent then gets the few tools that fit the task, which keeps the prompt short.</li><li>Leave out operations that an agent shouldn't use. A smaller OpenAPI file is a simple and strong control.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AgentCore",
+        "MCP",
+        "Generative AI"
+      ]
+    },
+    {
+      "id": 8,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "Large Scans, Now and Then",
+      "scenario": "A clinic group sends 3D scans of about 400 MB to a model of its own on Amazon SageMaker AI. One scan takes 20 minutes to process. Between 5 and 40 scans arrive each day, at any hour, and a result is needed within about an hour. When no scan is waiting, no instance should be billed.",
+      "questionText": "Which kind of inference fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A real-time endpoint with a scaling policy on the use of the CPU"
+        },
+        {
+          "letter": "B",
+          "text": "An asynchronous endpoint that scales down to zero instances"
+        },
+        {
+          "letter": "C",
+          "text": "A serverless endpoint with provisioned concurrency"
+        },
+        {
+          "letter": "D",
+          "text": "A batch transform job that starts once per night"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Three numbers decide: the size, the time per scan, and the time to the result."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An asynchronous endpoint puts requests in a queue, and it can scale down to zero instances when the queue is empty. It takes payloads of up to 1 GB from Amazon S3 and up to one hour of processing. Real-time and serverless endpoints are made for small payloads and answers within seconds to a few minutes. A nightly batch job delivers its results too late."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The caller gets the place of the result right away. Amazon SNS can tell it when the result is there.</li><li>Scaling up from zero takes some minutes, because an instance has to start and load the model. Include that in the hour.</li><li>Scale on the backlog per instance, and add a rule that starts the first instance when a request is waiting.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SageMaker AI",
+        "Inference"
+      ]
+    },
+    {
+      "id": 9,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "Ninety Seconds of Silence",
+      "scenario": "A company connects its data center to AWS with two Direct Connect connections at two locations. Both announce the same routes over BGP. When a provider cut a fiber, the router's port stayed up, and traffic was lost for about 90 seconds before the second path took over. The company needs a switch in about a second.",
+      "questionText": "What should the network team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set the BGP community 7224:7300 on the second path"
+        },
+        {
+          "letter": "B",
+          "text": "Ask AWS to turn on BFD for both virtual interfaces"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on asynchronous BFD on the company's own routers"
+        },
+        {
+          "letter": "D",
+          "text": "Add a Site-to-Site VPN connection as a third path"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The second path is fine. What takes so long is noticing that the first one is gone."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With asynchronous BFD, the routers detect a dead path in about a second, instead of waiting for BGP. Without it, BGP waits until its hold time of 90 seconds has passed. AWS has BFD turned on for each virtual interface already, and it starts to work when the company's own router is set up for it. A community sets which path is preferred, not how fast a failure is found. A third path would wait for the same timer."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>AWS uses an interval of 300 milliseconds and a multiplier of 3, so a failure is found in just under a second.</li><li>For planned work, AWS sends BGP signals before a session goes down, such as a longer AS path. Set up your router to act on them.</li><li>Test the switch on a quiet day. Direct Connect has a failover test that takes a BGP session down for a set time.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Direct Connect",
+        "BGP",
+        "Hybrid network"
+      ]
+    },
+    {
+      "id": 10,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "The Same DNS in Eighty VPCs",
+      "scenario": "A company has 80 VPCs in 50 accounts of one Region. Each VPC needs the same six private hosted zones, the same rules for forwarding names to the data center, and the same DNS Firewall rules. Scripts attach these one by one, and new VPCs are often incomplete.",
+      "questionText": "What makes this simplest to manage?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A Route 53 Profile that holds these settings and is shared through AWS RAM"
+        },
+        {
+          "letter": "B",
+          "text": "A StackSet that attaches each zone and rule to all of the VPCs of an account"
+        },
+        {
+          "letter": "C",
+          "text": "An inbound Resolver endpoint in each VPC, with a central list of its addresses"
+        },
+        {
+          "letter": "D",
+          "text": "A pair of own DNS servers in a shared VPC, set through DHCP option sets"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look for one object that can be attached to a VPC and holds all three kinds of settings."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A Route 53 Profile holds private hosted zones, Resolver rules and DNS Firewall rule groups in one object. It's shared with the other accounts through AWS RAM, and each VPC gets all settings with one association. Inbound endpoints answer queries from outside of AWS, which isn't the problem here. Own DNS servers are more to run, and they replace what Route 53 already does. A StackSet still has to manage hundreds of single attachments."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Profiles belong to a Region. For a second Region, create a second one.</li><li>A VPC can have up to two Profiles, and the lower number has priority when they overlap. This allows one from the company and one from the team.</li><li>Create the association in the same template as the VPC. Then a new VPC has the right DNS from the first minute.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Route 53 Profiles",
+        "Hybrid DNS",
+        "AWS RAM"
+      ]
+    },
+    {
+      "id": 11,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "The Firewall That Sees Half",
+      "scenario": "All traffic between VPCs passes through an inspection VPC that is attached to a transit gateway. Two firewall instances from another vendor run there, in two Availability Zones. Some connections between servers in different zones hang. The logs show that one firewall saw the request, and the other one got the answer and dropped it.",
+      "questionText": "What fixes this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A stateless rule on both firewalls that accepts answers"
+        },
+        {
+          "letter": "B",
+          "text": "Appliance mode on the attachment of the inspection VPC"
+        },
+        {
+          "letter": "C",
+          "text": "Appliance mode on the attachments of the server VPCs"
+        },
+        {
+          "letter": "D",
+          "text": "A second transit gateway that carries the return traffic"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Both directions of a flow must use the same zone. Which attachment decides this?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With appliance mode on the attachment of the inspection VPC, the transit gateway sends both directions of a flow to the same network interface. Without it, the traffic stays in the zone where it started, so the answer can reach the other firewall. The setting belongs to the VPC with the firewalls, not to those of the servers. A stateless rule would let traffic pass unchecked. Two transit gateways don't share the state of a flow, so they would make it worse."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Attachments for AWS Network Firewall and for Gateway Load Balancer functions have appliance mode turned on automatically.</li><li>Changing the setting can move connections that are open. Do it in a maintenance window.</li><li>Attach a subnet in each zone that has a firewall. The transit gateway can use just the zones that have an attachment.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Transit Gateway",
+        "Traffic inspection"
+      ]
+    },
+    {
+      "id": 12,
+      "categoryRef": "cat-design",
+      "difficulty": "advanced",
+      "title": "A Subnet Without IPv4",
+      "scenario": "A company runs out of private IPv4 addresses and moves its containers into subnets that have IPv6 alone. The containers must call the API of a partner on the internet, and this API has an IPv4 address and no IPv6 address. All calls to it now fail.",
+      "questionText": "What should the team set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A second IPv6 range for the VPC, and an AAAA record in a private hosted zone"
+        },
+        {
+          "letter": "B",
+          "text": "An egress-only internet gateway, and a route for <code>::/0</code> from the subnets"
+        },
+        {
+          "letter": "C",
+          "text": "A private NAT gateway, and a route for <code>0.0.0.0/0</code> from the subnets"
+        },
+        {
+          "letter": "D",
+          "text": "DNS64 for the subnets, and a route for <code>64:ff9b::/96</code> to a NAT gateway"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two steps are needed: an address that the container can use, and something that translates it."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "DNS64 gives the containers an IPv6 address that contains the partner's IPv4 address, with the prefix <code>64:ff9b::/96</code>. The route sends this prefix to a NAT gateway, which translates between both versions. An egress-only gateway carries IPv6, so it can't reach an IPv4 address. The containers have no IPv4 address, so a route for <code>0.0.0.0/0</code> doesn't help them. An AAAA record of your own needs an IPv6 address of the partner, and there is none."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>DNS64 is a setting of the subnet. Names that have an IPv6 address are answered unchanged, and don't use the NAT gateway.</li><li>NAT64 is built into each NAT gateway and needs no switch. Allow the prefix in security groups and network ACLs.</li><li>The same way works for IPv4 systems in a data center, with an outbound Resolver endpoint for their names.</li></ul>"
+        }
+      ],
+      "tags": [
+        "IPv6",
+        "NAT gateway",
+        "VPC"
+      ]
+    },
+    {
+      "id": 13,
+      "categoryRef": "cat-design",
+      "difficulty": "intermediate",
+      "title": "Common Customers, Secret Lists",
+      "scenario": "An airline and a hotel chain want to know how many customers they share, and how these customers spend. Both keep their customer data in Amazon S3 in their own AWS accounts. Neither may see single records of the other, and only totals above a minimum group size may leave the analysis.",
+      "questionText": "Which service fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Amazon Redshift data sharing, with a view that hides the names"
+        },
+        {
+          "letter": "B",
+          "text": "Amazon S3 Access Points, with a policy for the partner's analysts"
+        },
+        {
+          "letter": "C",
+          "text": "AWS Clean Rooms, with analysis rules on the tables of both"
+        },
+        {
+          "letter": "D",
+          "text": "AWS Lake Formation, with column filters for the other account"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The partner may ask questions, but must not see rows."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "AWS Clean Rooms lets both companies analyze their tables together, and analysis rules decide which queries and results are allowed. The rules can demand totals over a minimum number of customers, so single records stay hidden. Lake Formation filters, a shared view and access points all give the partner rows that it can read, even if some columns are missing."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Clean Rooms reads the data where it is. Neither side has to load it into a common database.</li><li>The members decide in advance who may run queries, who gets results and who pays for the compute.</li><li>Without names, people can still be identified by a rare combination of facts. Set the minimum group size with that in mind.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AWS Clean Rooms",
+        "Data sharing"
+      ]
+    },
+    {
+      "id": 14,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "The Bucket Shared With a Stranger",
+      "scenario": "A company has 200 accounts in AWS Organizations. A team gave an outside account read access in the policy of an Amazon S3 bucket. The company wants one central rule: no bucket in a member account can be read by identities from outside, whatever its bucket policy says. AWS services must keep their access.",
+      "questionText": "What should the security team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "IAM Access Analyzer, with the whole organization as its zone of trust"
+        },
+        {
+          "letter": "B",
+          "text": "A service control policy that denies reading objects to principals from outside accounts"
+        },
+        {
+          "letter": "C",
+          "text": "S3 Block Public Access, turned on for all of the accounts in the organization"
+        },
+        {
+          "letter": "D",
+          "text": "A resource control policy that denies outside principals and exempts AWS services"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One type of policy limits your identities. Another one limits your resources."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A resource control policy limits what anyone can do with the resources in member accounts, and this includes principals from outside. It can deny access when <code>aws:PrincipalOrgID</code> isn't the company's own, and exempt AWS services. A service control policy applies to the company's own identities, not to those of the stranger. Block Public Access stops public policies, but a policy that names one account isn't public. Access Analyzer reports the access and doesn't stop it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Resource control policies cover a list of services, such as Amazon S3, AWS KMS, Amazon SQS and AWS Secrets Manager. Check that yours is on it.</li><li>They don't apply to resources in the management account. That's one more reason to keep no data there.</li><li>Run Access Analyzer first. Its findings show which outside access exists today and would break.</li></ul>"
+        }
+      ],
+      "tags": [
+        "RCP",
+        "AWS Organizations",
+        "Amazon S3"
+      ]
+    },
+    {
+      "id": 15,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "Servers With Old Keys",
+      "scenario": "Eighty servers in a data center upload files to Amazon S3. They use access keys of IAM users, and some keys are four years old. The company runs its own certificate authority, and each server has an X.509 certificate. The security team wants to get rid of the long-term keys.",
+      "questionText": "What should the servers use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "AWS Private CA, with new certificates that hold the ARN of an IAM role"
+        },
+        {
+          "letter": "B",
+          "text": "IAM Roles Anywhere, with the company's certificate authority as trust anchor"
+        },
+        {
+          "letter": "C",
+          "text": "IAM Identity Center, with one permission set and one user for each server"
+        },
+        {
+          "letter": "D",
+          "text": "AWS Secrets Manager, with a new access key for each of the servers every 30 days"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The servers already have something that proves who they are."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "IAM Roles Anywhere exchanges a certificate for temporary credentials of an IAM role. The company registers its certificate authority as a trust anchor, so the certificates on the servers can be used as they are. Identity Center is made for people. A key that changes every 30 days is still a long-term key, and the server needs a credential to get it. A new certificate authority isn't needed, and a certificate alone gives no rights in AWS."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Limit the trust policy of the role to one trust anchor and to fields of the certificate, such as its name. Otherwise each certificate from the authority can use the role.</li><li>Trust anchor, profile and role trust have to be in the same account, and the first two in the same Region.</li><li>Plan what happens when a server is stolen: import a revocation list, so that its certificate no longer works.</li></ul>"
+        }
+      ],
+      "tags": [
+        "IAM Roles Anywhere",
+        "Hybrid",
+        "Temporary credentials"
+      ]
+    },
+    {
+      "id": 16,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "One Role for Thirty Clusters",
+      "scenario": "A company starts a new Amazon EKS cluster for each customer and now has 30. Its pods use IAM roles for service accounts. For each cluster, someone has to create an OIDC provider and extend the trust policy of each role, which is now full. The pods run on Amazon EC2 nodes.",
+      "questionText": "What should the company change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Use EKS Pod Identity, and let each role trust its service principal"
+        },
+        {
+          "letter": "B",
+          "text": "Create a copy of each role for each cluster, with a trust policy of its own"
+        },
+        {
+          "letter": "C",
+          "text": "Give the needed rights to the instance role of the nodes in each cluster"
+        },
+        {
+          "letter": "D",
+          "text": "Use one OIDC provider for all clusters, and list it once in each role"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The new way should need no change to a role when a cluster is added."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With EKS Pod Identity, each role is set up once to trust its service principal, <code>pods.eks.amazonaws.com</code>. After that, the role can be used in each new cluster, and no OIDC provider is needed. Rights on the instance role go to all pods on a node, which is too much. Copies of the roles solve the full policy, but multiply the work. Each cluster has an OIDC provider of its own, so one can't serve them all."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Pod Identity adds session tags with the name of the cluster, the namespace and the service account. One role can then give each cluster access to its own data.</li><li>An association in the cluster links a service account to a role. Put it in the template that creates the cluster.</li><li>Roles for service accounts are still needed outside of Amazon EKS, for example on EKS Anywhere.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon EKS",
+        "Pod Identity"
+      ]
+    },
+    {
+      "id": 17,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "Developers Who Create Roles",
+      "scenario": "Developers should create the IAM roles for their Lambda functions themselves, without a ticket. The security team fears that a developer creates a role with administrator rights, assigns it to a function and so gets more rights than intended.",
+      "questionText": "How can the team allow this safely?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Allow <code>iam:CreateRole</code> on condition that a given permissions boundary is attached"
+        },
+        {
+          "letter": "B",
+          "text": "Allow <code>iam:CreateRole</code>, and deny attaching the policy <code>AdministratorAccess</code> with an SCP"
+        },
+        {
+          "letter": "C",
+          "text": "Attach a permissions boundary to the developers, and allow <code>iam:CreateRole</code> without a condition"
+        },
+        {
+          "letter": "D",
+          "text": "Allow <code>iam:CreateRole</code>, and let IAM Access Analyzer report roles with unused rights"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The limit has to stick to the new role, not to the person who creates it."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The condition <code>iam:PermissionsBoundary</code> allows a new role when the given permissions boundary is attached to it. The boundary is the most that the role can ever do, whatever policies the developer adds. A boundary on the developers limits them, but not the roles that they create. Without <code>AdministratorAccess</code>, a developer can still write a policy with the same rights. A report comes when the role already exists."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Also deny the developers the right to remove the boundary, and to change the policy that serves as boundary.</li><li>Limit <code>iam:PassRole</code> to roles under a certain path, so that developers can't use older roles with more rights.</li><li>A boundary gives no rights. The role still needs a policy that allows its actions.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Permissions boundary",
+        "IAM",
+        "Least privilege"
+      ]
+    },
+    {
+      "id": 18,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "Allowed Below, Refused Anyway",
+      "scenario": "The root of an organization has the policy FullAWSAccess. The OU Workloads has, in its place, a policy that allows Amazon EC2, Amazon S3 and Amazon RDS. Below it is a new OU named AI. This OU and its accounts have FullAWSAccess. Administrators in these accounts get an error when they call Amazon Bedrock.",
+      "questionText": "What has to change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The administrators need a policy that allows Amazon Bedrock too"
+        },
+        {
+          "letter": "B",
+          "text": "The OU named AI needs a policy that names Amazon Bedrock"
+        },
+        {
+          "letter": "C",
+          "text": "The root needs a policy that names Amazon Bedrock"
+        },
+        {
+          "letter": "D",
+          "text": "The policy on the OU Workloads has to allow Amazon Bedrock too"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Follow the path from the root to the account, and check each level."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A service has to be allowed at each level from the root to the account, and the policy on the OU Workloads leaves out Amazon Bedrock. So the permission ends there, whatever the levels below allow. Naming Amazon Bedrock at the root or at the OU AI changes nothing, because FullAWSAccess already allows it at both places. IAM policies in the account can't go beyond the service control policies."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If Workloads shouldn't have Amazon Bedrock in general, move the OU AI to another place in the tree.</li><li>A deny works differently: one at any level is enough, for all accounts below it.</li><li>Many companies keep FullAWSAccess at each level and add deny statements. This is easier to reason about than lists of allowed services in a deep tree.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SCP",
+        "AWS Organizations"
+      ]
+    },
+    {
+      "id": 19,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "Recorded Today, Read in Fifteen Years",
+      "scenario": "A public agency serves health records over HTTPS through an Application Load Balancer. It expects that someone records the encrypted traffic today and decrypts it in later years with a quantum computer. New clients should be protected now, and older clients must keep working.",
+      "questionText": "What should the architect change first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The signature of each answer, to one made by an ML-DSA key in AWS KMS"
+        },
+        {
+          "letter": "B",
+          "text": "The encryption of the stored records, to a new customer managed key"
+        },
+        {
+          "letter": "C",
+          "text": "The TLS policy of the listener, to one with hybrid ML-KEM key exchange"
+        },
+        {
+          "letter": "D",
+          "text": "The certificate of the listener, to one with an RSA key of 4,096 bits"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The attacker needs the key of the session. Which part of TLS creates it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The key exchange in TLS creates the key of the session, and a policy with hybrid ML-KEM protects this key exchange against a later quantum computer. Clients without ML-KEM fall back to a classical exchange, so they keep working. A longer RSA key doesn't resist a quantum computer. ML-DSA is for signatures, which prove the origin of data and don't hide it. Encryption at rest doesn't protect recorded traffic."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The policies have PQ in their name. The hybrid exchange works with TLS 1.3, and a client with TLS 1.2 uses a classical group.</li><li>Connection logs of the load balancer show the key exchange of each connection. Use them to see how many clients are protected.</li><li>Signatures come second, but have long lead times: firmware that is checked for 15 years needs a key type that still holds then.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Post-quantum",
+        "TLS",
+        "Load balancing"
+      ]
+    },
+    {
+      "id": 20,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "Keys That AWS Can't Touch",
+      "scenario": "A payment company moves an application to AWS. The application creates and uses its keys through the PKCS#11 interface. A regulator demands hardware security modules that are used by this company alone, with users and keys that AWS can't access. The company closes its data centers this year.",
+      "questionText": "Which solution fits?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "AWS KMS with key material that the company imports"
+        },
+        {
+          "letter": "B",
+          "text": "An AWS CloudHSM cluster in the company's VPC"
+        },
+        {
+          "letter": "C",
+          "text": "AWS Secrets Manager with a customer managed key"
+        },
+        {
+          "letter": "D",
+          "text": "AWS KMS with an external key store in a data center"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Check the interface, the owner of the hardware, and the place."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "AWS CloudHSM gives the company a cluster of hardware security modules for itself, in its own VPC, and offers PKCS#11. The company manages the users and keys, and AWS has no access to them. AWS KMS has an API of its own instead of PKCS#11, and its modules serve many customers, also for imported keys. An external key store needs modules outside of AWS, and the data centers are closing. Secrets Manager stores secrets, but isn't a security module."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>AWS can't restore a lost password for the modules' users. Plan for this with several administrators.</li><li>Use at least two modules in different Availability Zones. A cluster with a single one has no failover.</li><li>An AWS KMS custom key store can sit on a CloudHSM cluster. AWS services can then use keys from modules that belong to you.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AWS CloudHSM",
+        "AWS KMS",
+        "Compliance"
+      ]
+    },
+    {
+      "id": 21,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "One Place for Security Logs",
+      "scenario": "A company has 150 accounts in four Regions. Its analysts want to search AWS CloudTrail events, VPC Flow Logs, Route 53 query logs and logs of a firewall from another vendor together. The logs should share one format, stay in the company's own storage for three years, and be open to several analysis tools.",
+      "questionText": "Which service should be the base?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Amazon GuardDuty, with all protection plans turned on"
+        },
+        {
+          "letter": "B",
+          "text": "AWS Config, with an aggregator for the organization"
+        },
+        {
+          "letter": "C",
+          "text": "AWS Security Hub, with a central Region for findings"
+        },
+        {
+          "letter": "D",
+          "text": "Amazon Security Lake, with a delegated administrator"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The analysts want the raw events, not findings about them."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Amazon Security Lake collects logs from AWS and other sources across accounts and Regions, and converts them to one open format, OCSF. The data stays in Amazon S3 buckets of the company, and several tools can subscribe to it. Security Hub and GuardDuty deliver findings, not years of raw logs. AWS Config records how resources are set up, not traffic or name queries."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The files are stored as Apache Parquet, so Amazon Athena and other query engines can read them quickly.</li><li>A rollup Region gathers the data of several Regions. Check first whether logs may leave their Region.</li><li>Give each tool the sources that it needs. A subscriber can be limited to certain sources and Regions.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Security Lake",
+        "Logging",
+        "Multi-account"
+      ]
+    },
+    {
+      "id": 22,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "Who Asked the Model What?",
+      "scenario": "An insurance company uses Amazon Bedrock in one account. An auditor asks for proof of the full text of prompts and answers, including images, for the last 90 days. The team has AWS CloudTrail, but its events show who called a model and when, not what was said.",
+      "questionText": "What should the team have turned on?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "CloudTrail data events for Amazon Bedrock, with a trail for all Regions"
+        },
+        {
+          "letter": "B",
+          "text": "Traces of Amazon Bedrock Guardrails, with a policy for sensitive data"
+        },
+        {
+          "letter": "C",
+          "text": "Model invocation logging, with an Amazon S3 bucket as its destination"
+        },
+        {
+          "letter": "D",
+          "text": "Amazon CloudWatch metrics for Amazon Bedrock, with a longer retention"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The content of the calls is recorded by a feature of Amazon Bedrock itself."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Model invocation logging records the prompts and answers of the calls, with metadata such as the identity of the caller. With Amazon S3 as destination, it also stores images and large texts, which CloudWatch Logs doesn't take. CloudTrail records the calls and not their content. Metrics are numbers, such as tokens and latency. A guardrail trace shows what a filter did with one request."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The logging is off by default, and it isn't retroactive. Turn it on for each account and Region that uses models.</li><li>It covers calls to the endpoint <code>bedrock-runtime</code>. Check other ways to call a model separately.</li><li>The logs contain whatever users type. Encrypt them, limit access and set a retention time, as for the source data.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon Bedrock",
+        "Audit",
+        "Logging"
+      ]
+    },
+    {
+      "id": 23,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "The Same Filter for Every Account",
+      "scenario": "Sixty teams call models on Amazon Bedrock from their own accounts. The company wants one content filter for all calls, set by the security team. It has to be in force next week, without changes to the applications. Teams may add stricter filters of their own.",
+      "questionText": "What should the security team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Enforce a central guardrail with an Amazon Bedrock policy in AWS Organizations"
+        },
+        {
+          "letter": "B",
+          "text": "Copy the guardrail to each account with a StackSet, and tell the teams its ID"
+        },
+        {
+          "letter": "C",
+          "text": "Deny model calls that don't name the central guardrail with a service control policy"
+        },
+        {
+          "letter": "D",
+          "text": "Block unwanted words at the VPC endpoints for Amazon Bedrock with AWS WAF"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The applications don't send the ID of a guardrail, and there's no time to change them."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An Amazon Bedrock policy in AWS Organizations makes a central guardrail apply to model calls in all accounts to which it's attached. The applications don't have to name it. A service control policy that demands the guardrail would refuse each application that doesn't send its ID, and that's all of them today. A copy in each account has no effect until the code uses it. AWS WAF can't be attached to VPC endpoints for Amazon Bedrock."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Guardrails of the organization, the account and the single request add up, and the most restrictive result wins.</li><li>The guardrail needs a fixed version and a resource policy that lets the member accounts use it. Create one for each Region.</li><li>Attach the policy to a test OU first. A filter that is too strict stops real work in 60 teams at once.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Guardrails",
+        "AWS Organizations",
+        "Responsible AI"
+      ]
+    },
+    {
+      "id": 24,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "An Agent in the User's Name",
+      "scenario": "An AI agent on Amazon Bedrock AgentCore plans meetings. It reads and writes the calendar of the signed-in user in a cloud service from another vendor, which supports OAuth 2.0. The agent must see just the calendar of this user, after the user has agreed. Tokens must not be stored in the agent's code or prompts.",
+      "questionText": "How should the agent get access?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "IAM Identity Center, with a permission set for the calendar service"
+        },
+        {
+          "letter": "B",
+          "text": "AgentCore Identity, with the authorization code grant for each user"
+        },
+        {
+          "letter": "C",
+          "text": "AgentCore Identity, with the client credentials grant for the agent"
+        },
+        {
+          "letter": "D",
+          "text": "AWS Secrets Manager, with an administrator's API key for the service"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "There are two OAuth flows. In one of them, a person agrees."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With the authorization code grant, the user agrees to the access, and the agent gets a token for this user alone. AgentCore Identity runs the flow and keeps the token in a vault, bound to this agent and this user. The client credentials grant identifies the agent and involves no user. An administrator's key opens all calendars. A permission set gives rights in AWS accounts, not in the service of another vendor."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Ask for the smallest scope. A tool that finds free time doesn't need the content of the meetings.</li><li>The client credentials grant is right for shared data, such as a list of rooms, that belongs to no user.</li><li>Users should be able to withdraw their consent. The agent then has to ask again, not fail without a word.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AgentCore Identity",
+        "OAuth 2.0",
+        "AI agents"
+      ]
+    },
+    {
+      "id": 25,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "Copied Out With a Foreign Key",
+      "scenario": "A VPC has no way to the internet and reaches Amazon S3 through a gateway endpoint. An intruder on a server used access keys from a private AWS account, which has nothing to do with the company, and copied files into a bucket in that account.",
+      "questionText": "Which control would have stopped this copy?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A bucket policy that accepts requests through this endpoint alone"
+        },
+        {
+          "letter": "B",
+          "text": "A service control policy that denies uploads to buckets of other accounts"
+        },
+        {
+          "letter": "C",
+          "text": "A resource control policy that denies outside identities on the buckets"
+        },
+        {
+          "letter": "D",
+          "text": "An endpoint policy that allows the company's own identities and buckets"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Neither the identity nor the bucket belongs to the company. What does belong to it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The endpoint is the one part of this path that belongs to the company, and an endpoint policy can limit it to the company's own identities and buckets. The intruder's keys and bucket would both have been refused. A service control policy applies to identities of the organization, and these keys are foreign. A resource control policy and a bucket policy protect the company's buckets, but the upload went to another one."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Use <code>aws:PrincipalOrgID</code> for the identities and <code>aws:ResourceOrgID</code> for the resources. The default policy of an endpoint allows everything.</li><li>Some AWS features read from buckets that belong to AWS, for example package repositories. Add these as exceptions, and test first.</li><li>Together, the three types of policy form a data perimeter: own identities, own resources, expected networks.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Data perimeter",
+        "VPC endpoints",
+        "Amazon S3"
+      ]
+    },
+    {
+      "id": 26,
+      "categoryRef": "cat-cost",
+      "difficulty": "intermediate",
+      "title": "A Discount That Survives a Move",
+      "scenario": "A company spends a steady amount on Amazon RDS for MySQL, Amazon Aurora and Amazon DynamoDB. In the coming year, it will move several databases from RDS to Aurora and others to DynamoDB. It doesn't know yet which ones and when. It wants a discount that isn't lost with these moves.",
+      "questionText": "What should the company buy?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Reserved DB instances for the RDS and Aurora databases"
+        },
+        {
+          "letter": "B",
+          "text": "Reserved capacity for all of the tables in Amazon DynamoDB"
+        },
+        {
+          "letter": "C",
+          "text": "A Database Savings Plan for the steady part of the spend"
+        },
+        {
+          "letter": "D",
+          "text": "A Compute Savings Plan for the steady part of the spend"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The commitment should be to an amount of money, across database services."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A Database Savings Plan is a commitment to spend an amount per hour, and it applies across services such as RDS, Aurora and DynamoDB. So the discount for the steady part of the spend stays when a database moves. Reserved DB instances are tied to an engine and an instance family, and reserved capacity to DynamoDB. A Compute Savings Plan covers Amazon EC2, AWS Fargate and AWS Lambda, not databases."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For databases that surely stay as they are, compare with reserved DB instances. Their discount can be higher.</li><li>The plan covers the latest generations of instances and serverless use. Move old instance types first.</li><li>Commit to the lowest use of recent weeks, not to the average. What you don't use is lost each hour.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Savings Plans",
+        "Databases"
+      ]
+    },
+    {
+      "id": 27,
+      "categoryRef": "cat-cost",
+      "difficulty": "intermediate",
+      "title": "Millions of Tiny Workflows",
+      "scenario": "A sensor platform starts an AWS Step Functions Standard Workflow for each message, 40 million times a day. One run has eight steps and takes 15 seconds. Running a message twice does no harm, and no step waits for a callback. The state transitions are now the largest item on the bill.",
+      "questionText": "Which change lowers the cost most?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Keep the Standard Workflow, and start it from an SQS FIFO queue"
+        },
+        {
+          "letter": "B",
+          "text": "Run the workflow as an asynchronous Express Workflow"
+        },
+        {
+          "letter": "C",
+          "text": "Keep the Standard Workflow, and merge the eight steps into four"
+        },
+        {
+          "letter": "D",
+          "text": "Run the workflow as one branch of a Standard parent workflow"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The two types are billed in different ways. What are you paying for now?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An Express Workflow is billed by the number of runs, their duration and memory, and not by state transitions. That suits an asynchronous flow with very many short runs. Half as many steps still cost 160 million transitions a day. A FIFO queue changes the order of the messages, not the price of a run. A branch in a Standard parent is billed by transitions as well."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Asynchronous Express Workflows run at least once, so each step has to stand a repetition. Here that's given.</li><li>They end after five minutes, and don't support callbacks or waiting for a job.</li><li>You can combine both: a Standard Workflow for the long parts, with nested Express Workflows for the many short ones.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Step Functions",
+        "Serverless cost"
+      ]
+    },
+    {
+      "id": 28,
+      "categoryRef": "cat-cost",
+      "difficulty": "intermediate",
+      "title": "Summaries by Tomorrow Morning",
+      "scenario": "A publisher wants short summaries of 300,000 articles from its archive, made by a model on Amazon Bedrock. Each article is different, and the instruction is one sentence long. The results are needed by the next morning. The team wants to pay as little as possible for the same model.",
+      "questionText": "What should the team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Batch inference, with the articles in Amazon S3"
+        },
+        {
+          "letter": "B",
+          "text": "Prompt caching, with a cache point after each article"
+        },
+        {
+          "letter": "C",
+          "text": "The Priority tier, with many calls at the same time"
+        },
+        {
+          "letter": "D",
+          "text": "Provisioned Throughput, with a commitment of one month"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "No one waits for a single answer."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Batch inference reads the articles from Amazon S3, processes them in the background and costs less than on-demand calls. That fits, because no one waits for a single summary. The Priority tier costs more, for faster answers. Prompt caching helps when a long part of the prompt repeats, and here each article is new. Provisioned Throughput pays for capacity during a whole month, for the work of one night."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The Flex tier is another cheap way for work that can wait. It keeps single calls, so the code hardly changes.</li><li>Not each model supports batch inference in each Region. Check this and the quotas for a job before you plan the night.</li><li>Run 100 articles first and read the summaries. A bad prompt is expensive when it runs 300,000 times.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon Bedrock",
+        "Batch inference"
+      ]
+    },
+    {
+      "id": 29,
+      "categoryRef": "cat-cost",
+      "difficulty": "advanced",
+      "title": "Two VPCs, Two Hundred Terabytes",
+      "scenario": "Thirty VPCs are connected through a transit gateway. Two of them, in the same Region, exchange 200 TB of data per month between a database and an analysis system. The item for data processed by the transit gateway has become large. The address ranges don't overlap, and this traffic needs no inspection.",
+      "questionText": "Which change saves most with little work?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add VPC peering between the two, and route their traffic over it"
+        },
+        {
+          "letter": "B",
+          "text": "Connect the two through interface endpoints, and a load balancer"
+        },
+        {
+          "letter": "C",
+          "text": "Replace the transit gateway with VPC peering between all VPCs"
+        },
+        {
+          "letter": "D",
+          "text": "Add a second transit gateway, and move the two VPCs over to it"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One connection causes the cost. The other 28 VPCs are fine."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "VPC peering has no charge for processed data, so the traffic between the two gets cheaper as soon as you route it over the peering. The other VPCs stay on the transit gateway, where they are easy to manage. A second transit gateway charges the same price per gigabyte. Interface endpoints and load balancers have charges for data too. Peering between 30 VPCs needs 435 connections, for little more saving."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Traffic between Availability Zones is still charged with peering. Place both systems in the same zones where you can.</li><li>The more specific route wins. Add the ranges of the partner VPC, and keep the general route to the transit gateway.</li><li>Peering isn't transitive, and it bypasses a central firewall. Write down why this pair is an exception.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Transit Gateway",
+        "VPC peering",
+        "Data transfer"
+      ]
+    },
+    {
+      "id": 30,
+      "categoryRef": "cat-cost",
+      "difficulty": "intermediate",
+      "title": "One Picture, Many Origin Calls",
+      "scenario": "A company resizes images on the fly on servers in its own data center, with little bandwidth. Amazon CloudFront delivers them to readers worldwide, with a cache time of 30 days. When a new image appears, the servers get about ten requests for it, one from each part of the world, and compute it ten times.",
+      "questionText": "What reduces the load on the servers most simply?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Put AWS Global Accelerator between CloudFront and the servers"
+        },
+        {
+          "letter": "B",
+          "text": "Add an origin group with a second data center as a failover"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on CloudFront Origin Shield, in the Region closest to the servers"
+        },
+        {
+          "letter": "D",
+          "text": "Raise the cache time of the images from 30 days to a full year"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The caches around the world don't know about each other. What if they shared one?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Origin Shield is one more cache layer in front of the servers, and all of CloudFront's regional caches ask it first. So a new image is requested about once instead of ten times. A longer cache time doesn't change the first requests for a new image. An origin group helps when the origin fails. Global Accelerator shortens the way, but not the number of requests."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For an origin outside of AWS, choose the Region with the lowest latency to it.</li><li>Origin Shield charges for requests that pass through it as an extra layer. For content that can't be cached, it costs money and saves nothing.</li><li>Also check the cache key. Each needless header or query string in it creates another copy of the same image.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CloudFront",
+        "Origin Shield"
+      ]
+    },
+    {
+      "id": 31,
+      "categoryRef": "cat-cost",
+      "difficulty": "advanced",
+      "title": "One Cluster, Nine Budgets",
+      "scenario": "Nine teams share an Amazon EKS cluster on Amazon EC2 nodes, and each team has its own namespace. Finance wants to charge each team its share of the cost of the nodes, in the billing data that it already loads into Amazon Athena each day.",
+      "questionText": "What should the platform team set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A cost category with a rule for each team, based on the account of the cluster"
+        },
+        {
+          "letter": "B",
+          "text": "A cost allocation tag with the name of the team, on all of the nodes in the cluster"
+        },
+        {
+          "letter": "C",
+          "text": "Container Insights for the cluster, with a dashboard for the CPU use of each team"
+        },
+        {
+          "letter": "D",
+          "text": "Split cost allocation data for Amazon EKS, included in the Cost and Usage Report"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A node runs pods of several teams. The cost has to be divided below the node."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Split cost allocation data divides the cost of each EC2 node among the pods that ran on it, and adds these lines to the Cost and Usage Report. The lines for Amazon EKS carry the namespace, so finance can add them up for each team. A tag on a node gives its whole cost to one team. A cost category sorts existing lines and can't divide the cost of a node by pod. Container Insights shows use, not cost."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The report also shows unused capacity. Decide early who pays for it, because it's often the largest line.</li><li>Teams that ask for too much CPU and memory drive the number of nodes. Showing them their share often lowers the requests.</li><li>The feature has to be turned on in the cost management preferences, and then in the export itself.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Chargeback",
+        "Amazon EKS",
+        "Cost and Usage Report"
+      ]
+    },
+    {
+      "id": 32,
+      "categoryRef": "cat-cost",
+      "difficulty": "intermediate",
+      "title": "Paying for Each Read",
+      "scenario": "A company runs a busy order system on Amazon Aurora PostgreSQL, with the standard storage configuration. Of the monthly cost of the cluster, 45 percent is for I/O requests. The load is the same all year, and the queries are already tuned.",
+      "questionText": "Which change fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Buy reserved instances for all of the readers"
+        },
+        {
+          "letter": "B",
+          "text": "Switch the cluster to Aurora I/O-Optimized"
+        },
+        {
+          "letter": "C",
+          "text": "Switch the volumes of the cluster to gp3"
+        },
+        {
+          "letter": "D",
+          "text": "Add two readers, and send the reports to them"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "There's a rule of thumb for the share of I/O in the cost."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Aurora I/O-Optimized has no charge for I/O requests, in return for higher prices of instances and storage. It pays off when I/O is about 25 percent or more of the cost of the cluster, and here it's 45. Readers use the same storage, so their reads are billed as I/O too. Reserved instances lower the price of the instances, not of the I/O. Aurora has a storage system of its own and no gp3 volumes."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>You can switch to I/O-Optimized once every 30 days, and back to standard at any time.</li><li>On most instances, the switch needs no restart. Instances with local NVMe storage restart the engine.</li><li>Compare the sum of instances, storage and I/O in both configurations with last month's numbers.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Aurora",
+        "I/O cost"
+      ]
+    },
+    {
+      "id": 33,
+      "categoryRef": "cat-cost",
+      "difficulty": "advanced",
+      "title": "The Tag That Nobody Sets",
+      "scenario": "A tag policy in AWS Organizations lists the allowed values for the tag CostCenter. Wrong values no longer appear. But each week, people start EC2 instances and create volumes in the console and with scripts, without any such tag. A fifth of the cost can't be assigned to anyone.",
+      "questionText": "How can the company stop this at the source?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Assign the untagged cost to a default team with a cost category"
+        },
+        {
+          "letter": "B",
+          "text": "Activate the CloudFormation hook for required tags in each account"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on enforcement for these resource types in the tag policy"
+        },
+        {
+          "letter": "D",
+          "text": "Deny the creation without this tag with a service control policy"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A wrong value and a missing tag are two different cases."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A service control policy can deny the creation of a resource when the tag is missing from the request, whether it comes from the console or a script. The condition checks that <code>aws:RequestTag/CostCenter</code> isn't null. Enforcement in a tag policy refuses wrong values, but a request without the tag passes. The hook checks CloudFormation stacks, not instances that are started by hand. A cost category sorts the cost afterwards and stops nothing."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Instances and volumes are created in one call. The policy has to name both types of resources.</li><li>Not each service can take tags at creation. For the rest, let an AWS Config rule find untagged resources.</li><li>Test the policy in one OU. Auto Scaling groups and other services that create instances need the tag in their templates.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Tagging",
+        "SCP",
+        "Cost allocation"
+      ]
+    },
+    {
+      "id": 34,
+      "categoryRef": "cat-resilience",
+      "difficulty": "intermediate",
+      "title": "The Lease Ends in Five Months",
+      "scenario": "A company must leave its data center in five months. It has 250 servers, some physical and some on VMware, with Windows and Linux. The applications should move without changes. Each must be tested on AWS first, and may be down for some minutes at the switch.",
+      "questionText": "Which way fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Containers on Amazon ECS for each application, built in waves"
+        },
+        {
+          "letter": "B",
+          "text": "AWS DataSync for the disks of each server, with a daily task"
+        },
+        {
+          "letter": "C",
+          "text": "AWS Transform MGN with its agent on each server, moved in waves"
+        },
+        {
+          "letter": "D",
+          "text": "VM Import/Export for each server, with the image taken at night"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The servers must keep running while their data is copied."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "AWS Transform MGN copies the disks of each server block by block with its agent, and keeps the copy up to date while the server runs. The team can start test instances at any time and switch each wave within minutes. An exported image is old as soon as the server writes again, and physical servers have none. DataSync copies files and doesn't create servers that boot. Containers mean changes to the applications."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>This service was called AWS Application Migration Service. Its replication without an agent ends on December 15, 2027.</li><li>Build waves from dependencies. A server that talks to a database all day should move together with it.</li><li>Shorten the DNS times before the switch, and write down when and how to go back.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Migration",
+        "AWS Transform MGN"
+      ]
+    },
+    {
+      "id": 35,
+      "categoryRef": "cat-resilience",
+      "difficulty": "advanced",
+      "title": "All Rows There, No New Ones",
+      "scenario": "A company moved an Oracle database to Amazon Aurora PostgreSQL. AWS DMS copied all data and then the changes, and the validation found no differences. After the switch, the application can read and change records. But inserts into many tables fail with the message that the key already exists.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Start the DMS task again, from the last checkpoint before the switch"
+        },
+        {
+          "letter": "B",
+          "text": "Set each sequence to a value above the highest key in its table"
+        },
+        {
+          "letter": "C",
+          "text": "Drop the primary keys, and create them again after some inserts"
+        },
+        {
+          "letter": "D",
+          "text": "Run the validation again, with a full comparison of all the columns"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Where does the number for a new record come from?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The keys of new records come from sequences, and these still stand near their first value in the new database. So they hand out keys that the copied rows already use, until each sequence is set above the highest key. AWS DMS copies rows, not the present state of sequences. The rows are right, as the validation shows, so copying or comparing them again changes nothing. Without primary keys, the tables would fill with duplicate records."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Put this step into the plan for the switch, together with secondary indexes, foreign keys and triggers.</li><li>Leave a gap above the highest key. It helps if some last changes arrive late.</li><li>Rehearse the switch with a copy, including inserts. Tests that just read don't find this fault.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AWS DMS",
+        "Database migration"
+      ]
+    },
+    {
+      "id": 36,
+      "categoryRef": "cat-resilience",
+      "difficulty": "intermediate",
+      "title": "A Monolith Bit by Bit",
+      "scenario": "An online shop runs as one large application behind an Application Load Balancer. The company wants to split it into services over two years, starting with the search. The shop must stay open, users should keep the same address, and each step must be easy to undo.",
+      "questionText": "How should the team proceed?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Send the path of the search to a new service, and leave all else on the old one"
+        },
+        {
+          "letter": "B",
+          "text": "Rebuild the shop as services in a second account, and move the DNS name when all is ready"
+        },
+        {
+          "letter": "C",
+          "text": "Split the database into one for each future service, and change the application after that"
+        },
+        {
+          "letter": "D",
+          "text": "Move the shop into one large container, and start more copies of it when load rises"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which way gives a result after the first month, and a way back?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The load balancer can send the path of the search to a new service, while the old application answers all else. This is the strangler fig pattern: the old part shrinks step by step, and changing a rule back undoes a step. A full rebuild brings nothing for two years and then changes all at once. One large container is still one application. Splitting the database first breaks the old application, which needs all of it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Start with a part that has few links to the rest and clear value, such as the search.</li><li>The new service needs data from the old database for a while. Copy it with events or change data capture, and name one owner for each kind of data.</li><li>Remove the old code when a step has held. Otherwise you run and pay for both.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Strangler fig",
+        "Modernization"
+      ]
+    },
+    {
+      "id": 37,
+      "categoryRef": "cat-resilience",
+      "difficulty": "intermediate",
+      "title": "A Spare Data Center for Little Money",
+      "scenario": "A company runs 60 servers in its data center, with several operating systems and self-managed databases. If the building is lost, the servers must run on AWS within half an hour, with a loss of a few seconds of data. Later, they should go back. In normal times, the spare should cost little, and tests should not disturb operation.",
+      "questionText": "Which solution fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "AWS Transform MGN with cutover instances, started in advance"
+        },
+        {
+          "letter": "B",
+          "text": "A warm standby of all of the servers, on smaller EC2 instances"
+        },
+        {
+          "letter": "C",
+          "text": "AWS Elastic Disaster Recovery, into a staging area on AWS"
+        },
+        {
+          "letter": "D",
+          "text": "AWS Backup with hourly backups, restored on AWS when needed"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare the data loss first, then the cost while nothing happens."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "AWS Elastic Disaster Recovery copies the disks of the servers all the time into a staging area with small, cheap resources. In an emergency, it starts full servers from the latest state within minutes. Hourly backups can lose an hour of data. MGN is made for a move in one direction, and a cutover instance gets no more changes. A warm standby of 60 servers costs much more, and the databases need a replication of their own."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>You can start from an earlier point in time as well. This helps when the latest state is already damaged by ransomware.</li><li>Run drills regularly. They start test servers next to the replication and don't stop it.</li><li>Plan names, addresses and sign-in for the emergency. Servers that start in minutes don't help if no one can reach them.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Disaster recovery",
+        "Elastic Disaster Recovery"
+      ]
+    },
+    {
+      "id": 38,
+      "categoryRef": "cat-resilience",
+      "difficulty": "advanced",
+      "title": "A Switch That Always Works",
+      "scenario": "A trading company runs its system in two Regions. In an emergency, a script changes weighted records in Amazon Route 53 to move the traffic. A review criticizes this: changing records depends on a control plane in one Region. The company wants a switch by hand that doesn't, and a safeguard against turning off both Regions.",
+      "questionText": "What should the company use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Zonal shift in Amazon Application Recovery Controller, for the load balancers"
+        },
+        {
+          "letter": "B",
+          "text": "Traffic dials in AWS Global Accelerator, changed by a script in each Region"
+        },
+        {
+          "letter": "C",
+          "text": "Weighted records in Amazon Route 53, with a time to live of five seconds"
+        },
+        {
+          "letter": "D",
+          "text": "Routing controls in Amazon Application Recovery Controller, with a safety rule"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "In an emergency, use things that only answer, and don't have to be changed."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Routing controls are on and off switches that set the state of Route 53 health checks, and they run on a cluster with endpoints in five Regions. So moving traffic uses the data plane and changes no DNS record, and a safety rule can refuse to turn off both Regions. A shorter time to live still needs the change of a record. A traffic dial is a change of settings too. Zonal shift moves traffic away from an Availability Zone, not from a Region."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Let the script try the endpoints of the cluster one after another. One of the Regions can be the one that failed.</li><li>Use the API or CLI in an emergency, not the console, and store the needed credentials and addresses beforehand.</li><li>A cluster has a noticeable hourly price. It's meant for systems where minutes are expensive.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Application Recovery Controller",
+        "Multi-Region"
+      ]
+    },
+    {
+      "id": 39,
+      "categoryRef": "cat-resilience",
+      "difficulty": "intermediate",
+      "title": "Break It, But Not for Long",
+      "scenario": "A team wants to prove that its shop survives the loss of an Availability Zone. The test should run in production, on instances with a certain tag. If more than 2 percent of the orders fail, it has to stop by itself at once.",
+      "questionText": "What should the team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An AWS FIS experiment, with a CloudWatch alarm as stop condition"
+        },
+        {
+          "letter": "B",
+          "text": "A Lambda function that stops tagged instances, on a fixed schedule"
+        },
+        {
+          "letter": "C",
+          "text": "An AWS Resilience Hub assessment, with a policy for the lost zone"
+        },
+        {
+          "letter": "D",
+          "text": "An AWS FIS experiment, with a duration of five minutes per action"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The test needs a brake that is tied to a number."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "AWS FIS runs an experiment on instances that are chosen by a tag, and a stop condition ends it when a CloudWatch alarm goes off. So the alarm on failed orders is the brake. With a fixed duration alone, the damage could go on for five minutes. Resilience Hub compares a design with its goals, but this assessment breaks nothing. A function would need a brake of its own, and stopping instances isn't the same as losing a zone."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Write down before the test what you expect, for example that failed orders stay below 0.5 percent. Without that, there's nothing to learn from the result.</li><li>Run the same experiment in a test environment first. AWS FIS acts on real resources.</li><li>Give the experiment a role with few rights. It limits the damage of a wrong target.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AWS FIS",
+        "Chaos engineering"
+      ]
+    },
+    {
+      "id": 40,
+      "categoryRef": "cat-resilience",
+      "difficulty": "intermediate",
+      "title": "Backups That No One Has Opened",
+      "scenario": "A bank backs up its databases and volumes with AWS Backup each night. An auditor asks two things: do the backups work, and how long does a restore take? No one has restored one for two years. The bank wants proof each month, with little work.",
+      "questionText": "What should the bank set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Reports on finished backup jobs in AWS Backup, sent to the auditor each month"
+        },
+        {
+          "letter": "B",
+          "text": "Restore testing plans in AWS Backup, with a validation of the restored data"
+        },
+        {
+          "letter": "C",
+          "text": "Copies of all backups to a second Region, with a comparison of their size"
+        },
+        {
+          "letter": "D",
+          "text": "Vault Lock in AWS Backup, with a retention that no one is able to shorten"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A backup is proven when something has been restored from it."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Restore testing plans restore chosen backups on a schedule, record how long it takes and delete the restored resources afterwards. A validation can check the restored data, for example with a query. A report on backup jobs shows that a backup was written, not that it can be restored. A lock protects backups from deletion. A copy of a broken backup has the right size and is still broken."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The validation is your own code. Let it ask something that matters, such as the date of the newest booking.</li><li>Keep the restored resource for some hours, so that the validation has time. After that, it's deleted.</li><li>Restored resources cost money. Start with the systems that have the strictest recovery goals.</li></ul>"
+        }
+      ],
+      "tags": [
+        "AWS Backup",
+        "Restore testing"
+      ]
+    },
+    {
+      "id": 41,
+      "categoryRef": "cat-operations",
+      "difficulty": "advanced",
+      "title": "Refused Before It Exists",
+      "scenario": "Teams in 70 accounts deploy with AWS CloudFormation and the AWS CDK. Volumes without encryption must not be created at all. The security team wants to write the rules as text, without program code, and the teams must not be able to skip them.",
+      "questionText": "What should the security team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "AWS CDK aspects in a common library, used by all of the teams"
+        },
+        {
+          "letter": "B",
+          "text": "CloudFormation Hooks with Guard rules, set to fail, in all of the accounts"
+        },
+        {
+          "letter": "C",
+          "text": "AWS Config rules with an automatic repair, in all of the accounts"
+        },
+        {
+          "letter": "D",
+          "text": "CloudFormation Guard as a step in the pipeline of each team"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "When does each check run, and who can leave it out?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "CloudFormation Hooks check a resource before it's created, and in the mode fail they stop the operation. The rules are written in the Guard language, and the check runs in the account itself, for each stack. The CDK also deploys through CloudFormation. AWS Config finds a volume when it already exists. A library or a step in the pipeline works as long as a team uses it, and a team can leave it out."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Start in the mode warn, read the results for some weeks, and then switch to fail. Deny the teams the right to change the hook.</li><li>Hooks can also check whole stacks, change sets and resources that are created through the Cloud Control API.</li><li>Changes in the console or by direct API calls don't pass a hook. Keep a service control policy or AWS Config for these.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CloudFormation Hooks",
+        "Policy as code"
+      ]
+    },
+    {
+      "id": 42,
+      "categoryRef": "cat-operations",
+      "difficulty": "intermediate",
+      "title": "The Password in the Repository",
+      "scenario": "A CloudFormation template creates an Amazon RDS database. The password is in a parameter file in Git. A review demands that no person sees the password, that it's in neither the repository nor the template, and that it can be rotated.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Generate the password in AWS Secrets Manager, and use a dynamic reference in the template"
+        },
+        {
+          "letter": "B",
+          "text": "Encrypt the parameter file with AWS KMS, and decrypt it in a step of the pipeline"
+        },
+        {
+          "letter": "C",
+          "text": "Mark the parameter with NoEcho, and pass in the password from a variable of the pipeline"
+        },
+        {
+          "letter": "D",
+          "text": "Store the password as a String in Parameter Store, and read it through a stack parameter"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who creates the password, and who gets to see it on the way?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "AWS Secrets Manager can generate the password, so that no person ever types it, and it can rotate it later. The template holds a dynamic reference, which CloudFormation resolves during the deployment. NoEcho hides a value in the output, but someone still has to know it and pass it in. A String in Parameter Store isn't encrypted. A decrypted file shows the password to all who can read the pipeline."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Amazon RDS can also manage the master password in Secrets Manager itself. Then the template needs no reference at all.</li><li>CloudFormation doesn't notice when a secret is rotated. The application should read it at run time.</li><li>Dynamic references don't work in EC2 user data. Let the instance get the secret with its role.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Secrets Manager",
+        "CloudFormation"
+      ]
+    },
+    {
+      "id": 43,
+      "categoryRef": "cat-operations",
+      "difficulty": "advanced",
+      "title": "The Artifact That Can't Be Opened",
+      "scenario": "A pipeline in AWS CodePipeline runs in a tools account and deploys to a production account. The role in production can be assumed, and the policy of the artifact bucket allows it to read. The deployment fails with an access error from AWS KMS. The artifacts are encrypted with the AWS managed key for Amazon S3.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Create a second role in the tools account, and let production assume it"
+        },
+        {
+          "letter": "B",
+          "text": "Add the AWS managed key to the policy of the role in the production account"
+        },
+        {
+          "letter": "C",
+          "text": "Use a customer managed key, and allow the production account in its key policy"
+        },
+        {
+          "letter": "D",
+          "text": "Turn on an S3 Bucket Key for the bucket, so that fewer calls go to AWS KMS"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Whose policy can you change on an AWS managed key?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The production account needs the right to decrypt, and this has to be allowed in the key policy as well. That works with a customer managed key, but the policy of an AWS managed key can't be changed, so other accounts can't use it. Rights on the production role alone aren't enough across accounts. A Bucket Key lowers the number of calls to AWS KMS. A second role solves nothing, because the assumed role already works."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Name the key by its ARN in the pipeline. An alias doesn't work across accounts.</li><li>Three policies have to fit together: the key policy, the bucket policy and the policy of the role in production.</li><li>For a pipeline across Regions, you need an artifact bucket and a key in each Region.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CodePipeline",
+        "AWS KMS",
+        "Cross-account"
+      ]
+    },
+    {
+      "id": 44,
+      "categoryRef": "cat-operations",
+      "difficulty": "intermediate",
+      "title": "Clean in March, Open in June",
+      "scenario": "Container images are scanned when they are pushed to Amazon ECR. An image passed in March. In June, a serious flaw became known in a Python package inside this image, which still runs in production. No one noticed for weeks.",
+      "questionText": "What should the team turn on?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Basic scanning on push, and a build that fails when a serious flaw is found"
+        },
+        {
+          "letter": "B",
+          "text": "A lifecycle policy for the repository, and a limit of 30 days for old images"
+        },
+        {
+          "letter": "C",
+          "text": "Immutable tags in the repository, and a signature that is checked at each start"
+        },
+        {
+          "letter": "D",
+          "text": "Enhanced scanning with continuous scans, and alerts through Amazon EventBridge"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The image didn't change. The knowledge about it did."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With continuous scans, enhanced scanning checks an image again when a new flaw becomes known, long after the push. It uses Amazon Inspector, covers packages of programming languages too, and reports new findings through Amazon EventBridge. Basic scanning checks the packages of the operating system, at the push or by hand. Tags and signatures show that an image is unchanged, not that it's safe. A lifecycle policy deletes images, but doesn't find flaws."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Link a finding to the running tasks and pods. A flaw in an image that runs nowhere can wait.</li><li>Rebuild images on a schedule, even without changes to the code. Many flaws are fixed by a new base image.</li><li>Continuous scans have a price for each image. Remove old images, so that you don't pay for scanning them.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Amazon ECR",
+        "Amazon Inspector",
+        "DevSecOps"
+      ]
+    },
+    {
+      "id": 45,
+      "categoryRef": "cat-operations",
+      "difficulty": "advanced",
+      "title": "Back to the Old Version, but How?",
+      "scenario": "A team uses blue/green deployments with a common database. A release renamed a column in the database. The new version had a fault, and the traffic was sent back to the old version. It failed too, because it couldn't find the old column name.",
+      "questionText": "How should the team make such changes in future?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Restore a snapshot of the database when traffic is sent back"
+        },
+        {
+          "letter": "B",
+          "text": "Keep the old version for a longer time before it's removed"
+        },
+        {
+          "letter": "C",
+          "text": "Rename the column after all of the traffic has been moved"
+        },
+        {
+          "letter": "D",
+          "text": "Add the new column first, and drop the old one in a later release"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "For a while, two versions need the same database."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Add the new column first, and both versions can work with the database. Drop the old one in a later release, when no version needs it, so the way back stays open. A snapshot would lose all orders since the release. Keeping the old version longer doesn't help, because it can't read the changed table. Renaming the column after the switch breaks the new version or the way back."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>This way is known as expand and contract, or parallel change. Between both steps, the application writes to both columns.</li><li>Copy old values in small portions. One large update can lock the table.</li><li>Test the way back too: run the old version against the new schema before each release.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Blue/green",
+        "Database changes"
+      ]
+    },
+    {
+      "id": 46,
+      "categoryRef": "cat-operations",
+      "difficulty": "intermediate",
+      "title": "Logs From 120 Accounts",
+      "scenario": "Applications in 120 accounts of an organization write to Amazon CloudWatch Logs. Operations wants a copy of all new logs in one account, with the source account visible, and wants to search them there with Logs Insights. The copy has to survive when a source account is closed. New accounts should be included without extra work.",
+      "questionText": "What takes the least effort?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An export task for each log group, to an S3 bucket in one account"
+        },
+        {
+          "letter": "B",
+          "text": "A subscription filter on each log group, with Amazon Data Firehose"
+        },
+        {
+          "letter": "C",
+          "text": "A centralization rule in CloudWatch Logs, for the whole organization"
+        },
+        {
+          "letter": "D",
+          "text": "Cross-account observability in CloudWatch, with links to one account"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One choice shows the logs of other accounts without copying them."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A centralization rule in CloudWatch Logs copies new logs from the accounts of the organization into log groups of one account. It can select the whole organization, so new accounts are included, and the source account can be part of the log group's name. Cross-account observability shows logs where they are and makes no copy. Subscription filters and export tasks have to be set up for each log group, and send the logs to another place than CloudWatch Logs."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Logs from before the rule aren't copied. Create it early.</li><li>The rule can filter by account, OU and log group. Leave out chatty debug logs, because storage is paid twice.</li><li>Set a short retention in the source accounts and a longer one in the central account.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CloudWatch Logs",
+        "Multi-account"
+      ]
+    },
+    {
+      "id": 47,
+      "categoryRef": "cat-operations",
+      "difficulty": "advanced",
+      "title": "Too Many Alarms, and One Too Few",
+      "scenario": "A service has the goal that 99.9 percent of requests succeed over 28 days. The alarm goes off at each short spike at night, and mostly nothing has to be done. In May, a small, steady error rate went unnoticed until the goal was missed.",
+      "questionText": "Which alarms should the team create?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Alarms on the burn rate of the error budget, over long and short windows"
+        },
+        {
+          "letter": "B",
+          "text": "An alarm on the attainment of the goal, as soon as it falls below 99.9 percent"
+        },
+        {
+          "letter": "C",
+          "text": "An alarm on the number of errors per minute, with a lower threshold"
+        },
+        {
+          "letter": "D",
+          "text": "An alarm on the 99th percentile of latency, with anomaly detection"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Ask how fast the allowed errors are being used up."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The burn rate shows how fast the service uses up its error budget. A long window finds a small, steady loss, and a short window confirms that the problem still exists, so brief spikes don't wake anyone. An alarm on the attainment comes when the goal is already missed. A lower threshold for errors goes off still more often at night. Latency is another measure and says nothing about failed requests."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A burn rate of 1 uses the budget exactly by the end of the period. At 10, it's gone after a tenth of the time.</li><li>In CloudWatch Application Signals, combine the two windows with a composite alarm that needs both.</li><li>Use two levels: a fast burn wakes someone, and a slow burn opens a ticket for the next day.</li></ul>"
+        }
+      ],
+      "tags": [
+        "SLO",
+        "Application Signals",
+        "Alarms"
+      ]
+    },
+    {
+      "id": 48,
+      "categoryRef": "cat-operations",
+      "difficulty": "intermediate",
+      "title": "One Slow Partner Stops the Shop",
+      "scenario": "A shop calls the service of a payment partner. When the partner became slow, each request waited for 30 seconds. Soon all threads of the shop were waiting, and even pages without payment stopped working. Retries made the load on the partner higher still.",
+      "questionText": "Which change protects the shop best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A larger Auto Scaling group for the shop, with more threads"
+        },
+        {
+          "letter": "B",
+          "text": "A circuit breaker for the partner's service, with short timeouts"
+        },
+        {
+          "letter": "C",
+          "text": "A longer timeout for the partner's service, with a queue page"
+        },
+        {
+          "letter": "D",
+          "text": "More retries for the partner's service, at a fixed interval"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The shop should stop asking for a while when it gets no answers."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A circuit breaker stops the calls to the partner's service after a number of failures and answers at once with an error or a substitute. Short timeouts free the threads, so the rest of the shop keeps working. Retries at a fixed interval add load to a service that is already too slow. More servers wait in the same way, just more of them. A longer timeout holds each thread for a longer time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If you do retry, use exponential backoff with jitter and a small number of tries.</li><li>A separate pool of threads for each partner is called a bulkhead. One slow partner can then fill its own pool alone.</li><li>Now and then, the breaker lets one call through to test the partner. If it works, the calls start again.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Circuit breaker",
+        "Resilience patterns"
+      ]
+    },
+    {
+      "id": 49,
+      "categoryRef": "cat-operations",
+      "difficulty": "intermediate",
+      "title": "Fast in the Lab, Slow in Chile",
+      "scenario": "Customers in South America say that a web application is slow on their phones. The metrics of the servers are fine. A CloudWatch Synthetics canary in us-east-1 reports fast pages. The team wants to see load times as real users have them, by country, browser and page.",
+      "questionText": "What should the team add?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "AWS X-Ray, in the services behind the pages"
+        },
+        {
+          "letter": "B",
+          "text": "Amazon CloudWatch RUM, in the pages of the application"
+        },
+        {
+          "letter": "C",
+          "text": "Amazon CloudWatch Container Insights, in the cluster"
+        },
+        {
+          "letter": "D",
+          "text": "More canaries in us-east-1, with a run each minute"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The time is lost somewhere between the server and the person. Where can you measure that?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Amazon CloudWatch RUM collects load times and errors from the browsers of real users, through a small script in the pages. The data can be split by country, browser and page. X-Ray follows a request through the services and doesn't see the way to the phone. More canaries in the same Region measure the same fast connection again. Container Insights shows the cluster, whose metrics are already fine."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Keep the canary. It finds failures at night, when no real user is there to report them.</li><li>Measure a sample of the sessions if there are many. The cost depends on the number of events.</li><li>Tell users what you measure, and check which consent the law demands in each country.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CloudWatch RUM",
+        "User experience"
+      ]
+    },
+    {
+      "id": 50,
+      "categoryRef": "cat-operations",
+      "difficulty": "advanced",
+      "title": "One Repair, Ninety Accounts",
+      "scenario": "A faulty setting has to be corrected on 3,000 EC2 instances in 90 accounts and four Regions. A runbook for AWS Systems Manager exists and works. The change should run in a few accounts at a time, and stop when too many of them fail.",
+      "questionText": "How should the team run it?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "As a Lambda function in the central account, which goes through all of the instances"
+        },
+        {
+          "letter": "B",
+          "text": "As a State Manager association in each account, which applies the setting every hour"
+        },
+        {
+          "letter": "C",
+          "text": "As an automation across accounts and Regions, with a limit on concurrency and errors"
+        },
+        {
+          "letter": "D",
+          "text": "As a Run Command in each of the accounts, started by the team that owns the account"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The brakes should be part of the tool, not of your own code."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Systems Manager can run an automation across accounts and Regions from one central account. A limit on concurrency sets how many accounts run at a time, and a limit on errors stops the rollout. With a command in each account, no one stops the others when many fail. A Lambda function needs code of your own for roles, limits and restarts. Associations in each account start on their own schedule, without a common brake."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Each target account needs an execution role that trusts the central account. Create it with a StackSet.</li><li>To run it for whole OUs, use the management account or a delegated administrator.</li><li>There are two levels of limits: one for pairs of account and Region, and one for the instances within each pair. Set both.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Systems Manager",
+        "Automation",
+        "Multi-account"
+      ]
+    }
+  ]
+}

@@ -46,7 +46,7 @@ export function getProviderFromExam(examId, metaProvider) {
         if (id.startsWith('gcp-') || id === 'cloud-data-engineer' ||
             id === 'gen-ai-leader' || id === 'pro-ml-eng') return 'gcp';
         // Anthropic exams: cca-*
-        if (id.startsWith('cca-')) return 'anthropic';
+        if (/^cc(a|ar|dv|ao)-/.test(id)) return 'anthropic';
         // CompTIA exams: sy0-*, core1*, core2*, cas-*, cv0-*
         if (id.startsWith('sy0-') || id.startsWith('cas-') || id.startsWith('cv0-') ||
             id.startsWith('core') || id.startsWith('pt0-') || id.startsWith('cs0-')) return 'comptia';

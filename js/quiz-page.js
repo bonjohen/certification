@@ -21,7 +21,7 @@
     if (id.startsWith('az-') || id.startsWith('dp-') || id.startsWith('ai-') || id.startsWith('sc-')) return 'azure';
     if (id.startsWith('clf-') || id.startsWith('saa-') || id.startsWith('sap-') || id.startsWith('dva-') || id.startsWith('soa-') || id.startsWith('dea-') || id.startsWith('mla-') || id.startsWith('aif-') || id.startsWith('aip-')) return 'aws';
     if (id.startsWith('gcp-') || id === 'cloud-data-engineer' || id === 'gen-ai-leader' || id === 'pro-ml-eng') return 'gcp';
-    if (id.startsWith('cca-')) return 'anthropic';
+    if (/^cc(a|ar|dv|ao)-/.test(id)) return 'anthropic';
     if (id.startsWith('sy0-') || id.startsWith('cas-') || id.startsWith('cv0-') || id.startsWith('core') || id.startsWith('pt0-') || id.startsWith('cs0-')) return 'comptia';
     if (id === 'cissp' || id === 'ccsp' || id === 'sscp' || id === 'cap') return 'isc2';
     if (id.startsWith('gh-')) return 'github';

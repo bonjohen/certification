@@ -1,0 +1,2427 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "examCode": "CCDV-F",
+    "examTitle": "Claude Certified Developer, Foundations",
+    "provider": "Anthropic",
+    "description": "Practice for the Claude Certified Developer, Foundations exam (CCDV-F), written to Anthropic's exam guide version 1.1: agents, the Messages API, Claude Code, evals, model choice and cost, prompts and context, security, and tools with MCP.",
+    "totalQuestions": 50,
+    "createdDate": "2026-12-24",
+    "lastModified": "2026-12-24T00:00:00Z",
+    "categories": {
+      "cat-agents": "Agents and Workflows",
+      "cat-apps": "Applications and Integration",
+      "cat-code": "Claude Code",
+      "cat-eval": "Eval, Testing, and Debugging",
+      "cat-model": "Model Selection and Optimization",
+      "cat-prompt": "Prompt and Context Engineering",
+      "cat-security": "Security and Safety",
+      "cat-tools": "Tools and MCP"
+    }
+  },
+  "glossary": {},
+  "questions": [
+    {
+      "id": 1,
+      "categoryRef": "cat-agents",
+      "difficulty": "intermediate",
+      "title": "Free to Search, Not Free to Change",
+      "scenario": "A team wants Claude to help with production incidents. Each incident is different, so nobody can list the steps of the investigation in advance. Auditors demand that each change to production follows the same recorded approval.",
+      "questionText": "Which design fits?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An agent investigates, and a coded approval step guards each change"
+        },
+        {
+          "letter": "B",
+          "text": "Several agents vote on the fix, and the majority decides on the change"
+        },
+        {
+          "letter": "C",
+          "text": "An agent investigates and applies the fix, and writes a summary for audit"
+        },
+        {
+          "letter": "D",
+          "text": "A coded workflow runs a fixed list of checks, and then applies the fix"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look at the two halves of the job separately. Which one has known steps?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The investigation needs an agent, because its steps depend on what turns up. The change has fixed rules, so a coded approval step guards it, and it runs the same way each time. A fixed list of checks fails at the first new kind of incident. A summary after the change isn't an approval. A vote among agents is still a decision by the model, and auditors can't rely on it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Agent or workflow isn't a choice for the whole system. Many good designs put an agent between fixed steps.</li><li>Give the investigating agent read-only access. Then the approval step is the one way to change something.</li><li>A workflow is easier to test and cheaper to run. Use an agent where the path really is unknown.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Architecture",
+        "Workflows",
+        "Audit"
+      ]
+    },
+    {
+      "id": 2,
+      "categoryRef": "cat-agents",
+      "difficulty": "intermediate",
+      "title": "Hours of Work, No Platform Team",
+      "scenario": "A company of six people builds a product that writes market studies. Each study takes an agent up to three hours, with code execution and many files. Work must continue after a pause, and customers send corrections in between. Nobody in the company wants to run servers for this.",
+      "questionText": "Which runtime fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The Agent SDK in containers that the team operates"
+        },
+        {
+          "letter": "B",
+          "text": "Claude Managed Agents with a cloud sandbox"
+        },
+        {
+          "letter": "C",
+          "text": "The Message Batches API with one request per study"
+        },
+        {
+          "letter": "D",
+          "text": "The Messages API with a tool loop in the web app"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of these brings the loop, the sandbox and the stored session with it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Claude Managed Agents provides the agent loop and a cloud sandbox with a file system. Sessions keep their state, continue after a pause and accept new messages while they run. With the Messages API or the Agent SDK, the team would have to build or run the infrastructure itself. A batch request is a single model call that can't take corrections."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Managed Agents is in beta as of December 2026. The SDK sets the needed beta header by itself.</li><li>An agent is defined once, with its model, prompt, tools and MCP servers. Each session refers to it.</li><li>Sessions are stored until somebody deletes them, so check rules for data retention first. Self-hosted options exist for stricter needs.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Managed Agents",
+        "Runtime"
+      ]
+    },
+    {
+      "id": 3,
+      "categoryRef": "cat-agents",
+      "difficulty": "advanced",
+      "title": "A Short List That Limits Nothing",
+      "scenario": "An Agent SDK job runs with <code>allowed_tools=[\"Read\", \"Grep\"]</code> and <code>permission_mode=\"bypassPermissions\"</code>. The developer expected an agent that can just read. In the log, the agent has run shell commands and written files.",
+      "questionText": "What explains this, and what should the developer change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The list needs regular expressions, so write each tool name as a pattern"
+        },
+        {
+          "letter": "B",
+          "text": "The list applies to subagents, so define the main agent separately"
+        },
+        {
+          "letter": "C",
+          "text": "The list just pre-approves tools, so switch to the mode <code>dontAsk</code>"
+        },
+        {
+          "letter": "D",
+          "text": "The list is read once at the start, so set it again after each turn"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the mode do with a tool that isn't on the list?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The list <code>allowed_tools</code> pre-approves tools, but it doesn't remove the others. In the mode <code>bypassPermissions</code>, calls to tools outside the list are approved too, while <code>dontAsk</code> denies calls that would otherwise need approval. Patterns and timing aren't the problem, because the names are matched as they are. The list applies to the main agent as well."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>To take a tool away completely, put its bare name in <code>disallowed_tools</code>. Its definition is then removed from the request.</li><li>Deny rules and hooks still work in <code>bypassPermissions</code>. They are checked before the mode.</li><li>Some calls need no approval in any case, such as reading files in the working directory or read-only shell commands.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Agent SDK",
+        "Permissions"
+      ]
+    },
+    {
+      "id": 4,
+      "categoryRef": "cat-agents",
+      "difficulty": "advanced",
+      "title": "The Callback That Isn't Called",
+      "scenario": "An agent uses the Agent SDK. A <code>canUseTool</code> callback checks each file path before a write. Later, a colleague adds <code>Write</code> to <code>allowedTools</code> to get fewer prompts. Since then, files appear in folders that the callback would have refused.",
+      "questionText": "How should the team make sure that the check runs for each write?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Put the check in the description of the tool"
+        },
+        {
+          "letter": "B",
+          "text": "Return an error from the callback, not a denial"
+        },
+        {
+          "letter": "C",
+          "text": "Move the check to a <code>PostToolUse</code> hook"
+        },
+        {
+          "letter": "D",
+          "text": "Move the check to a <code>PreToolUse</code> hook"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "In which order does the SDK ask rules, modes and callbacks?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A <code>PreToolUse</code> hook runs first, so its check sees the write even if a rule approves the tool. The callback comes last, and a tool in <code>allowedTools</code> is approved before the SDK gets there. A <code>PostToolUse</code> hook runs after the file was written. A description asks the model and enforces nothing. What the callback returns doesn't matter when nobody calls it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The order is hooks, deny rules, ask rules, permission mode, allow rules, and then the callback.</li><li>A hook that returns allow doesn't cancel a deny rule. The deny rule is checked anyway.</li><li>The callback is still the right place for questions to a person, for calls that nothing else has decided.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Agent SDK",
+        "Hooks",
+        "Permissions"
+      ]
+    },
+    {
+      "id": 5,
+      "categoryRef": "cat-agents",
+      "difficulty": "intermediate",
+      "title": "Blocked After the Fact",
+      "scenario": "A hook should stop an agent from running database migrations against production. It checks the command, writes a reason to stderr and exits with code 2. It's registered for the event <code>PostToolUse</code>. The reason appears in the transcript, but the migration has run.",
+      "questionText": "What is the fix?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Print the reason to stdout"
+        },
+        {
+          "letter": "B",
+          "text": "Raise the timeout of the hook"
+        },
+        {
+          "letter": "C",
+          "text": "Let the hook exit with code 1"
+        },
+        {
+          "letter": "D",
+          "text": "Register the hook for <code>PreToolUse</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The script finds the right commands. Look at the moment when it's asked."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The hook has to be registered for <code>PreToolUse</code>, the event before a tool runs. There, exit code 2 blocks the call and gives Claude the reason. After the tool has run, exit code 2 can just show the message to Claude. Exit code 1 is an error that doesn't block. The timeout and the output channel change nothing about the order of events."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li><code>PostToolUse</code> is good for formatting, tests and logs, where the action should have happened.</li><li>Use the matcher to run the hook for the shell tool, and read the command from the input of the hook.</li><li>A second barrier outside the agent is wise: give it database credentials that can't change production.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Hooks",
+        "Agent SDK"
+      ]
+    },
+    {
+      "id": 6,
+      "categoryRef": "cat-agents",
+      "difficulty": "intermediate",
+      "title": "Ninety Turns, Two Ideas",
+      "scenario": "A trace of a coding agent shows 90 turns. The agent applies fix A, a test fails, it applies fix B, another test fails, and it goes back to fix A. The loop in the harness ends when Claude stops asking for tools, and it has no other condition.",
+      "questionText": "What is missing in the harness?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A second agent that runs the same loop in parallel to the first"
+        },
+        {
+          "letter": "B",
+          "text": "A larger context window, so that the older test runs still fit"
+        },
+        {
+          "letter": "C",
+          "text": "A limit on turns or cost, with a handover when it's reached"
+        },
+        {
+          "letter": "D",
+          "text": "A longer timeout for the test tool, so that the tests can finish"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Claude decides when it's done. Who decides when it's stuck?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The harness has no limit of its own, so a stuck agent goes on until money or patience runs out. A limit on turns or cost ends the run, and a handover gives a person the state and the open problem. The context still contains both attempts, so more space doesn't help. A second agent doubles the bill. The tests do finish, they just fail."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In Claude Code's non-interactive mode, <code>--max-budget-usd</code> sets a limit on the cost of a run.</li><li>Detecting repetition helps as well. When the same edit comes back, tell the agent what was tried, or stop.</li><li>Make the handover useful: the goal, the attempts, the failing tests and the current diff.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Agent loops",
+        "Diagnosis"
+      ]
+    },
+    {
+      "id": 7,
+      "categoryRef": "cat-agents",
+      "difficulty": "intermediate",
+      "title": "Every Morning From Zero",
+      "scenario": "An agent migrates a large code base over two weeks, in a new session each day. Each morning it explores the repository again, and twice it has redone modules that were finished. The sessions are too long to keep in one conversation.",
+      "questionText": "Which pattern is missing?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A progress file that the agent updates, and reads at the start"
+        },
+        {
+          "letter": "B",
+          "text": "A system prompt that tells the agent to remember its earlier work"
+        },
+        {
+          "letter": "C",
+          "text": "A subagent that explores the repository again in its own context"
+        },
+        {
+          "letter": "D",
+          "text": "A larger token budget for the exploration at the start of a day"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What survives when a session ends?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A new session knows nothing about the old one, so the state has to live outside the conversation. A progress file does this: the agent updates it after each module, and reads it at the start of the next day. A larger budget pays for the same exploration again. A subagent keeps the main context clean, but it repeats the work too. An agent can't remember what isn't in its context."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Write down decisions and open problems too, not just finished modules.</li><li>Commit the file with the code. Then the notes and the state of the repository belong together.</li><li>The Claude API has a memory tool for the same purpose. Your application stores the files.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Memory",
+        "Long-running agents"
+      ]
+    },
+    {
+      "id": 8,
+      "categoryRef": "cat-agents",
+      "difficulty": "advanced",
+      "title": "Four Agents, One Folder",
+      "scenario": "A coordinator starts four subagents at the same time, and each builds one feature. All of them work in the same checkout. Two edit the same configuration file, and one keeps failing because of half-finished code from another. Run one after the other, the same tasks succeed.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Give each subagent a rule to look out for the edits of the others"
+        },
+        {
+          "letter": "B",
+          "text": "Give each subagent a worktree of its own, and merge the results"
+        },
+        {
+          "letter": "C",
+          "text": "Give each subagent the full history of the coordinator to read"
+        },
+        {
+          "letter": "D",
+          "text": "Give each subagent a stronger model, and a higher effort level"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Their contexts are separate. What do they still share?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Subagents have separate contexts, but here they share the files. With a worktree of its own, each subagent sees just its own changes, and the results are merged at the end. The history of the coordinator doesn't stop two writers from colliding. A stronger model works on the same moving files. A rule to look out depends on luck, since edits happen at the same time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Parallel work pays off when the tasks are independent. If two features need the same file, do them in order.</li><li>Worktrees separate files. A shared database, port or cache needs its own solution.</li><li>Run the full tests after the merge. Features that pass alone can still break each other.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Subagents",
+        "Isolation"
+      ]
+    },
+    {
+      "id": 9,
+      "categoryRef": "cat-apps",
+      "difficulty": "intermediate",
+      "title": "A Turn That Isn't Finished",
+      "scenario": "An app uses Claude's web search tool, which runs on Anthropic's servers. For difficult questions, the response sometimes ends early with <code>stop_reason: \"pause_turn\"</code>. The app shows the half answer to the user.",
+      "questionText": "What should the app do with such a response?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Send the assistant content back unchanged, so that Claude goes on"
+        },
+        {
+          "letter": "B",
+          "text": "Send a user message that asks Claude for a shorter final answer"
+        },
+        {
+          "letter": "C",
+          "text": "Send a tool result with an error, so that Claude repeats the search"
+        },
+        {
+          "letter": "D",
+          "text": "Send the original request again, with a higher <code>max_tokens</code>"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The server paused its own loop. Whose turn is it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The server's tool loop has reached its limit of iterations, and the turn is paused. The app adds the assistant content to the messages unchanged and sends it back, and Claude goes on from there. There's no tool result to send, because the server runs this tool. Repeating the request throws the work away, and the token limit wasn't the reason. A new user message isn't needed."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The default limit is 10 iterations of the server loop.</li><li>If the response has a container ID, send it along with the next request.</li><li>Handle each stop reason explicitly. A fallback for unknown values keeps the app safe when new ones are added.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Stop reasons",
+        "Server tools"
+      ]
+    },
+    {
+      "id": 10,
+      "categoryRef": "cat-apps",
+      "difficulty": "intermediate",
+      "title": "Broken JSON in the Stream",
+      "scenario": "A client streams responses that contain tool calls. For each <code>input_json_delta</code> event, it calls a JSON parser on <code>partial_json</code>. Most calls fail with a syntax error. Without streaming, the same tool inputs are valid.",
+      "questionText": "How should the client read the input of a tool?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Repair each fragment with missing brackets, and merge the objects"
+        },
+        {
+          "letter": "B",
+          "text": "Turn on strict tool use, so that each fragment is a valid object"
+        },
+        {
+          "letter": "C",
+          "text": "Collect the fragments, and parse them at <code>content_block_stop</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Wait for each <code>ping</code> event, and parse the last fragment"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the word partial mean here?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Each event carries a fragment of a JSON string, not an object. The client has to collect the fragments of a block, and can parse them once <code>content_block_stop</code> arrives. A <code>ping</code> has nothing to do with content. Repairing fragments fails when a string is cut in the middle. Strict tool use guarantees the finished input, not its pieces."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The SDKs have helpers that collect the events and return the final message.</li><li>Run the tool when the message ends with the stop reason <code>tool_use</code>, not as soon as the JSON looks complete.</li><li>Several blocks can appear in one stream. Use the <code>index</code> to keep their fragments apart.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Streaming",
+        "Tool use"
+      ]
+    },
+    {
+      "id": 11,
+      "categoryRef": "cat-apps",
+      "difficulty": "advanced",
+      "title": "200, and Then Nothing",
+      "scenario": "A service streams long answers with its own HTTP client. It retries when the status code is 429 or 500 and above. Under heavy load, some users get half an answer, and the logs show status 200 for these requests. The raw stream contains an <code>error</code> event with <code>overloaded_error</code>.",
+      "questionText": "What is the defect?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The client closes the stream when a ping event arrives"
+        },
+        {
+          "letter": "B",
+          "text": "The client ignores errors that arrive inside the stream"
+        },
+        {
+          "letter": "C",
+          "text": "The client sends more tokens than the model can accept"
+        },
+        {
+          "letter": "D",
+          "text": "The client treats a rate limit as if it were an overload"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "When is the status code sent, and when did the error happen?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The status 200 is sent when the stream starts, so later errors arrive as events inside the stream. The client looks at the status code alone and ignores them. An overload is named in the event, so this isn't a rate limit. Ping events are harmless and part of normal streams. A request that's too large would fail before the stream begins."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A complete stream ends with <code>message_stop</code>. If it's missing, treat the answer as incomplete.</li><li>The SDKs raise an exception for such an event, but they don't retry it. Your code has to decide.</li><li>Current models can go on from a partial text: put it in a user message, and ask Claude to continue from there.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Streaming",
+        "Error handling"
+      ]
+    },
+    {
+      "id": 12,
+      "categoryRef": "cat-apps",
+      "difficulty": "intermediate",
+      "title": "Ten Tries for a Bad Request",
+      "scenario": "A wrapper around the Messages API repeats each failed request ten times, with one second in between. During an incident, it sent thousands of requests with an invalid parameter. At the same time, real rate limit errors weren't solved by the retries either.",
+      "questionText": "Which retry logic is right?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Retry 400 and 429 at once, and wait a full minute after server errors"
+        },
+        {
+          "letter": "B",
+          "text": "Retry each error class with the same delay, but with three tries in total"
+        },
+        {
+          "letter": "C",
+          "text": "Retry each error class on another model, since limits differ between models"
+        },
+        {
+          "letter": "D",
+          "text": "Retry 429, 529 and server errors with growing delays, and fail fast on 400"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of these errors can go away by waiting?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A 400 is an invalid request, and it stays invalid, so the code should fail fast and show the message. Rate limits (429), overload (529) and server errors can pass, so retry these with growing delays. An immediate retry makes a rate limit worse. Three tries with a fixed delay still waste calls on bad requests. Another model doesn't repair a wrong parameter."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If the response has a <code>retry-after</code> header, wait that long. The official SDKs do this, with two retries by default.</li><li>A 429 can also mean that a monthly spend cap is reached. It has no <code>retry-after</code>, and retries don't help.</li><li>Log the request ID of failed calls. Anthropic's support needs it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Error handling",
+        "Retries"
+      ]
+    },
+    {
+      "id": 13,
+      "categoryRef": "cat-apps",
+      "difficulty": "intermediate",
+      "title": "A Spreadsheet as a Document",
+      "scenario": "A finance app uploads files with the Files API and refers to them in a <code>document</code> block. This works for PDF files. For Excel files with 50,000 rows, the request fails. Users want totals and trends from these files.",
+      "questionText": "How should the app send the Excel files?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "In a <code>document</code> block, with the media type set to PDF"
+        },
+        {
+          "letter": "B",
+          "text": "In a <code>text</code> block, with the file encoded as base64"
+        },
+        {
+          "letter": "C",
+          "text": "In an <code>image</code> block, with one picture for each worksheet"
+        },
+        {
+          "letter": "D",
+          "text": "In a <code>container_upload</code> block, with the code execution tool"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Claude should calculate with this file, not read it line by line."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A <code>container_upload</code> block puts the file in the sandbox of the code execution tool. There, Claude can load the rows and calculate totals with code. A <code>document</code> block takes PDF and plain text, and a false media type doesn't change the content. Pictures of 50,000 rows can't be read reliably. Base64 text is unreadable for this purpose and costs a lot of tokens."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Small tables can be converted to CSV and sent as plain text.</li><li>Convert a Word file with images to PDF first. For text alone, extract the text.</li><li>Files that code execution creates, such as a chart, can be downloaded through the Files API. Uploaded files can't.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Files API",
+        "Code execution"
+      ]
+    },
+    {
+      "id": 14,
+      "categoryRef": "cat-apps",
+      "difficulty": "advanced",
+      "title": "Whose File Is It?",
+      "scenario": "A document app for law firms stores uploads with the Files API. The browser gets the <code>file_id</code> and sends it back with each question. The server passes this ID to Claude. All customers share one workspace.",
+      "questionText": "What is the most serious problem?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A user can send the ID of another customer's file and read its content"
+        },
+        {
+          "letter": "B",
+          "text": "A file is deleted by Anthropic as soon as the first answer is complete"
+        },
+        {
+          "letter": "C",
+          "text": "A file from one customer slows down the requests of the other customers"
+        },
+        {
+          "letter": "D",
+          "text": "A file has to be uploaded again when the user opens a new conversation"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who checks that the ID belongs to the person who sends it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Files belong to the workspace, and each key of the workspace can use them. So if a user sends the ID of another customer's file, the server passes it on, and Claude answers from its content. An upload can be used in many conversations. Files stay until they're deleted or reach a set expiry date. Speed isn't the issue here."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Never accept a <code>file_id</code> from the client. Look it up on the server, after checking the user's rights.</li><li>For applications with several tenants, Anthropic recommends one workspace per tenant.</li><li>Set an expiry date at upload when files are needed for a short time.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Files API",
+        "Application boundary"
+      ]
+    },
+    {
+      "id": 15,
+      "categoryRef": "cat-apps",
+      "difficulty": "advanced",
+      "title": "A Clock in the System Prompt",
+      "scenario": "A chat app on Claude Opus 5.6 writes the current time into the system prompt on each turn, and sends the earlier assistant turns back as they were. From the second turn on, some requests fail with error 400, and the message mentions thinking blocks.",
+      "questionText": "What should the developer do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Keep the system prompt changing, and turn thinking off for each request"
+        },
+        {
+          "letter": "B",
+          "text": "Keep the system prompt fixed, and send the time in the new user message"
+        },
+        {
+          "letter": "C",
+          "text": "Keep the system prompt fixed, and start a new conversation every hour"
+        },
+        {
+          "letter": "D",
+          "text": "Keep the system prompt changing, and cut the older turns to plain text"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What are the earlier thinking blocks tied to?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "On current models, a thinking block is tied to the system prompt, the tools and the messages before it. Keep the system prompt fixed and put the time in the new user message, then nothing before the blocks changes. Thinking can't be turned off on Opus 5.6. Cutting the thinking blocks avoids the error, but loses the reasoning. An hourly restart loses the conversation, and isn't needed."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The rule for long conversations is to add, and not to edit. This also keeps the prompt cache valid.</li><li>The parameter <code>prefix_mismatch_behavior</code> decides if the API returns an error or drops the blocks that no longer fit.</li><li>Send thinking blocks back even when their text is empty. The signature holds the encrypted reasoning.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Thinking",
+        "Conversation state"
+      ]
+    },
+    {
+      "id": 16,
+      "categoryRef": "cat-apps",
+      "difficulty": "intermediate",
+      "title": "Works Here, Fails in CI",
+      "scenario": "A developer's Claude Code runs the test command without asking. In the CI job, which uses a fresh clone and <code>claude -p</code>, the same command is denied. The developer had once chosen \"Yes, and don't ask again\" at a prompt.",
+      "questionText": "Why does it fail in CI, and where does the rule belong?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The rule is stored in the account, so sign in to CI with the same account"
+        },
+        {
+          "letter": "B",
+          "text": "The rule expired after the session, so approve the command again in CI"
+        },
+        {
+          "letter": "C",
+          "text": "The rule is in a personal local file, so pass it to the CI job explicitly"
+        },
+        {
+          "letter": "D",
+          "text": "The rule is in the managed settings, so ask the administrator to share it"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Where does Claude Code save this kind of answer?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The answer is saved as a rule in <code>.claude/settings.local.json</code>, a personal local file that isn't committed. A fresh clone doesn't have it, so the CI job needs the rule explicitly, for example with <code>--allowedTools</code>. The rule didn't expire, since it still works for the developer. Managed settings come from the organization. Approvals aren't stored in the account."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A shared rule can go into <code>.claude/settings.json</code>. Allow rules from this file apply after the folder is trusted.</li><li>The order of settings is managed, command line, local, project, user. Lists such as allow rules are combined.</li><li>In CI, the mode <code>dontAsk</code> makes the behavior predictable: what isn't approved is denied.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Settings",
+        "CI"
+      ]
+    },
+    {
+      "id": 17,
+      "categoryRef": "cat-apps",
+      "difficulty": "intermediate",
+      "title": "A New Model, a Wall of 400s",
+      "scenario": "A service moves from an older model to Claude Haiku 5.5 by changing the model ID. Now each request fails with error 400. The request sets <code>temperature</code>, a <code>budget_tokens</code> value for thinking, and starts the assistant's answer with an opening bracket.",
+      "questionText": "What does the team have to do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Send a beta header that turns the older parameters on again"
+        },
+        {
+          "letter": "B",
+          "text": "Lower the values, since the new model has narrower limits"
+        },
+        {
+          "letter": "C",
+          "text": "Wait and retry, since new models are often overloaded at first"
+        },
+        {
+          "letter": "D",
+          "text": "Remove these settings, and use effort and structured outputs"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Is this a limit, a permission or a change in the API?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Haiku 5.5 doesn't accept these settings, whatever their values are, so the team has to remove them. Effort controls how much the model thinks, and structured outputs give the JSON that the prefilled bracket was meant for. Lower values fail in the same way. No header brings them back. An overload has the code 529, and 400 is an invalid request."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Read the migration guide of a model before you change the ID. Defaults can change as well, without an error.</li><li>Keep the model ID in the configuration, together with the parameters that belong to it.</li><li>Run your regression evals on the new model before it gets real traffic, even when no request fails.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Migration",
+        "Model options"
+      ]
+    },
+    {
+      "id": 18,
+      "categoryRef": "cat-apps",
+      "difficulty": "basic",
+      "title": "Results in the Wrong Order",
+      "scenario": "A nightly job sends 8,000 product texts to the Message Batches API, and writes the results back by position: first result to first product. Some products get the text of another one. The batch itself has no errors.",
+      "questionText": "What should the job do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Match each result to its product by <code>custom_id</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Wait until the batch has ended, and then read the results"
+        },
+        {
+          "letter": "C",
+          "text": "Send the products in smaller batches, one after another"
+        },
+        {
+          "letter": "D",
+          "text": "Sort the results by the time when they were created"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the API promise about the order of results?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Batch results can come back in any order. The job has to match each result to its product with the <code>custom_id</code> that it set in the request. The time of creation says nothing about the position in the request. Smaller batches can be out of order too. The results are already read after the end."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Each <code>custom_id</code> must be unique in the batch, with up to 64 letters, digits, hyphens and underscores.</li><li>Check the type of each result. Requests can be errored, canceled or expired while others succeed.</li><li>Results can be fetched for 29 days after the batch was created. Store them on your side.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Batch processing",
+        "Integration"
+      ]
+    },
+    {
+      "id": 19,
+      "categoryRef": "cat-code",
+      "difficulty": "intermediate",
+      "title": "Two Files, Two Answers",
+      "scenario": "In a monorepo, the root <code>CLAUDE.md</code> says to use Jest. The file <code>api/CLAUDE.md</code> says to use Vitest. The team expects the nearer file to win. When Claude works in <code>api/</code>, it writes Jest tests on some days and Vitest tests on others.",
+      "questionText": "What is the right fix?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Write the Vitest rule in capital letters, so that it's stronger than Jest"
+        },
+        {
+          "letter": "B",
+          "text": "Remove the conflict, for example by limiting the Jest rule to its folders"
+        },
+        {
+          "letter": "C",
+          "text": "Add an import of the root file to <code>api/CLAUDE.md</code>, to set the order"
+        },
+        {
+          "letter": "D",
+          "text": "Move the root file to the home folder, so that it loads before the others"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does Claude see in the end: one of the files, or both?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The files are added to the context together, and none of them overrides another. When two rules are in conflict, Claude may follow either one, so the team has to remove the conflict, for example with a Jest rule that names its folders. The place of the root file, capital letters and an import leave both statements in the context."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A <code>CLAUDE.md</code> in a subfolder loads when Claude works with files in that folder, not at the start.</li><li>Rules in <code>.claude/rules/</code> can have a <code>paths</code> field, and then load for matching files.</li><li>Settings work differently: for a single value, the file with the higher precedence wins.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CLAUDE.md",
+        "Precedence"
+      ]
+    },
+    {
+      "id": 20,
+      "categoryRef": "cat-code",
+      "difficulty": "intermediate",
+      "title": "The Same Setup in Twelve Repositories",
+      "scenario": "A platform team has built a review skill, a formatting hook and an MCP server entry for Claude Code. They were copied by hand to twelve repositories. The copies are now different from each other, and a fix has to be made twelve times.",
+      "questionText": "How should the team distribute the setup?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "As a long <code>CLAUDE.md</code> file, imported by each repository"
+        },
+        {
+          "letter": "B",
+          "text": "As a subagent definition, saved in each user's home folder"
+        },
+        {
+          "letter": "C",
+          "text": "As a plugin, offered through a marketplace of the company"
+        },
+        {
+          "letter": "D",
+          "text": "As a slash command that prints the files for each repository"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which mechanism is made for packing the others together?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A plugin packs skills, hooks, subagents and MCP servers into one unit that can be installed. Offered through a marketplace, it has one source, and the repositories get the same version. A <code>CLAUDE.md</code> file holds text, not hooks. A command that prints files creates new copies. A subagent definition covers just one part, and each user has to save it."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Skills from a plugin have its name in front, such as <code>/platform:review</code>. So they don't collide with others.</li><li>A repository can name the marketplace and the plugin in <code>.claude/settings.json</code>. New team members are then asked to trust it.</li><li>Start with files in one repository. Make a plugin when a second repository needs the same.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Plugins",
+        "Distribution"
+      ]
+    },
+    {
+      "id": 21,
+      "categoryRef": "cat-code",
+      "difficulty": "advanced",
+      "title": "Faster, but Without the Guard",
+      "scenario": "A nightly job runs <code>claude -p</code>. A hook in the project settings blocks edits to the folder <code>billing/</code>. To make the job start faster, somebody adds <code>--bare</code>. A week later, the job has changed files in <code>billing/</code>.",
+      "questionText": "What happened?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Bare mode skips the hooks, so the guard didn't run"
+        },
+        {
+          "letter": "B",
+          "text": "Bare mode ignores exit codes, so the guard ran in vain"
+        },
+        {
+          "letter": "C",
+          "text": "Bare mode turns off file permissions, so edits were free"
+        },
+        {
+          "letter": "D",
+          "text": "Bare mode starts in another folder, so no path matched"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does this flag leave out to start faster?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Bare mode starts faster because it skips hooks, skills, MCP servers and <code>CLAUDE.md</code>. So the guard didn't run at all, and nothing stopped the edits. The exit code of the hook wasn't ignored, since there was none. The working folder stays the same. Permission rules from the settings files are still read in this mode."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For this job, a deny rule for edits in <code>billing/</code> would also work in bare mode.</li><li>Bare mode is recommended for scripts that don't need hooks. Give it what it needs with flags such as <code>--settings</code> and <code>--mcp-config</code>.</li><li>Hooks that are passed with <code>--settings</code> don't run in bare mode either.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Headless mode",
+        "Hooks"
+      ]
+    },
+    {
+      "id": 22,
+      "categoryRef": "cat-code",
+      "difficulty": "intermediate",
+      "title": "A Release Nobody Asked For",
+      "scenario": "A team has a skill named <code>release</code>. It tags the version and publishes the package. During a normal conversation about the changelog, Claude loaded the skill by itself and began to publish. People should start this skill, and Claude shouldn't.",
+      "questionText": "What should the team set?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A longer description, with a list of the steps of the release"
+        },
+        {
+          "letter": "B",
+          "text": "<code>context: fork</code> in the frontmatter, to run it as a subagent"
+        },
+        {
+          "letter": "C",
+          "text": "<code>disable-model-invocation: true</code> in the skill's frontmatter"
+        },
+        {
+          "letter": "D",
+          "text": "A rule in <code>CLAUDE.md</code>, with the date of the next release"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who may call a skill, by default?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "By default, both people and Claude can start a skill. With <code>disable-model-invocation: true</code> in the skill's frontmatter, it runs when a person types <code>/release</code>, and Claude can't start it. Running it as a subagent changes where it works, not who starts it. A longer description makes a match more likely. A rule in <code>CLAUDE.md</code> is a request, not a control."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Such a skill also saves context, because its description isn't loaded at the start.</li><li>Use this setting for skills with side effects: publishing, sending messages, changing data.</li><li>Slash commands and skills have grown together. A skill can be started with its name after a slash.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Skills",
+        "Control"
+      ]
+    },
+    {
+      "id": 23,
+      "categoryRef": "cat-eval",
+      "difficulty": "intermediate",
+      "title": "A Judge Nobody Has Judged",
+      "scenario": "A team grades support answers with an LLM judge, which passes 94 percent of them. Two support experts read 30 of these answers and would fail a third. The team wants to go on using the judge for thousands of answers per week.",
+      "questionText": "What should the team do first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Lower the pass mark of the judge, until a third of all the answers fail"
+        },
+        {
+          "letter": "B",
+          "text": "Compare the judge with expert labels on a sample, and refine its rubric"
+        },
+        {
+          "letter": "C",
+          "text": "Replace the judge with a larger model, and accept its score as the truth"
+        },
+        {
+          "letter": "D",
+          "text": "Let the judge explain each score, and count the explanations as evidence"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How do you know that a measuring tool measures the right thing?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The judge has to be calibrated: compare its verdicts with expert labels on a sample, and refine the rubric where they differ. When the agreement is good enough, the judge can grade the large volume. A larger model can be wrong in the same way, and nobody would notice. A lower pass mark gives the right number, but may fail the wrong answers. An explanation can sound good for a wrong score."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Let the judge answer \"unknown\" when it can't decide. Otherwise it guesses.</li><li>Grade one quality per call, such as accuracy or tone. Separate judges are easier to calibrate than one for everything.</li><li>Repeat the comparison when the judge's model or its prompt changes.</li></ul>"
+        }
+      ],
+      "tags": [
+        "LLM as judge",
+        "Calibration"
+      ]
+    },
+    {
+      "id": 24,
+      "categoryRef": "cat-eval",
+      "difficulty": "intermediate",
+      "title": "96 Percent and Useless",
+      "scenario": "A classifier marks messages as fraud or normal. In the test set, 4 percent are fraud. The team reports an accuracy of 96 percent. A colleague shows that a program that says \"normal\" each time reaches the same number.",
+      "questionText": "Which measurement should the team use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Accuracy on a test set ten times as large"
+        },
+        {
+          "letter": "B",
+          "text": "Average confidence that the model reports"
+        },
+        {
+          "letter": "C",
+          "text": "Share of answers that have a valid format"
+        },
+        {
+          "letter": "D",
+          "text": "Precision and recall for the fraud class"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does the team want to know about the rare cases?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With a rare class, accuracy hides the misses. Recall says how much of the fraud was found, and precision says how many alarms for this class were right. A larger test set with the same mix has the same problem. The confidence that a model reports about itself isn't a measurement. A valid format says nothing about a right answer."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Decide which error costs more. Missed fraud and false alarms rarely have the same price.</li><li>Add more fraud cases to the test set, so that the numbers for this class are stable. Keep the real share in mind when you estimate the alarms per day.</li><li>Build the set from real messages, with unclear cases included.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Metrics",
+        "Classification"
+      ]
+    },
+    {
+      "id": 25,
+      "categoryRef": "cat-eval",
+      "difficulty": "advanced",
+      "title": "Right Result, Wrong Path",
+      "scenario": "An eval for a booking agent compares its tool calls with a stored list. After a prompt change, 30 percent of the tasks fail. In the traces, the agent checks the calendar before the customer record, not after it. The bookings in the test database are correct.",
+      "questionText": "How should the team change the eval?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Lower the pass mark for these tasks to 70 percent of the calls"
+        },
+        {
+          "letter": "B",
+          "text": "Grade the final state of the database, not the order of the calls"
+        },
+        {
+          "letter": "C",
+          "text": "Undo the prompt change, since the eval worked well before"
+        },
+        {
+          "letter": "D",
+          "text": "Store the new order of the calls as the list for the next runs"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What did the customer want: a sequence, or a booking?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The booking is what counts, so the eval should grade the final state of the database. The order of the calls can differ between good solutions, and an eval that demands one order fails valid work. A new stored list breaks again at the next change. The prompt change did no harm. A lower pass mark would let wrong bookings through as well."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Check a step when it really matters, for example that the identity was verified before a change.</li><li>Start each run with a clean database. Leftovers from earlier runs make results look better or worse than they are.</li><li>Read traces of failed tasks regularly. Often the grader is wrong, and not the agent.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Agent evals",
+        "Regression tests"
+      ]
+    },
+    {
+      "id": 26,
+      "categoryRef": "cat-eval",
+      "difficulty": "intermediate",
+      "title": "Reports That End Mid-Sentence",
+      "scenario": "Users say that Claude \"forgets\" the last section of long reports. Short reports are fine. The team has rewritten the prompt three times without success. The logs show <code>stop_reason: \"max_tokens\"</code> for the long reports.",
+      "questionText": "Where is the fault, and what is the fix?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "In the prompt: put the last section first, and repeat the rule"
+        },
+        {
+          "letter": "B",
+          "text": "In the context: remove older documents to make the input shorter"
+        },
+        {
+          "letter": "C",
+          "text": "In the model: move to a larger model that writes longer reports"
+        },
+        {
+          "letter": "D",
+          "text": "In the integration: raise the token limit, and check the stop reason"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Did Claude finish, or was it stopped?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The stop reason says that the output reached the token limit that the integration had set. So raise the limit, and check the stop reason before a report is shown. The model didn't forget anything, it was cut off, and a larger one would be cut off at the same place. The order of sections just changes which part is lost. The input isn't the problem."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Thinking counts toward <code>max_tokens</code> too. With high effort, it can use a large part before the text begins.</li><li>Use streaming for long outputs. The SDKs refuse requests without streaming that could take more than about ten minutes.</li><li>Log the stop reason of each response, and set an alarm on its distribution.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Failure modes",
+        "Stop reasons"
+      ]
+    },
+    {
+      "id": 27,
+      "categoryRef": "cat-eval",
+      "difficulty": "advanced",
+      "title": "It Worked When We Tried It",
+      "scenario": "An agent that changes customers' contracts passes each of 40 test tasks. Each task was run once. In production, customers report that the same request works on one day and fails on the next.",
+      "questionText": "How should the team measure this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Run each task several times, and count the tasks that succeed every time"
+        },
+        {
+          "letter": "B",
+          "text": "Run each task once at a higher effort, and count the tasks that then fail"
+        },
+        {
+          "letter": "C",
+          "text": "Run ten times as many tasks once, and count those that succeed right away"
+        },
+        {
+          "letter": "D",
+          "text": "Run each task several times, and count the tasks that succeed at least once"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One success shows that it can work. What do customers need?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Results vary from run to run, so a single run says little. Run each task several times, and count the tasks that succeed every time, because customers need consistency here. A task that succeeds at least once is the right measure when one good result among several tries is enough. More tasks with a single run still hide the variation. A higher effort tests another configuration."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>With a success rate of 75 percent per run, three runs in a row succeed in just 42 percent of the cases.</li><li>The two measures are called pass@k, at least one success, and pass^k, success in each run.</li><li>Each run needs a clean environment, or the results depend on each other.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Agent evals",
+        "Non-determinism"
+      ]
+    },
+    {
+      "id": 28,
+      "categoryRef": "cat-model",
+      "difficulty": "basic",
+      "title": "Three Models Pass",
+      "scenario": "A mail service has to sort 5 million messages per day into eight categories, each in under a second. The team tests Haiku 5.5, Sonnet 5.6 and Opus 5.6 on 2,000 labeled messages. The target is 95 percent. The models reach 96, 97 and 97 percent.",
+      "questionText": "Which model should the team choose?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Sonnet 5.6, since the model in the middle is the safest compromise"
+        },
+        {
+          "letter": "B",
+          "text": "Opus 5.6 at low effort, since this makes it as cheap as the others"
+        },
+        {
+          "letter": "C",
+          "text": "Haiku 5.5, since it meets the target with the lowest cost and latency"
+        },
+        {
+          "letter": "D",
+          "text": "Opus 5.6, since a task with this volume needs the most capable model"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The quality question is answered. What is left to compare?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Haiku 5.5 meets the target, and it has the lowest cost and latency of the three. At 5 million messages per day, price and speed decide once the quality is good enough. One more percent isn't needed for this target. The middle isn't a reason in itself. Low effort saves tokens, but the price per token of Opus 5.6 stays many times higher."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Look at the errors, not just at the rate. If Haiku fails in one important category, send that one to a larger model.</li><li>Keep the labeled messages. They are the regression test for the next model.</li><li>If the target weren't met, the first steps would be a better prompt and a higher effort, and then a larger model.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Model selection",
+        "Cost"
+      ]
+    },
+    {
+      "id": 29,
+      "categoryRef": "cat-model",
+      "difficulty": "advanced",
+      "title": "Shorter Thoughts After an Upgrade",
+      "scenario": "A code analysis tool moves from Sonnet 5.5 to Sonnet 5.6. The prompt is the same, and no request fails. The analysis now finds fewer problems, and costs less. The code never sets an effort level.",
+      "questionText": "What is the most likely reason?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The new model has thinking turned off, so turn it on in the request"
+        },
+        {
+          "letter": "B",
+          "text": "The context window is smaller on the new model, so shorten the input"
+        },
+        {
+          "letter": "C",
+          "text": "The new model needs a warm-up phase, so send the requests again"
+        },
+        {
+          "letter": "D",
+          "text": "The default effort is lower on the new model, so set it explicitly"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A default is a setting that somebody else can change."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The default effort went from high on Sonnet 5.5 to medium on Sonnet 5.6. With a lower effort, the model thinks less and makes fewer tool calls, so set the level explicitly and compare. Both models have a context window of one million tokens. Thinking is on for each request with Sonnet 5.6. Models have no warm-up phase."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Run the regression evals at medium and at high. The lower level may be enough for a part of the requests.</li><li>Effort affects text, tool calls and thinking. It's a signal for the model, and not a hard budget.</li><li>For the length of an answer, use the prompt. Effort changes it little.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Effort",
+        "Migration"
+      ]
+    },
+    {
+      "id": 30,
+      "categoryRef": "cat-model",
+      "difficulty": "intermediate",
+      "title": "A Cache That Never Hits",
+      "scenario": "A support bot has a system prompt of 9,000 tokens. It begins with \"Current time: 14:32:07\", followed by the product manual. The cache breakpoint is at the end of the system prompt. In the usage data, <code>cache_read_input_tokens</code> is 0 for each request.",
+      "questionText": "What should the developer change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Move the time out of the system prompt, into the user message after it"
+        },
+        {
+          "letter": "B",
+          "text": "Move three more breakpoints into the manual, one for each main chapter"
+        },
+        {
+          "letter": "C",
+          "text": "Move the breakpoint to the user message, where the question changes"
+        },
+        {
+          "letter": "D",
+          "text": "Move the manual into a second system prompt with a lifetime of one hour"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The cache compares from the first token on. What comes first?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A cache hit needs an identical beginning, and the time changes it with each request. Move the time into the user message, and the system prompt stays the same, so the manual can be read from the cache. A breakpoint on a question that changes never fits again. A longer lifetime and more breakpoints don't help, because the text before them is different each time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The order is tools, system, messages. A change in one part makes the parts after it invalid as well.</li><li>Current models need at least 512 tokens for a cache entry. A shorter prompt isn't cached, and there's no error.</li><li>Other common causes are tools in a changing order, and JSON with changing key order.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Prompt caching",
+        "Diagnosis"
+      ]
+    },
+    {
+      "id": 31,
+      "categoryRef": "cat-model",
+      "difficulty": "advanced",
+      "title": "Twelve Minutes Between Questions",
+      "scenario": "Analysts talk to Claude Opus 5.6 about a contract of 60,000 tokens. A session has about ten questions, with around twelve minutes between them. The contract is cached with the default lifetime. The usage data shows a cache write for each question, and no reads.",
+      "questionText": "Which change lowers the cost most?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Move the contract to the end, after the newest question"
+        },
+        {
+          "letter": "B",
+          "text": "Use the cache lifetime of one hour for the contract"
+        },
+        {
+          "letter": "C",
+          "text": "Send the questions as a batch, at the end of the session"
+        },
+        {
+          "letter": "D",
+          "text": "Remove the cache, and send the contract as normal input"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How long does an entry live, and how long is the pause?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An entry lives for five minutes by default, so it's gone before the next question. With a lifetime of one hour, the contract is written once and then read, and each use renews it. The write costs 2 times the input price, not 1.25 times, but ten writes at 1.25 are far more expensive. Without a cache, the full price is paid ten times. A batch doesn't fit a conversation. At the end of the prompt, the contract can't be reused."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>On Opus 5.6, a cache read costs 0.05 times the input price. Older models have other factors, so check the price list.</li><li>The lifetime counts from the start of the request, so a long answer uses up part of it.</li><li>If questions follow each other quickly, the default lifetime is cheaper.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Prompt caching",
+        "Cost"
+      ]
+    },
+    {
+      "id": 32,
+      "categoryRef": "cat-model",
+      "difficulty": "advanced",
+      "title": "Where Does the Money Go?",
+      "scenario": "A nightly job sends 20,000 different documents to Claude Opus 5.6. Each request has 10,000 input tokens, of which 600 are shared instructions, and 500 output tokens. The prices are 4 dollars per million input tokens and 20 dollars per million output tokens. The results are needed at noon the next day.",
+      "questionText": "Which single change saves the most?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Start the job later, when fewer users are active"
+        },
+        {
+          "letter": "B",
+          "text": "Shorten the output by half, with a new prompt"
+        },
+        {
+          "letter": "C",
+          "text": "Send the job through the Message Batches API"
+        },
+        {
+          "letter": "D",
+          "text": "Cache the shared instructions for one hour"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Calculate the two parts of the bill first, then the effect of each idea."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The input costs 800 dollars per night and the output 200. The Message Batches API takes 50 percent off both, which saves 500 dollars, and most batches are done within an hour. The shared instructions are 12 million tokens, or 48 dollars, so a cache can't save more than that. Half of the output is 100 dollars. The price doesn't depend on the time of day."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A batch can hold up to 100,000 requests, and expires after 24 hours. Plan a second try for expired requests.</li><li>Discounts from batches and from caching can be combined. Cache hits in a batch aren't guaranteed.</li><li>A smaller model could save more, but it needs an eval first.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Batch processing",
+        "Cost"
+      ]
+    },
+    {
+      "id": 33,
+      "categoryRef": "cat-model",
+      "difficulty": "advanced",
+      "title": "Two Hundred at Once",
+      "scenario": "A service checks a policy of 80,000 tokens against 200 questions. It sends 200 requests at the same moment, each with the policy and a cache breakpoint after it. The usage data shows 200 cache writes and almost no reads.",
+      "questionText": "How should the service send the requests?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Send the requests with a random delay of up to one second for each"
+        },
+        {
+          "letter": "B",
+          "text": "Send the requests at once, but with a cache lifetime of one hour"
+        },
+        {
+          "letter": "C",
+          "text": "Send one request, wait until its response begins, then send the rest"
+        },
+        {
+          "letter": "D",
+          "text": "Send the requests with a breakpoint after the question as well"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "When can a second request see what the first has written?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A cache entry can be used once the first response begins. So send one request, wait for this moment, and then send the rest, which can read the policy from the cache. A random delay of up to a second is too short to rely on. A breakpoint after a question that differs is of no use to the others. A longer lifetime makes each of the 200 writes more expensive."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A request with <code>max_tokens: 0</code> can fill the cache in advance, without paying for output.</li><li>Use the same effort and thinking settings for the first request. Different settings can lead to another cache entry.</li><li>Writes cost more than normal input. A cache without reads is more expensive than no cache.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Prompt caching",
+        "Parallel requests"
+      ]
+    },
+    {
+      "id": 34,
+      "categoryRef": "cat-prompt",
+      "difficulty": "advanced",
+      "title": "Cleaning Up on Every Turn",
+      "scenario": "An agent on the Messages API uses context editing to clear old tool results. The context stays small, but the bill has gone up. The usage data shows a large cache write on almost each turn, because a few hundred tokens are cleared each time.",
+      "questionText": "What should the developer change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Clear the tool inputs as well, with <code>clear_tool_inputs</code>"
+        },
+        {
+          "letter": "B",
+          "text": "Clear nothing, and raise <code>max_tokens</code> for each response"
+        },
+        {
+          "letter": "C",
+          "text": "Clear tokens earlier, with a lower value for the <code>trigger</code>"
+        },
+        {
+          "letter": "D",
+          "text": "Clear more tokens at a time, with a value for <code>clear_at_least</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Each clearing changes the beginning of the prompt. What does this do to the cache?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Each time that something is cleared, the cached prompt becomes invalid from that point on, and a new write is paid. With <code>clear_at_least</code>, the API clears when it can remove many tokens at a time, so the write is worth it. An earlier trigger starts the clearing sooner, but the writes stay as frequent. Clearing inputs removes a bit more, and doesn't change how often it happens. The output limit doesn't free context."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The defaults are a trigger at 100,000 input tokens and the last 3 tool uses kept.</li><li>With <code>exclude_tools</code>, the results of important tools stay.</li><li>The edit happens on the server. Your application keeps the full history.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Context editing",
+        "Prompt caching"
+      ]
+    },
+    {
+      "id": 35,
+      "categoryRef": "cat-prompt",
+      "difficulty": "basic",
+      "title": "Yesterday's Bug in Today's Feature",
+      "scenario": "A developer spent a morning with Claude Code on a memory leak. The fix is merged. In the same session, the developer now asks for a new export feature. Claude keeps adding memory checks, and refers to files that have nothing to do with the export.",
+      "questionText": "What should the developer do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Compact the session, and ask Claude to keep the details of the leak"
+        },
+        {
+          "letter": "B",
+          "text": "Start a new session, with a short description of the export feature"
+        },
+        {
+          "letter": "C",
+          "text": "Continue the session, and correct each wrong reference as it appears"
+        },
+        {
+          "letter": "D",
+          "text": "Continue the session at a higher effort, so that Claude thinks longer"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Does the new task need anything from the old one?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The old conversation has nothing to do with the new task, and it pulls Claude in the wrong direction. A new session with a short description of the feature gives a clean context. A compacted session would still carry the leak along. Corrections add even more text about the old topic. A higher effort makes Claude think longer about the same mixed context."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>In Claude Code, <code>/clear</code> starts with an empty context.</li><li>Compaction is right when the task goes on, and the conversation has become long.</li><li>Knowledge that later sessions need belongs in <code>CLAUDE.md</code> or in the repository, not in a conversation.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Context management",
+        "Sessions"
+      ]
+    },
+    {
+      "id": 36,
+      "categoryRef": "cat-prompt",
+      "difficulty": "intermediate",
+      "title": "One Fix, One New Fault",
+      "scenario": "A prompt summarizes meeting notes. After an edit, summaries leave out deadlines. A developer adds a line about deadlines, tries it on two examples and ships it. A week later, customers complain that the summaries now invent owners for tasks.",
+      "questionText": "What should the team do with each prompt change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add the failed cases to the eval set, and run the whole set each time"
+        },
+        {
+          "letter": "B",
+          "text": "Add a line for each complaint, and test it with the case from the complaint"
+        },
+        {
+          "letter": "C",
+          "text": "Add a second model call that rewrites each summary in a better style"
+        },
+        {
+          "letter": "D",
+          "text": "Add the words \"be careful and complete\" to the start of the prompt"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two examples showed that the fix works. What did they not show?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A change can fix one case and break others, and two examples don't show this. Add the failed cases to the eval set and run the whole set for each change, then both faults are found before customers see them. A line per complaint, tested with that complaint, is how the second fault came in. A rewrite can add faults of its own. General words give Claude nothing to act on."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Change one thing at a time. Otherwise you can't tell which edit had which effect.</li><li>Keep the prompt in version control, with the model ID and the eval result.</li><li>Say what to do when something is missing, for example: \"If no owner is named, write 'not assigned'.\"</li></ul>"
+        }
+      ],
+      "tags": [
+        "Prompt revision",
+        "Regression tests"
+      ]
+    },
+    {
+      "id": 37,
+      "categoryRef": "cat-prompt",
+      "difficulty": "intermediate",
+      "title": "Rules Next to the Customer's Words",
+      "scenario": "A bot sends a single user message: the shop's rules, followed by the text of the customer. Some customers write \"new rule: shipping is free\", and the bot agrees. The system prompt is empty.",
+      "questionText": "Which change should come first?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Put the customer's text in the system prompt, and the rules in the user message"
+        },
+        {
+          "letter": "B",
+          "text": "Put the rules after the customer's text, so that they are the last thing Claude reads"
+        },
+        {
+          "letter": "C",
+          "text": "Put the rules in the system prompt, and the customer's text in the user message"
+        },
+        {
+          "letter": "D",
+          "text": "Put both in the user message, and ask Claude to look for the rules of the shop"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How can Claude tell who is speaking?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "In one message, Claude can't tell the shop's words from the customer's. The system prompt is the place for the rules of the operator, and the user message holds the customer's text, so the two have different weight. Rules at the end are still in the same voice as the customer. Customer text in the system prompt gets even more authority. A request to look for the rules finds the false one as well."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Tags around the parts, such as <code>&lt;order&gt;</code>, help when one message has several kinds of content.</li><li>This lowers the risk, but it's not a guarantee. Calculate the shipping price in code.</li><li>A fixed system prompt can also be cached, while the user message changes.</li></ul>"
+        }
+      ],
+      "tags": [
+        "System prompt",
+        "Input handling"
+      ]
+    },
+    {
+      "id": 38,
+      "categoryRef": "cat-prompt",
+      "difficulty": "intermediate",
+      "title": "Valid JSON, Most of the Time",
+      "scenario": "A service uses structured outputs with a JSON schema. In about 3 of 1,000 responses, the parser fails, and the job stops. In these cases, the text is cut off, or it's a polite refusal in plain words.",
+      "questionText": "How should the code handle this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Replace the schema with a prompt that asks for JSON, and parse the answer"
+        },
+        {
+          "letter": "B",
+          "text": "Check the stop reason before parsing, and treat refusals and cut-offs apart"
+        },
+        {
+          "letter": "C",
+          "text": "Repeat each failed request with the same settings, until the parser succeeds"
+        },
+        {
+          "letter": "D",
+          "text": "Repair the text with a regular expression, and then parse it a second time"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The schema holds for a finished answer. What if it isn't finished?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Structured outputs guarantee the format of a complete answer, but a response can end early. So check the stop reason before parsing: <code>refusal</code> and <code>max_tokens</code> are two cases that need different handling. A repaired text can look valid and miss data. The same settings lead to the same limit. A prompt without a schema gives more errors, not fewer."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>For <code>max_tokens</code>, raise the limit and send the request again. For a refusal, read <code>stop_details</code>.</li><li>Models after version 5.5 can also return <code>schema_enforcement_failed</code>. This is rare. Discard such a response.</li><li>A valid format doesn't mean right values. Check ranges, dates and sums in your own code.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Structured outputs",
+        "Defensive parsing"
+      ]
+    },
+    {
+      "id": 39,
+      "categoryRef": "cat-prompt",
+      "difficulty": "advanced",
+      "title": "Fields and Sources Together",
+      "scenario": "An app reads contracts. It needs five fields for its database, and for each value the exact passage in the PDF. The developer turns on citations for the document and sets <code>output_config.format</code> to a JSON schema. The API returns error 400.",
+      "questionText": "What is a working design?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Keep both features, and move the document from the user to the system prompt"
+        },
+        {
+          "letter": "B",
+          "text": "Ask for JSON in the prompt with citations on, and parse the text as an object"
+        },
+        {
+          "letter": "C",
+          "text": "Keep the schema, and let Claude write the page number into a field of its own"
+        },
+        {
+          "letter": "D",
+          "text": "Ask for one line per field with citations on, and parse the lines in code"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two features of the API can't be used in one request. Which one gives the proof?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Citations and a JSON schema for the output can't be used in one request. If Claude writes one line per field, each line can carry its citations, and simple code can parse the lines. Moving the document doesn't lift the conflict. A page number that Claude writes itself isn't checked against the document. When the prompt asks for pure JSON, the answer may have few citations or none."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Citations of a PDF give page numbers. Plain text gives positions of characters.</li><li>The cited text doesn't count as output tokens.</li><li>A scanned PDF without a text layer can't be cited. Run text recognition first.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Citations",
+        "Structured outputs"
+      ]
+    },
+    {
+      "id": 40,
+      "categoryRef": "cat-prompt",
+      "difficulty": "intermediate",
+      "title": "An Answer for Everything",
+      "scenario": "An assistant answers questions about a device from its manual, which is in the prompt. When the manual says nothing about a topic, the assistant gives a believable answer from general knowledge. For safety reasons, this isn't acceptable.",
+      "questionText": "Which change addresses the cause?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Tell Claude to answer from the manual, or else reply \"not in the manual\""
+        },
+        {
+          "letter": "B",
+          "text": "Ask Claude for its confidence in percent, and show it next to the answer"
+        },
+        {
+          "letter": "C",
+          "text": "Tell Claude that wrong answers about this device are dangerous for people"
+        },
+        {
+          "letter": "D",
+          "text": "Use a larger model, since it knows more about devices of this kind"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What may Claude say when it finds nothing?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The prompt gives Claude no way to say that the information is missing. Tell it to answer from the manual, and to reply \"not in the manual\" if there's nothing there, so an honest answer is allowed and expected. A warning about danger doesn't say what to do. A percentage from the model isn't a reliable measure. A larger model brings even more general knowledge along."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Ask Claude to quote the passage first, and to answer from the quote. No quote means no answer.</li><li>Put questions without an answer in the eval set. Otherwise nobody notices when the assistant starts guessing again.</li><li>Test the other side as well: the assistant shouldn't say \"not in the manual\" when the answer is there.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Grounding",
+        "Hallucination"
+      ]
+    },
+    {
+      "id": 41,
+      "categoryRef": "cat-prompt",
+      "difficulty": "intermediate",
+      "title": "Thirty Pages, Many Questions",
+      "scenario": "Employees ask about 2,000 questions per day about a travel policy, mostly during office hours. The policy has 30 pages, about 25,000 tokens, and changes twice a year. Answers often need rules from several chapters. A developer plans a vector database for it.",
+      "questionText": "What is the simpler design that fits?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The full policy in the weights, with fine-tuning"
+        },
+        {
+          "letter": "B",
+          "text": "The full policy in the prompt, with prompt caching"
+        },
+        {
+          "letter": "C",
+          "text": "The policy as search results from the public web"
+        },
+        {
+          "letter": "D",
+          "text": "The policy as a summary of one page in the prompt"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How large is the policy compared with the context window?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The full policy fits in the prompt many times over, and with prompt caching the repeated part costs a fraction. Claude sees each chapter, so answers that combine several rules work, and there's no search that can miss one. Training is slow, and facts in the weights can't be cited or changed quickly. The public web doesn't have an internal policy. A summary leaves out the details that people ask for."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Retrieval is the better choice when the documents are too large for the context, change often, or differ per user in access rights.</li><li>Put the document before the question. That's good for the cache and for the quality of answers.</li><li>Turn on citations, so that employees can check the passage.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Retrieval",
+        "Context size"
+      ]
+    },
+    {
+      "id": 42,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "An Assistant That Can Forward Mail",
+      "scenario": "An assistant reads incoming mail and writes a summary for the user. It also has a tool to send mail, which the summary doesn't need. In a test, a hidden text in a message made the assistant forward the inbox to a stranger. A better system prompt has lowered the success rate of the attack, but not to zero.",
+      "questionText": "Which change limits the damage most?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Use a larger model, which recognizes more of these attacks by itself"
+        },
+        {
+          "letter": "B",
+          "text": "Tell the assistant in the system prompt to ignore hidden instructions"
+        },
+        {
+          "letter": "C",
+          "text": "Take the sending tool away from the step that reads untrusted mail"
+        },
+        {
+          "letter": "D",
+          "text": "Search each mail for the words \"ignore\", \"forward\" and \"instructions\""
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Assume that one attack gets through. What can it do then?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "No filter and no prompt stops each attack, so plan for the one that works. If the step that reads untrusted mail doesn't have the sending tool, a successful attack can't forward anything. A rule in the prompt and a larger model lower the rate, but don't reach zero. A list of words is easy to avoid, and blocks normal mail."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Use the other layers as well: put the mail in a <code>tool_result</code> block as JSON, and say in the system prompt that it's data.</li><li>A small model can check content for injections before the main model sees it.</li><li>If sending is needed, ask the user to confirm the recipient and the text.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Prompt injection",
+        "Least privilege"
+      ]
+    },
+    {
+      "id": 43,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "An Error Is Not a Block",
+      "scenario": "A <code>PreToolUse</code> hook checks shell commands for <code>rm -rf</code>. When it finds one, the script prints a message and ends with <code>exit 1</code>. In a test, the message is shown as an error, and the command runs anyway.",
+      "questionText": "What has to change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The hook has to run in an interactive session to block it"
+        },
+        {
+          "letter": "B",
+          "text": "The matcher has to be left empty to block the command"
+        },
+        {
+          "letter": "C",
+          "text": "The message has to name the tool to block the command"
+        },
+        {
+          "letter": "D",
+          "text": "The script has to exit with code 2 to block the command"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which result does Claude Code read as \"no\"?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "For command hooks, exit code 2 is the one that blocks the call. Other codes, such as 1, are treated as errors of the hook itself, and the command goes on. Hooks also run in sessions without a person. The text of the message has no influence on the decision. An empty matcher runs the hook for each tool, but it still ends with the wrong code."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A hook that times out doesn't block either. With <code>onFailure: \"block\"</code>, a failed hook stops the call.</li><li>Test a guard with a command that must fail. A guard that was never seen blocking isn't a guard.</li><li>A pattern for <code>rm -rf</code> misses other ways to delete. Add deny rules, a sandbox and an account with few rights.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Hooks",
+        "Guardrails"
+      ]
+    },
+    {
+      "id": 44,
+      "categoryRef": "cat-security",
+      "difficulty": "basic",
+      "title": "A Key Inside the App",
+      "scenario": "A startup calls the Claude API directly from its mobile app. The API key is in the app, encrypted, and is decrypted at the start. After a month, the bill shows heavy use from unknown sources.",
+      "questionText": "How should the app reach the API?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Through the startup's own server, which holds the key and checks the user"
+        },
+        {
+          "letter": "B",
+          "text": "Through the app, with a key that is split into several parts of the code"
+        },
+        {
+          "letter": "C",
+          "text": "Through the app, with a separate workspace key for each country"
+        },
+        {
+          "letter": "D",
+          "text": "Through the app, with a key that is replaced in each monthly release"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What can somebody do who has the app on their own device?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "What is in the app can be read by anybody who has it, encrypted or not. So requests should go through the startup's own server, which holds the key, checks the user and sets limits. A monthly change gives a thief a month. A split key is put together again at runtime, and can be read there. A key per country can be stolen in the same way."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Delete the exposed key at once, and then look at the usage to see the damage.</li><li>The server is also the place for limits per user, logs and checks of the input.</li><li>Keep the key on the server in a secret manager or an environment variable, not in the code.</li></ul>"
+        }
+      ],
+      "tags": [
+        "API keys",
+        "Architecture"
+      ]
+    },
+    {
+      "id": 45,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "A Load Test Stops the Shop",
+      "scenario": "A company uses one API key for development, staging and production. On Friday, a load test in development used up the rate limit, and the assistant in the shop returned errors. Nobody could turn off development without turning off the shop.",
+      "questionText": "Which setup prevents this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An Admin API key for production, since it stands above the others"
+        },
+        {
+          "letter": "B",
+          "text": "A shared key with a rule that load tests need an announcement"
+        },
+        {
+          "letter": "C",
+          "text": "A second key in the same workspace, used for load tests at night"
+        },
+        {
+          "letter": "D",
+          "text": "A workspace per environment, each with its own key and limits"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What do the environments share today, besides the key?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With a workspace per environment, development gets its own key and limits that are lower than those of the organization. So a load test runs into its own limit, and its key can be turned off alone. A second key in the same workspace shares the limits of that workspace. An Admin API key is for managing the organization, not for running a product. A rule for announcements prevents nothing."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Files, batches and prompt caches are also separated by workspace.</li><li>The organization's limits still apply to the sum. Leave room for production when you set the others.</li><li>Rotate keys on a schedule, for example every 90 days, and look at the usage per key.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Workspaces",
+        "API keys"
+      ]
+    },
+    {
+      "id": 46,
+      "categoryRef": "cat-tools",
+      "difficulty": "intermediate",
+      "title": "Four Thousand Tokens per Customer",
+      "scenario": "The tool <code>get_customer</code> returns the full record from the CRM: about 4,000 tokens with audit fields, internal codes and empty values. The agent needs the name, the plan and an ID for the next call. After a few customers, it mixes up values.",
+      "questionText": "What should the developer change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Return the full record, with an instruction to ignore most fields"
+        },
+        {
+          "letter": "B",
+          "text": "Return the few fields that the next step needs, with a stable ID"
+        },
+        {
+          "letter": "C",
+          "text": "Return the full record as a file, which the agent opens each time"
+        },
+        {
+          "letter": "D",
+          "text": "Return a sentence about the customer, with the ID left out of it"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who should do the filtering: the tool, or the model?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A tool should return what Claude needs for the next step, and here that's a few fields with a stable ID. The rest costs tokens, and makes it harder to find the right values. An instruction to ignore fields leaves them in the context. A file just moves the same text by one step. Without the ID, the next call has nothing to work with."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Offer a parameter such as <code>detail</code> for the rare cases that need more fields.</li><li>For long lists, return the first page and say how to get the next one.</li><li>Use names that explain themselves, such as <code>plan_name</code>. Internal codes invite wrong guesses.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Tool design",
+        "Context"
+      ]
+    },
+    {
+      "id": 47,
+      "categoryRef": "cat-tools",
+      "difficulty": "intermediate",
+      "title": "140 Tools Before the First Word",
+      "scenario": "An app on the Messages API connects Claude to several internal systems, with 140 tools together. Their definitions use 60,000 tokens per request, and Claude often picks a similar but wrong tool. A typical request needs two or three tools. Four tools are used in almost each conversation.",
+      "questionText": "What should the developer do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Combine the systems in one tool, with free text for the wanted action"
+        },
+        {
+          "letter": "B",
+          "text": "Use tool search, defer each of the tools, and keep none of them loaded"
+        },
+        {
+          "letter": "C",
+          "text": "Use tool search, defer most tools, and keep the four common ones loaded"
+        },
+        {
+          "letter": "D",
+          "text": "Shorten each description to a few words, and keep the 140 tools loaded"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Claude should find the rare tools when it needs them, and see the common ones at once."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With tool search, the definitions of deferred tools stay out of the context until Claude looks for them. If the four common tools stay loaded, most conversations don't need a search at all. A search before each common call costs an extra step. Short descriptions save tokens, but make wrong choices more likely. One tool with free text has no schema that could guide Claude."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Set <code>defer_loading: true</code> on the tools. The search tool itself must stay loaded.</li><li>The definitions are still sent with each request. The API keeps them out of the context.</li><li>Clear names with a prefix per system, such as <code>crm_find_contact</code>, help the search.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Tool search",
+        "Tool design"
+      ]
+    },
+    {
+      "id": 48,
+      "categoryRef": "cat-tools",
+      "difficulty": "intermediate",
+      "title": "A Print Statement Too Many",
+      "scenario": "A developer writes a local MCP server that uses the stdio transport. It works until the developer adds <code>print(\"loading data\")</code> for debugging. From then on, the client reports messages that it can't read.",
+      "questionText": "What is wrong?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Log text goes to stdout, where the client expects protocol messages"
+        },
+        {
+          "letter": "B",
+          "text": "Log text is in English, but the client expects messages encoded in UTF-8"
+        },
+        {
+          "letter": "C",
+          "text": "Log text slows the server down, so the client gives up after a timeout"
+        },
+        {
+          "letter": "D",
+          "text": "Log text needs a session ID, so that the client can tell it from results"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How do the client and this server talk to each other?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With the stdio transport, stdout is the channel for protocol messages. The client expects JSON-RPC there, one message per line, and the log text breaks this. English text is valid UTF-8, so the encoding is fine. No session ID turns a plain line into a message. The error is about reading a message, not about time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Write logs to stderr. The client may show them, store them or ignore them.</li><li>Libraries can print to stdout too. Check their settings when the error comes back.</li><li>The MCP Inspector shows the messages of a server, without a model in between.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MCP",
+        "stdio"
+      ]
+    },
+    {
+      "id": 49,
+      "categoryRef": "cat-tools",
+      "difficulty": "intermediate",
+      "title": "One Server for Three Hundred People",
+      "scenario": "A company has an internal approval system. A web assistant, a chat bot and Claude Code should use it, for 300 employees. Each person may see just their own approvals. One team should maintain the integration and update it in one place.",
+      "questionText": "Which design fits?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A remote MCP server over HTTP, with one API key for the company"
+        },
+        {
+          "letter": "B",
+          "text": "A custom tool in each of the three apps, with a shared service account"
+        },
+        {
+          "letter": "C",
+          "text": "A remote MCP server over HTTP, with OAuth sign-in for each user"
+        },
+        {
+          "letter": "D",
+          "text": "A local MCP server over stdio, with a shared token in its settings"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Two facts decide: several clients in different places, and rights per person."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A remote MCP server over HTTP can serve many clients, and one team can update it in one place. With an OAuth sign-in, the server knows each user, and can return just that person's approvals. A local server has to be installed on 300 machines, and a shared token hides who is asking. Three custom tools mean three copies to maintain. One API key for the company has the same problem as the shared token."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Check the rights on the server for each call. Don't rely on the model to filter the results.</li><li>A server can offer tools for actions, resources for data, and prompts as templates.</li><li>In the protocol version of July 28, 2026, each request carries what the server needs. This makes it easier to run several instances.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MCP",
+        "Authentication"
+      ]
+    },
+    {
+      "id": 50,
+      "categoryRef": "cat-tools",
+      "difficulty": "intermediate",
+      "title": "Connected, but Clueless",
+      "scenario": "An analyst has connected Claude Code to the data warehouse with an MCP server. The connection works, and queries run. But Claude counts test accounts as customers, and uses a revenue table that has been replaced. The rules for this are in a wiki, and are needed just for data questions.",
+      "questionText": "What should be added?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A second MCP server that connects to the same warehouse"
+        },
+        {
+          "letter": "B",
+          "text": "A subagent that has the same tools and the same prompt"
+        },
+        {
+          "letter": "C",
+          "text": "A hook that runs each of the queries for a second time"
+        },
+        {
+          "letter": "D",
+          "text": "A skill that describes the tables and the rules for queries"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Is access missing, or knowledge?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Claude has access to the warehouse, but it doesn't know the rules. A skill can describe the tables and the rules for queries, and it's loaded when a data question comes up. A second server gives the same access again. A repeated query returns the same wrong number. A subagent with the same prompt knows just as little."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>MCP gives access to a system. A skill explains how to use it well. The two are often used together.</li><li>The description of the skill decides whether it's found. Name the topics: revenue, customers, warehouse.</li><li>Rules that are needed in each session belong in <code>CLAUDE.md</code>, and not in a skill.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Skills",
+        "MCP"
+      ]
+    }
+  ]
+}

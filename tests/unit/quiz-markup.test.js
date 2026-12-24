@@ -7,10 +7,11 @@ const source = readFileSync('js/quiz-page.js', 'utf8');
 const body = readFileSync('quiz.html', 'utf8').match(/<body>([\s\S]*?)<script/)[1];
 const text = (sel) => document.querySelector(sel).textContent;
 
+let fetched;
 async function open(exam, questions) {
   document.body.innerHTML = body;
   history.replaceState(null, '', `/quiz.html?exam=${exam}`);
-  vi.stubGlobal('fetch', () => Promise.resolve({ ok: true, json: () => Promise.resolve({ metadata: {}, questions }) }));
+  vi.stubGlobal('fetch', (url) => { fetched = url; return Promise.resolve({ ok: true, json: () => Promise.resolve({ metadata: {}, questions }) }); });
   new Function(source)();
   await vi.waitFor(() => expect(document.querySelector('.scenario')).toBeTruthy());
 }
@@ -56,5 +57,13 @@ describe('markup in the quiz', () => {
       await open('x', [q]);
       expect(text('#qroot'), `question ${q.id}`).not.toMatch(/<\/?(?:code|em|strong)>|&(?:lt|gt|amp|quot);/);
     }
+  });
+});
+
+describe('finding the bank', () => {
+  const { exams } = JSON.parse(readFileSync('data/catalog.json', 'utf8'));
+  it.each(exams.map((e) => [e.id, e.provider]))('%s loads from data/%s', async (id, provider) => {
+    await open(id, [sample('x')]);
+    expect(fetched).toBe(`data/${provider}/${id}.json`);
   });
 });
