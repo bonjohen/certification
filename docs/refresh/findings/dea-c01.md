@@ -25,3 +25,17 @@ Result: 0 kept, 0 corrected, 50 replaced. 17, 13, 11 and 9 questions for weights
 
 ## Questions for John
 None.
+
+## Review
+**The answer key was wrong in 37 of 50 questions, and this was live on December 24, 2026, from about 3:26 to 5:05 a.m. Pacific time.** Blind answers agreed with the stored key on 13 of 50. The explanations of all 50 questions support the blind answers, not the stored key. Example: question 3 marked "Double the number of shards" as right, and its explanation says why that fails. All 37 keys are corrected, the order of the choices is unchanged, and the bank now agrees on 50 of 50.
+
+Cause: not found. The stored letters are the ones that the build tool deals, but the right texts were at other letters. The tool places them correctly today, so the choices were probably put in another order after the build. No other bank shows this: a comparison of keys and explanations by shared words found 18 of 50 here and at least 34 of 50 in all others.
+
+Explanations of all 50 questions read. Facts from memory compared with the AWS documentation: TRUNCATE and SVV_TRANSACTIONS (37), HNSW and IVFFlat (18), row-level results of Glue Data Quality (39), the security group for Glue (42), and that DataBrew isn't in maintenance (33). They are right, with one correction:
+- 39 said that Glue suggests rules, without saying that this works for tables in the Data Catalog and not in ETL jobs.
+
+Not checked: salting (40), windows and watermarks in Flink (9), the fixed address through a NAT gateway (8), S3 events through EventBridge (7), IAM authentication (43), and the lock that TRUNCATE takes on a normal table (37, the page doesn't name it).
+
+## Should change, not done (from the review)
+- Tests: nothing notices when a key and its explanation disagree. All tests passed with 37 wrong keys. Add a test that compares the words of the right answer with the explanation, or let the build tool store a checksum of the right answer's text.
+- Results: visitors who took this exam in that time got a wrong score. Their saved letters can now be scored differently.
