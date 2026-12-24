@@ -33,3 +33,12 @@ Result: 0 kept, 0 corrected, 50 replaced. 13, 9, 9, 7, 6 and 6 questions for wei
 
 ## Questions for John
 None.
+
+## Review
+Reviewed in the cloud-data-engineer session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 2, 6, 18, 25, 26, 40, 41. The answers were right.
+- Fixed in 18: the performance of Filestore can be set apart from its size in the zonal and regional tiers.
+- Fixed in 25: not each service logs who impersonated a service account. The hint now names the data access logs.
+- Fixed in 40: for Pub/Sub, the environment variable isn't enough in C#, Java and Rust.
+- Not confirmed: scope reduction for PCI DSS (31) and Storage Transfer Service (43). The pages that were opened don't cover these points.
