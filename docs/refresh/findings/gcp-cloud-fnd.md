@@ -33,3 +33,11 @@ Result: 0 kept, 0 corrected, 50 replaced. 17, 17 and 16 questions. The topics of
 
 ## Questions for John
 None.
+
+## Review
+Reviewed in the gcp-data-eng-ml session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 26, 36, 40, 47, 50. All were right.
+- Made exact in 47: the default time limit of a job task is 10 minutes, and the maximum is 7 days. In 40: Google advises separate health checks for repairs and for the load balancer.
+- Read again without a look at the documentation: the other 45, among them 14, 16, 29, 33, 41. No contradiction found, but these five are still from knowledge.
+- Fixed in 21, 28 and 30: `<code>` tags that the quiz showed as raw text.
