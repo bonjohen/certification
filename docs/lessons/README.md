@@ -13,6 +13,8 @@ Standalone learning documents extracted from the certification study site projec
 5. [Hint Quality as a Spectrum](05-hint-quality-spectrum.md) — Designing a three-tier progressive hint system with measurable quality thresholds
 6. [AI-Graded Content Validation](06-ai-graded-validation.md) — Using LLMs to independently verify answer correctness across a large question bank
 7. [Verbatim Answer Leakage in Hints](07-verbatim-answer-leakage.md) — How hints can accidentally give away answers, and systematic detection
+29. [Answer Tells Beyond Position](29-answer-length-tells.md) — Why an even spread of letters can hide that the longest answer is usually right
+30. [When Every Check Passes and the Content Is Wrong](30-passing-checks-wrong-content.md) — What schema, length and balance checks can't see, and how to find it
 
 ### Architecture & Design
 

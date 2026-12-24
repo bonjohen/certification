@@ -28,5 +28,7 @@ This applies to any multiple-choice content: educational quizzes, surveys with "
 
 ## Related Lessons
 
+- [Answer Tells Beyond Position](29-answer-length-tells.md) — what this fix left in place: the correct answer was still usually the longest one
+- [When Every Check Passes and the Content Is Wrong](30-passing-checks-wrong-content.md) — the shuffle described here also left the letters in the explanations out of date
 - [Content Quality Auditing at Scale](03-content-quality-auditing.md) — answer position bias is one dimension of content quality that only shows up in aggregate analysis
 - [Bulk Metadata Enrichment Scripts](23-bulk-metadata-enrichment.md) — the randomization script follows the same pattern: manifest-driven bulk transformation with validation
