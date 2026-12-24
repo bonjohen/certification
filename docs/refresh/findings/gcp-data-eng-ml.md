@@ -33,3 +33,11 @@ Result: 0 kept, 0 corrected, 50 replaced. 10, 18, 12 and 10 questions, close to 
 
 ## Questions for John
 None.
+
+## Review
+Reviewed in the gcp-db-devops session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 34, 38, 47. The answers were right.
+- Fixed in 34: if a message is delivered again, the later ones with its key come again too. The old text said that they wait. It also says now that ordering can't be changed after the subscription is created.
+- Made exact in 47: automatic class weights are for logistic regression.
+- Read again without a look at the documentation: 3, 16, 19, 23, 37, 42, 43, 44, 45, 50. No contradiction found, but these facts are still from knowledge.
