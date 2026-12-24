@@ -10,6 +10,7 @@ Result: 0 kept, 0 corrected, 50 replaced. 10, 12, 14, 7 and 7 questions for weig
 - Right answers that are no longer open to new customers: Amazon Forecast, Fraud Detector, Kendra, SageMaker Clarify, A2I and Ground Truth. None of them is on the guide's list of services. Amazon Q Developer's IDE plugins end on April 30, 2027.
 
 ## Not checked
+- The live page: certification.johnboen.com is blocked from the agent's session. GitHub reported test and deploy as successful.
 - The guide and the documentation were read through a fetch tool that returns summaries, not the original pages. For domain 2 it gave a summary of the objectives, not their text.
 - Written from knowledge: general machine learning (metrics, clustering, overfitting, drift, SHAP), prompting, ROUGE, BLEU and BERTScore, the habits of judge models (37), AWS AI Service Cards (44), copyright protection by providers (43), the conditions for sharing Artifact documents (48).
 - Checked in the documentation: limits of the four inference options, guardrail policies, evaluation types, prompt versions, customization methods, distillation, prompt caching, chunk size, vector stores, pgvector (from AWS announcements found by search), Bedrock prices and tiers, invocation logging and CloudTrail, AgentCore services and Policy, Strands Agents, Kiro, Amazon Quick, Model Cards, Macie, Inspector, Config, Artifact, the Scoping Matrix, services in maintenance.
