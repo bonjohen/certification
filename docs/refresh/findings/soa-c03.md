@@ -25,3 +25,11 @@ Result: 0 kept, 0 corrected, 50 replaced. 11, 11, 11, 8 and 9 questions for weig
 
 ## Questions for John
 None.
+
+## Review
+Blind answers agree with the key on 50 of 50. All 50 explanations read, and the right answers fit them. Ten with facts from memory were compared with the AWS documentation: 2 (missing data, the default only), 7 (rights of an automation), 8 (gp3 throughput), 12 (lifecycle hook), 20 (Backtrack), 26 (reserved addresses), 28 (shared subnets), 34 (MFA and access keys), 45 (inbound endpoint) and 46 (geolocation routing). No answer key changed.
+
+Fixed:
+- 20 named Backtrack without saying that it has to be turned on when the cluster is created or restored, and that it goes back 72 hours at most. Added.
+
+Not checked: grace period (13), delete markers (21), Image Builder (23), PassRole (27), S3 notifications (33), service control policies (36), egress-only gateway (42), cache keys (47).
