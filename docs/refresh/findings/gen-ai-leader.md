@@ -17,6 +17,7 @@ The answers use the guide's names. The hints give the current ones.
 - The guide still names Imagen (retired June 30, 2026) and extensions (Vertex AI Extensions is deprecated).
 
 ## Not checked
+- The live page: certification.johnboen.com is blocked from the agent's session. GitHub reported test and deploy as successful.
 - The guide and all documentation were read through a fetch tool that returns summaries, not the original pages.
 - Written from knowledge: Gems as saved instructions with files and sharing (19), Google's paid plans under the name Google AI (19), what Agent Assist does during a call (25), Veo starting from an image (15), AI Hypercomputer (17), and general points on machine learning, prompting, change management, KPIs, GDPR and hiring law.
 - Checked in the documentation: model retirements, grounding options, Agent Search, Gemini Enterprise and its editions, data use in paid and unpaid services, AutoML data types, Document Translation, Model Armor, AI Protection, SAIF, sampling parameters, Gemma 4, tokenization methods.
