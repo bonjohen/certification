@@ -1,0 +1,2511 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "examCode": "AZ-401",
+    "examTitle": "Designing and Implementing Microsoft Agentic DevOps Solutions",
+    "provider": "Microsoft",
+    "description": "Practice for the AZ-401 exam, written to the official study guide updated on October 13, 2026: processes and communications, source control, build and release pipelines, security and compliance, and instrumentation, with GitHub Copilot, MCP servers and Azure SRE Agent.",
+    "totalQuestions": 50,
+    "createdDate": "2026-12-24",
+    "lastModified": "2026-12-24T00:00:00Z",
+    "categories": {
+      "cat-process": "Processes and Communications",
+      "cat-source": "Source Control Strategy",
+      "cat-pipelines": "Build and Release Pipelines",
+      "cat-security": "Security and Compliance Plan",
+      "cat-instrumentation": "Instrumentation Strategy"
+    }
+  },
+  "glossary": {
+    "gl-ci": {
+      "id": "gl-ci",
+      "category": "Practices",
+      "name": "Continuous Integration (CI)",
+      "definition": "Practice of frequently merging code changes into a shared repository, with automated builds and tests validating each change.",
+      "examNote": "CI catches integration issues early; key metrics include build frequency and failure rate.",
+      "relatedTerms": []
+    },
+    "gl-cd": {
+      "id": "gl-cd",
+      "category": "Practices",
+      "name": "Continuous Delivery/Deployment (CD)",
+      "definition": "Continuous Delivery ensures code is always deployable; Continuous Deployment automatically deploys every passing change to production.",
+      "examNote": "Delivery requires manual approval for production; Deployment is fully automated.",
+      "relatedTerms": []
+    },
+    "gl-dora": {
+      "id": "gl-dora",
+      "category": "Metrics",
+      "name": "DORA Metrics",
+      "definition": "Four key metrics predicting software delivery performance: Deployment Frequency, Lead Time, Change Failure Rate, Mean Time to Recovery.",
+      "examNote": "Elite performers deploy multiple times daily with less than 15% failure rate.",
+      "relatedTerms": []
+    },
+    "gl-gitops": {
+      "id": "gl-gitops",
+      "category": "Practices",
+      "name": "GitOps",
+      "definition": "Operational model using Git as the single source of truth for declarative infrastructure and applications, with automated synchronization.",
+      "examNote": "Flux and Argo CD are common GitOps operators for Kubernetes.",
+      "relatedTerms": []
+    },
+    "gl-shift-left": {
+      "id": "gl-shift-left",
+      "category": "Security",
+      "name": "Shift-Left Security",
+      "definition": "Practice of moving security testing earlier in the development lifecycle, integrating into development and CI rather than waiting for pre-production.",
+      "examNote": "SAST, SCA, and secret scanning are shift-left practices.",
+      "relatedTerms": []
+    },
+    "gl-blue-green": {
+      "id": "gl-blue-green",
+      "category": "Deployment",
+      "name": "Blue-Green Deployment",
+      "definition": "Deployment strategy maintaining two identical environments, switching traffic between them for zero-downtime deployments and instant rollback.",
+      "examNote": "App Service deployment slots provide built-in blue-green capability.",
+      "relatedTerms": []
+    },
+    "gl-canary": {
+      "id": "gl-canary",
+      "category": "Deployment",
+      "name": "Canary Deployment",
+      "definition": "Deployment strategy gradually routing increasing percentages of traffic to a new version while monitoring for issues.",
+      "examNote": "Reduces blast radius by exposing new versions to small user groups first.",
+      "relatedTerms": []
+    },
+    "gl-iac": {
+      "id": "gl-iac",
+      "category": "Infrastructure",
+      "name": "Infrastructure as Code (IaC)",
+      "definition": "Managing and provisioning infrastructure through machine-readable definition files rather than manual configuration.",
+      "examNote": "Bicep is Azure-native; Terraform is multi-cloud.",
+      "relatedTerms": []
+    }
+  },
+  "questions": [
+    {
+      "id": 1,
+      "categoryRef": "cat-process",
+      "difficulty": "intermediate",
+      "title": "The Link That Never Appeared",
+      "scenario": "A team plans its work in Azure Boards and keeps its code in GitHub. The connection between both is set up and works. A developer writes AB#412 in the title of a pull request, but work item 412 shows no link to it.",
+      "questionText": "What should the developer do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Put AB#412 in a comment on the pull request"
+        },
+        {
+          "letter": "B",
+          "text": "Put #412 in the description of the pull request"
+        },
+        {
+          "letter": "C",
+          "text": "Put the address of the work item in the title"
+        },
+        {
+          "letter": "D",
+          "text": "Put AB#412 in the description of the pull request"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Azure Boards reads the mention in a few places, and the title isn't one of them."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Azure Boards creates the link from a commit message, a pull request description or an issue description. A mention in the title or in a comment creates no link. The number with a hash sign alone is a GitHub issue. An address in the title is plain text for Azure Boards."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>With a keyword, such as Fixes AB#412, the work item also changes its state when the pull request is merged into the default branch.</li><li>Fixes AB#412, AB#413 moves just the first item. Write the keyword before each item.</li><li>Connect a GitHub repository to one Azure DevOps organization. With more, links can go to the wrong place.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure Boards",
+        "GitHub",
+        "Traceability"
+      ]
+    },
+    {
+      "id": 2,
+      "categoryRef": "cat-process",
+      "difficulty": "basic",
+      "title": "Did the New Rollback Help?",
+      "scenario": "A team deploys several times a day. After failed deployments, users often had to wait hours until the service worked again. The team has now automated the rollback, and wants one number that shows whether this helped.",
+      "questionText": "Which metric fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Deployment frequency"
+        },
+        {
+          "letter": "B",
+          "text": "Time to recovery"
+        },
+        {
+          "letter": "C",
+          "text": "Change failure rate"
+        },
+        {
+          "letter": "D",
+          "text": "Lead time for changes"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The rollback doesn't prevent a failure. What does it change?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Time to recovery measures how long it takes to restore the service after a failure, and this is what an automated rollback shortens. The change failure rate counts how many deployments cause a failure, and a rollback doesn't make them rarer. Deployment frequency and lead time for changes measure the speed of delivery."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>These four belong together. Speed without the two measures for stability gives a wrong picture.</li><li>To calculate the time, you need the start and the end of each incident, for example from alerts or incident tickets.</li><li>Look at the median and the longest cases. One very long outage can distort an average.</li></ul>"
+        }
+      ],
+      "tags": [
+        "DORA metrics",
+        "Operations"
+      ]
+    },
+    {
+      "id": 3,
+      "categoryRef": "cat-process",
+      "difficulty": "intermediate",
+      "title": "Telling Another Tool",
+      "scenario": "A company runs its own release calendar as a web application. It should receive a JSON message from Azure DevOps each time a build is completed. The calendar offers an HTTPS address for this.",
+      "questionText": "What should you set up in Azure DevOps?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A scheduled pipeline that asks the REST API for new builds each few minutes"
+        },
+        {
+          "letter": "B",
+          "text": "An incoming webhook service connection, used as a resource in a pipeline"
+        },
+        {
+          "letter": "C",
+          "text": "A service hook subscription of the type Web Hooks, for completed builds"
+        },
+        {
+          "letter": "D",
+          "text": "A personal notification for completed builds, with the address of the calendar"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look at the direction: who sends, and who receives?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A service hook with the consumer Web Hooks sends a JSON message to an address when an event happens. An incoming webhook works in the other direction: an external system starts a pipeline in Azure DevOps. Personal notifications are emails for people. Asking again and again costs agent time, and brings the message late."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>You can filter the subscription, for example to one pipeline or to failed builds.</li><li>The history of the subscription shows each request and the answer of the receiver.</li><li>Protect the receiver with HTTPS and authentication, since the address alone is no secret.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Webhooks",
+        "Service hooks",
+        "Integration"
+      ]
+    },
+    {
+      "id": 4,
+      "categoryRef": "cat-process",
+      "difficulty": "intermediate",
+      "title": "The Missing Copilot Button",
+      "scenario": "A team plans in Azure Boards and keeps its code in GitHub. Both are connected with a personal access token, and links between work items and pull requests work. The team has GitHub Copilot, but it can't start Copilot from a work item.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Connect Azure Boards to GitHub through the GitHub App"
+        },
+        {
+          "letter": "B",
+          "text": "Move the repository from GitHub to Azure Repos"
+        },
+        {
+          "letter": "C",
+          "text": "Give the personal access token the full scope for repositories"
+        },
+        {
+          "letter": "D",
+          "text": "Install the Azure DevOps MCP server for each developer"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Look at how the two products sign in to each other."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Starting Copilot from a work item needs a connection with GitHub App authentication. Personal access tokens aren't supported for this, whatever their scope. Azure Repos isn't supported either, because Copilot creates the pull request in GitHub. An MCP server lets an assistant read and change work items, but it doesn't add this action to Azure Boards."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Copilot gets the title, the large text fields, the comments and a link. Write acceptance criteria into the work item, because attachments and other fields aren't passed on.</li><li>Azure DevOps creates a branch and a draft pull request, and links both to the work item.</li><li>Copilot doesn't see dependencies between work items. Give it items that can be done alone.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure Boards",
+        "GitHub Copilot"
+      ]
+    },
+    {
+      "id": 5,
+      "categoryRef": "cat-process",
+      "difficulty": "intermediate",
+      "title": "An Assistant That Only Reads",
+      "scenario": "Support staff ask an AI assistant about work items and wiki pages through the remote Azure DevOps MCP server. Many of them may edit work items in Azure DevOps. The assistant must not change anything through this server, and it should get just the tools that it needs.",
+      "questionText": "What should you configure for the server?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The header <code>X-MCP-Insiders</code>, and an instruction that forbids changes"
+        },
+        {
+          "letter": "B",
+          "text": "The header <code>X-MCP-Toolsets</code> with all, and a rule in the wiki for the staff"
+        },
+        {
+          "letter": "C",
+          "text": "The headers <code>X-MCP-Readonly</code> and <code>X-MCP-Toolsets</code> with wit and wiki"
+        },
+        {
+          "letter": "D",
+          "text": "The local server for each person, with a personal access token that has full access"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One setting limits what the tools may do, and another one limits which tools there are."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The read-only header blocks write operations through this server, and the toolsets header limits the tools to work items and the wiki. An instruction or a rule for the staff is a request, not a limit. The Insiders header adds new tools. A local server with a token for full access gives more rights, not fewer."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The headers filter tools. They don't grant rights: the user's own permissions in Azure DevOps still apply.</li><li>Read-only applies to this server alone. The assistant can still act through other connected tools.</li><li>Text in work items can contain instructions for the assistant. Treat the output of tools as untrusted data.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MCP",
+        "Azure DevOps"
+      ]
+    },
+    {
+      "id": 6,
+      "categoryRef": "cat-process",
+      "difficulty": "intermediate",
+      "title": "A Client That Can't Sign In",
+      "scenario": "A developer uses an AI client that supports MCP, but not the sign-in with Microsoft Entra ID that the remote Azure DevOps MCP server needs. The developer still wants to read pull requests and builds of the organization from this client.",
+      "questionText": "What should the developer do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Run the local Azure DevOps MCP server"
+        },
+        {
+          "letter": "B",
+          "text": "Leave the organization out of the address of the remote server"
+        },
+        {
+          "letter": "C",
+          "text": "Turn on the read-only mode of the remote server"
+        },
+        {
+          "letter": "D",
+          "text": "Add a personal access token to the address of the remote server"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "There are two versions of this server, and they sign in differently."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The local server runs on the developer's machine, and can use a personal access token or Microsoft Entra ID. The remote server signs in with Microsoft Entra ID alone, so a token doesn't help there. The address without an organization means just that each call has to name it. Read-only mode limits the tools, after the sign-in."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The local server needs Node.js 20 or later, and talks to the client over standard input and output.</li><li>The remote server is the recommended default, since nobody has to install or update it.</li><li>Give a token for the local server the smallest scopes, and a short life.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MCP",
+        "Azure DevOps"
+      ]
+    },
+    {
+      "id": 7,
+      "categoryRef": "cat-process",
+      "difficulty": "intermediate",
+      "title": "Forty Pages for Each Question",
+      "scenario": "A team has a detailed guide for database migrations, with scripts and examples. It was added to the custom instructions of the repository. Now it is part of each Copilot request, although a migration happens about once a month. The other instructions get lost in it.",
+      "questionText": "Where should the team move the guide?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Into the description of the MCP server for the database"
+        },
+        {
+          "letter": "B",
+          "text": "Into an agent skill, with a clear name and description"
+        },
+        {
+          "letter": "C",
+          "text": "Into a hook that runs before each tool is used"
+        },
+        {
+          "letter": "D",
+          "text": "Into a second file with custom instructions"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Copilot should find the guide when a task needs it, and not before."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A skill is a folder with the file SKILL.md and, if needed, scripts. Copilot reads its name and description, and loads the rest when the task fits. Custom instructions are meant for rules that apply all the time, so a second file changes nothing. A hook runs a command at a fixed point. The description of a server says what its tools do, and isn't a place for a guide."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The description decides whether the skill is found. Say in it which tasks the skill is for.</li><li>Keep custom instructions short: how to build, how to test, and the rules of the team.</li><li>For a role with its own tools and rules, for example a reviewer, write a custom agent.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Copilot",
+        "Skills"
+      ]
+    },
+    {
+      "id": 8,
+      "categoryRef": "cat-process",
+      "difficulty": "advanced",
+      "title": "A Rule That Has to Hold",
+      "scenario": "The custom instructions of a repository say that agents must not run <code>terraform destroy</code>. In most sessions, the agent follows this. Last week it ran the command once. The team needs a control that checks each command before it runs, whatever the model decides.",
+      "questionText": "What should the team add?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An agent skill that explains how to remove resources safely"
+        },
+        {
+          "letter": "B",
+          "text": "A custom agent whose description says that it never deletes"
+        },
+        {
+          "letter": "C",
+          "text": "The same rule in capital letters, at the start of the instructions"
+        },
+        {
+          "letter": "D",
+          "text": "A hook that runs before a tool is used, and denies the command"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Ask which of these is executed as code, and which is read by the model."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Hooks are shell commands that run at defined points of a session, for example before a tool is used. So the check doesn't depend on the model. Instructions, skills and the text of a custom agent guide the model, but nothing guarantees that it follows each rule. Capital letters don't change that."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A second control outside of the agent is better still: an identity without the right to delete.</li><li>Limit a custom agent to the tools that it needs. A tool that isn't there can't be used.</li><li>Test the hook with a forbidden command. If its output isn't valid JSON, Copilot goes on as if there were no hook.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Copilot",
+        "Hooks"
+      ]
+    },
+    {
+      "id": 9,
+      "categoryRef": "cat-process",
+      "difficulty": "advanced",
+      "title": "Issues From Strangers",
+      "scenario": "Maintainers of a public repository let an agent read issues through the GitHub MCP server. An issue from an unknown person contained hidden instructions, and the agent followed them. The agent should see issues and comments just from people who may push to the repository.",
+      "questionText": "Which setting of the GitHub MCP server fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Read-only mode"
+        },
+        {
+          "letter": "B",
+          "text": "Insiders mode"
+        },
+        {
+          "letter": "C",
+          "text": "The default toolsets"
+        },
+        {
+          "letter": "D",
+          "text": "Lockdown mode"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The setting has to filter by the author of the content."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "In public repositories, lockdown mode limits the content to authors with push access. Read-only mode stops the agent from writing through this server, but it still reads the instructions. The default toolsets include issues, and don't look at authors. Insiders mode turns on new features."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>GitHub calls lockdown mode a filter that works as well as possible, not a security boundary. Use it together with few rights.</li><li>Private repositories aren't affected by this mode.</li><li>Read-only mode wins over other settings: write tools stay off, even if they are named one by one.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MCP",
+        "Prompt injection"
+      ]
+    },
+    {
+      "id": 10,
+      "categoryRef": "cat-source",
+      "difficulty": "intermediate",
+      "title": "Merges That Hurt",
+      "scenario": "Twelve developers work on one web service and want to release it several times a day. Their feature branches live for weeks, and each merge takes days of conflict solving. Some features need a month until users may see them.",
+      "questionText": "Which branching strategy should they choose?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Short-lived branches into main, with feature flags for unfinished work"
+        },
+        {
+          "letter": "B",
+          "text": "A release branch per customer, with cherry-picks from main when needed"
+        },
+        {
+          "letter": "C",
+          "text": "A develop branch for the sprint, with a merge into main at its end"
+        },
+        {
+          "letter": "D",
+          "text": "Long-lived branches per feature, with a weekly merge from main into each"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Conflicts grow with the age of a branch. What hides code that isn't finished?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With trunk-based development, everybody merges small changes into main at least daily, so conflicts stay small. Feature flags keep unfinished features invisible, although the code is deployed. A weekly merge into long branches repeats the pain each week. A develop branch delays the release to the end of the sprint. Branches per customer multiply the work."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>This works with fast automated tests on each pull request, because main has to be releasable at any time.</li><li>Remove a flag after the feature is released to everybody. Old flags make code hard to test.</li><li>Release branches still make sense when several versions are supported at the same time.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Trunk-based development",
+        "Feature flags",
+        "Branching"
+      ]
+    },
+    {
+      "id": 11,
+      "categoryRef": "cat-source",
+      "difficulty": "intermediate",
+      "title": "Stuck in the Merge Queue",
+      "scenario": "An organization turns on a merge queue for the main branch of a GitHub repository. The required check comes from a GitHub Actions workflow that starts with pull_request. Pull requests enter the queue, but the check is never reported, and they are removed again.",
+      "questionText": "How should the team fix this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Remove the required check from the rules for main"
+        },
+        {
+          "letter": "B",
+          "text": "Raise the time limit for status checks in the queue"
+        },
+        {
+          "letter": "C",
+          "text": "Add merge_group to the events that start the workflow"
+        },
+        {
+          "letter": "D",
+          "text": "Add push for main to the events that start the workflow"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The queue tests a temporary group of changes, and this is an event of its own."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The queue creates a temporary branch with the change and those before it, and asks for the checks on this branch. The workflow has to react to the event merge_group, otherwise it doesn't start. A push to main happens after the merge. More waiting time doesn't start a workflow. Without the check, the queue would let broken changes through."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Keep pull_request as an event as well. The check has to pass before a change can enter the queue.</li><li>CI systems of other companies have to build the branches that begin with gh-readonly-queue/.</li><li>For private repositories, merge queues need GitHub Enterprise Cloud.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Merge queue",
+        "GitHub Actions",
+        "Status checks"
+      ]
+    },
+    {
+      "id": 12,
+      "categoryRef": "cat-source",
+      "difficulty": "basic",
+      "title": "Three Lost Commits",
+      "scenario": "A developer wanted to undo one commit and typed git reset --hard HEAD~3. Now three commits are gone from the local branch. They had not been pushed yet, and nobody else has them.",
+      "questionText": "How can the developer get them back?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Bring the files back with git stash pop, and commit them"
+        },
+        {
+          "letter": "B",
+          "text": "Find the old commit with git reflog, and reset the branch to it"
+        },
+        {
+          "letter": "C",
+          "text": "Get the branch from the server with git fetch, and merge it"
+        },
+        {
+          "letter": "D",
+          "text": "Undo the last command with git revert, and commit the result"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The commits still exist, but no branch points to them."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Git records each position of HEAD in the reflog of the local repository. The old commit is in this list, and git reset --hard with its ID brings the branch back. The command git revert creates the opposite of a commit, and doesn't know a reset. The server never had the commits. The stash contains what was put there with git stash."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The reflog is local, and entries expire after some time. Don't wait for weeks.</li><li>Changes that were never committed are lost after a hard reset.</li><li>A branch that was deleted in Azure Repos can be restored on the page Branches, by a search for its exact name. Its policies don't come back.</li></ul>"
+        }
+      ],
+      "tags": [
+        "git reflog",
+        "Recovery",
+        "Git"
+      ]
+    },
+    {
+      "id": 13,
+      "categoryRef": "cat-source",
+      "difficulty": "intermediate",
+      "title": "The Agent Works on Old Files",
+      "scenario": "A developer changes a configuration file and doesn't commit it. Then the developer starts an agent session in VS Code in a new Git worktree, to work in parallel. The agent's code doesn't fit the changed configuration.",
+      "questionText": "What is the reason?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A new worktree gets its files from the remote, and not from the disk"
+        },
+        {
+          "letter": "B",
+          "text": "A new worktree is a copy of the main branch, for each session"
+        },
+        {
+          "letter": "C",
+          "text": "A new worktree locks files that are open in another folder"
+        },
+        {
+          "letter": "D",
+          "text": "A new worktree starts from committed files, without open changes"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What does Git know about the change?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A worktree is a second folder with its own branch, made from a commit. Changes that aren't committed stay in the first folder. The developer commits the change first, and chooses this branch as the base. The files come from the local repository, not from the server. The base can be any branch. Worktrees don't lock files."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Files that Git ignores, such as installed packages and local settings, are missing as well. Run the setup in the new folder.</li><li>A worktree separates files. Ports, databases and cloud resources are still shared between sessions.</li><li>Git refuses to check out the same branch in two worktrees by default. Give each session a branch.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Git worktree",
+        "Agents"
+      ]
+    },
+    {
+      "id": 14,
+      "categoryRef": "cat-source",
+      "difficulty": "intermediate",
+      "title": "Who May Approve Copilot's Work?",
+      "scenario": "A repository requires one approval before a merge. Maria assigns an issue to the Copilot cloud agent. It opens a pull request, the checks are green, and Maria wants to approve and merge it by herself.",
+      "questionText": "What happens?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Copilot approves the pull request by itself, as soon as the checks are green"
+        },
+        {
+          "letter": "B",
+          "text": "Maria's approval counts, since Copilot is the author of the commits"
+        },
+        {
+          "letter": "C",
+          "text": "Maria's approval doesn't count, and somebody else has to approve"
+        },
+        {
+          "letter": "D",
+          "text": "No approval is needed, since Copilot has checked the code"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who started the work?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The person who asked Copilot for the pull request can't approve it. Otherwise, one person could bring code into the branch without a second look. Copilot can't approve or merge its own pull requests either. Its checks for security problems don't replace the approval that the rules ask for."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If the repository requires an approval, GitHub asks for one more by default for pull requests under the identity of the Copilot app. In rulesets, administrators can turn this off.</li><li>Copilot can push to a single branch: a new one that starts with <code>copilot/</code>, or the branch of the pull request where it was mentioned.</li><li>Workflows for these pull requests wait until somebody with write access approves the run, unless this was changed.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Copilot",
+        "Pull requests"
+      ]
+    },
+    {
+      "id": 15,
+      "categoryRef": "cat-source",
+      "difficulty": "intermediate",
+      "title": "Pictures That Didn't Arrive",
+      "scenario": "A team moves a repository from Azure Repos to GitHub Enterprise Cloud with GitHub Enterprise Importer. Commits and pull requests are there. The design files, which were stored with Git LFS, can't be opened: the clone contains just small text files with a hash.",
+      "questionText": "What does the team have to do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Push the Git LFS objects to the new repository"
+        },
+        {
+          "letter": "B",
+          "text": "Repeat the migration with a higher limit for file sizes"
+        },
+        {
+          "letter": "C",
+          "text": "Commit the design files again, without Git LFS"
+        },
+        {
+          "letter": "D",
+          "text": "Give the importer access to Azure Artifacts"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What do these small text files stand for?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With Git LFS, the repository contains pointers, and the files themselves are stored elsewhere. The importer moves the repository with the pointers, but not the LFS objects. They have to be pushed afterwards. A second migration gives the same result. Without LFS, large files hit the limit of 100 MiB per file. Azure Artifacts holds packages, not LFS objects."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The importer also takes over pull requests with their history, and most branch policies. Policies for single users or across repositories are left out.</li><li>Pipelines aren't moved. Plan their change to GitHub Actions separately, or let Azure Pipelines build from GitHub.</li><li>The source has to be Azure DevOps Services. An Azure DevOps Server has to move to the cloud first.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Migration",
+        "Git LFS"
+      ]
+    },
+    {
+      "id": 16,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "Packages for the Other Teams",
+      "scenario": "A platform team publishes a NuGet package to Azure Artifacts with each build. Other teams should get just the versions that passed the integration tests. Tests run after the package has been published.",
+      "questionText": "What should the platform team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Publish tested versions directly to the view @Release, and leave the others in the feed"
+        },
+        {
+          "letter": "B",
+          "text": "Promote tested versions to the view @Release, and connect the other teams to this view"
+        },
+        {
+          "letter": "C",
+          "text": "Publish each version under the same number, and replace it after the tests have passed"
+        },
+        {
+          "letter": "D",
+          "text": "Delete versions that failed the tests, and connect the other teams to the feed itself"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The package is in the feed already. How is it marked as good?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A view shows a part of the feed. When the tests pass, the pipeline promotes the version, and teams that use the view can see it. Packages can't be published directly to a view, they always go to the feed first. A version can't be replaced, because versions are immutable. If failed versions are deleted later, other teams can load them before the tests are finished."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>There is no way back: a promoted version can't be taken out of the view.</li><li>Retention policies don't delete promoted versions, so the view is also a protection.</li><li>A number of a deleted version can't be used again. Publish a fixed version under a new number.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure Artifacts",
+        "Feed views",
+        "NuGet"
+      ]
+    },
+    {
+      "id": 17,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "The Package That Disappeared",
+      "scenario": "A build fails since its author removed a small package from the public npm registry. The lock file in the repository names the right version, but it can't be downloaded anywhere. Such a removal shouldn't stop the builds again.",
+      "questionText": "What should the team set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A stricter lock file, with the exact version and a hash for each package"
+        },
+        {
+          "letter": "B",
+          "text": "A feed in Azure Artifacts as the only registry, with npm as an upstream source"
+        },
+        {
+          "letter": "C",
+          "text": "A second registry in the .npmrc file, which is asked when npm has no answer"
+        },
+        {
+          "letter": "D",
+          "text": "A proxy in the network, which passes each download on to the public registry"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Who keeps a copy of the version that was installed once?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "With an upstream source, the feed saves a copy of each package that is installed through it. The copy stays, also when the public registry is down or the package is removed. A lock file fixes the version, but doesn't store the package. A second registry doesn't have the package either, and makes it less clear where a package comes from. A proxy that just passes requests on gets the same error as the build."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>To save new packages from the upstream, a user needs at least the role Feed and Upstream Reader (Collaborator).</li><li>Give the build a single registry. Then it is clear where each package comes from.</li><li>If an upstream has a version, you can't publish the same name and version to your feed.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Upstream sources",
+        "Azure Artifacts",
+        "npm"
+      ]
+    },
+    {
+      "id": 18,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "Red Today, Green Tomorrow",
+      "scenario": "Some tests of a pipeline with the Visual Studio Test task fail now and then, and pass when they are repeated. Developers no longer trust a red build, and start it again without a look. Known unstable tests shouldn't fail the build, but should stay visible until they are repaired.",
+      "questionText": "What should the team set up in Azure Pipelines?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Flaky test detection, with these tests left out of the test summary"
+        },
+        {
+          "letter": "B",
+          "text": "A filter in the test task that skips these tests, with a task to write them again"
+        },
+        {
+          "letter": "C",
+          "text": "A longer time limit for the test task, with a second agent for the test job"
+        },
+        {
+          "letter": "D",
+          "text": "The setting continueOnError for the test task, with a weekly look at the results"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The service can recognize a test that fails and then passes."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "When detection is on, a test that fails and passes in a rerun is marked as flaky. If flaky tests are left out of the summary, their failures don't fail the pipeline, and they are still listed. With continueOnError, real errors no longer fail the build either. More time or agents don't make a test reliable. A filter hides the tests, and hidden tests are forgotten."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The mark belongs to a branch, and applies to the pipelines of this branch.</li><li>Reruns within the same run need the Visual Studio Test task. For other tools, results can be marked through an API.</li><li>A mark is no repair. Create a bug for each flaky test, and set a limit for their number.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Flaky tests",
+        "Test results",
+        "Azure Pipelines"
+      ]
+    },
+    {
+      "id": 19,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "advanced",
+      "title": "Tests for New Code",
+      "scenario": "A large .NET application in Azure Repos has a test coverage of 12 percent. Nobody has time to write tests for the old code. The team wants each pull request to have tests for the lines that it changes, and to be blocked without them.",
+      "questionText": "What should the team set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A required reviewer from the test team, who checks the coverage of each change"
+        },
+        {
+          "letter": "B",
+          "text": "A build step that fails when the total coverage falls below today's 12 percent"
+        },
+        {
+          "letter": "C",
+          "text": "A status policy for the coverage of the whole application, with a target of 60 percent"
+        },
+        {
+          "letter": "D",
+          "text": "A status policy for the coverage of changed lines, with a target in a YAML file"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The old code shouldn't count. What is measured then?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Diff coverage looks at the lines that a pull request changes. The target is in azurepipelines-coverage.yml, and a branch policy on the status makes it binding. A target for the whole application blocks each pull request for years. A limit of 12 percent in total lets a small change without tests pass. A reviewer costs time, and decides by eye."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Without a target, 70 percent of the changed lines are expected. Without the policy, the status is advice.</li><li>The check for pull requests reads the .coverage format of Visual Studio, and works in Azure Repos.</li><li>Covered lines can still be tested badly. Look at what the tests assert.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Code coverage",
+        "Branch policies",
+        "Pull requests"
+      ]
+    },
+    {
+      "id": 20,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "Wait Until It Is Quiet",
+      "scenario": "A YAML pipeline deploys to region one, and then to region two. Alert rules in Azure Monitor watch the error rate. The deployment to region two should start by itself, but not while an alert for region one is firing.",
+      "questionText": "What should you configure?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A delay of 30 minutes, as the first job of the stage for region two"
+        },
+        {
+          "letter": "B",
+          "text": "The check Business hours, on the environment of region two"
+        },
+        {
+          "letter": "C",
+          "text": "The check Query Azure Monitor alerts, on the environment of region two"
+        },
+        {
+          "letter": "D",
+          "text": "The check Approvals, with the operations team, on region two"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "A check on the target can ask another service before the stage starts."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The check asks Azure Monitor for active alerts, and lets the stage start when there are none. It repeats the question until the time limit is reached. Business hours look at the clock. An approval needs a person, and the start should be automatic. A delay waits, and then deploys even if an alert is firing."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Checks belong to the environment or another protected resource. The author of the YAML file can't remove them.</li><li>An alert needs some minutes to fire. Set the time between evaluations so that problems have time to show up.</li><li>For your own rules, a check can call an Azure function or a REST API.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Environments",
+        "Checks",
+        "Azure Monitor"
+      ]
+    },
+    {
+      "id": 21,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "advanced",
+      "title": "A Scan Nobody Can Skip",
+      "scenario": "Forty teams write their own YAML pipelines, and deploy to production with one shared service connection. The security team has a template with a scan. Each pipeline that uses this connection has to be based on the template, even if a team changes its YAML file.",
+      "questionText": "What should the security team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add the scan as a step to the 40 pipelines, and lock the YAML files"
+        },
+        {
+          "letter": "B",
+          "text": "Add the check Required template to the service connection"
+        },
+        {
+          "letter": "C",
+          "text": "Add the scan to a task group, and give the teams the right to use it"
+        },
+        {
+          "letter": "D",
+          "text": "Add the template to a shared repository, and tell the teams to include it"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The rule has to be on the resource, and not in the file of the team."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The check looks at the pipeline that wants to use the connection, and stops it if it doesn't extend the approved template. The teams can't change this in their YAML files. A template in a shared repository can be left out by a team. Task groups belong to classic pipelines, and are voluntary too. Copies in 40 pipelines drift apart over time, and teams could no longer change their own files."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>With extends, the template sets the frame, and the team fills in its steps. An included template is one step among others.</li><li>The check names the repository and the branch or tag of the template, so protect this branch as well.</li><li>The template can also refuse certain steps, for example scripts that run without a container.</li></ul>"
+        }
+      ],
+      "tags": [
+        "YAML templates",
+        "Checks",
+        "Governance"
+      ]
+    },
+    {
+      "id": 22,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "advanced",
+      "title": "Every Migration Counts",
+      "scenario": "Several runs of a pipeline want to deploy to the same test environment. Each run brings its own database migration, and none may be left out. Two runs must not deploy at the same time. Now an exclusive lock is in place, but some runs are canceled before they deploy.",
+      "questionText": "What should you change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Set lockBehavior to runLatest in the YAML file"
+        },
+        {
+          "letter": "B",
+          "text": "Add an approval to the environment, before the lock"
+        },
+        {
+          "letter": "C",
+          "text": "Set lockBehavior to sequential in the YAML file"
+        },
+        {
+          "letter": "D",
+          "text": "Add dependsOn to the stage, with the previous stage"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The default setting prefers the newest run."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "By default, the lock goes to the latest waiting run, and the older ones are canceled. With sequential, each run gets the lock, one after the other. The value runLatest is the default that causes the problem. An approval asks a person, and doesn't change who gets the lock. The setting dependsOn orders the stages of one run, not different runs."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The default is right for most deployments, because the latest build contains the older changes.</li><li>The lock can be on a stage or on the whole pipeline.</li><li>Migrations that depend on their order are safer if a tool records which ones have been applied.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Exclusive lock",
+        "Environments",
+        "Database"
+      ]
+    },
+    {
+      "id": 23,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "advanced",
+      "title": "The Report After Both Regions",
+      "scenario": "A pipeline deploys to Europe and America at the same time. A last stage sends a report. It should start when both regions are finished, also if one of them failed. If somebody cancels the run, no report should be sent.",
+      "questionText": "How do you define the last stage?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "dependsOn with both regions, and the condition succeededOrFailed()"
+        },
+        {
+          "letter": "B",
+          "text": "dependsOn with both regions, and no condition"
+        },
+        {
+          "letter": "C",
+          "text": "dependsOn with the build stage, and the condition failed()"
+        },
+        {
+          "letter": "D",
+          "text": "dependsOn with both regions, and the condition always()"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Three of these handle a failed region differently, and one ignores the cancellation."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The function succeededOrFailed() lets the stage run after a success or a failure, but not after a cancellation. With always(), it also runs when the run is canceled. Without a condition, the stage is skipped as soon as a region fails. If it depends on the build stage, it doesn't wait for the regions, and starts just when the build fails."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A stage without dependsOn waits for the stage above it in the file. With an empty list, stages start at the same time.</li><li>If you write your own condition, it replaces the default. Add succeeded() if you still need it.</li><li>A condition that ignores the state of the run can also prevent a cancellation. In October 2026, Azure Pipelines announced a way to force it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Stages",
+        "Conditions",
+        "YAML"
+      ]
+    },
+    {
+      "id": 24,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "First the Library, Then the App",
+      "scenario": "An app uses a library that has its own pipeline in Azure Pipelines. The pipeline of the app should start when the stage Publish of the library has succeeded, and should use the artifacts of exactly this run.",
+      "questionText": "What should you add to the pipeline of the app?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A step that starts the library and waits until its run has finished"
+        },
+        {
+          "letter": "B",
+          "text": "A repository resource for the library, with a trigger on its main branch"
+        },
+        {
+          "letter": "C",
+          "text": "A scheduled trigger, one hour after the usual start of the library"
+        },
+        {
+          "letter": "D",
+          "text": "A pipeline resource for the library, with a trigger on the stage Publish"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One type of resource stands for the runs of another pipeline."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A pipeline resource connects the app to the runs of the library. The trigger can wait for a certain stage, and the app downloads the artifacts of the run that started it. A repository resource stands for source code, not for a finished build. With a schedule, the library can be late or have failed. A step that starts the library reverses the order: then the app decides when the library is built."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The branch filters are read from the default branch of the app's pipeline. A filter in another branch has no effect.</li><li>If the app also has a CI trigger, one change can start it twice. Set trigger to none if you don't want this.</li><li>A deployment job downloads the artifacts by itself. A normal job needs a download step.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Pipeline resources",
+        "Triggers",
+        "Artifacts"
+      ]
+    },
+    {
+      "id": 25,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "Production on the Wrong Database",
+      "scenario": "A web app on Azure App Service has a staging slot with a test database. After a swap, the new version is in production, and works on the test database. The connection string is an app setting in both slots.",
+      "questionText": "What should you do to prevent this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Turn on auto swap for the staging slot, with production as the target"
+        },
+        {
+          "letter": "B",
+          "text": "Send ten percent of the traffic to staging before each swap"
+        },
+        {
+          "letter": "C",
+          "text": "Change the app setting by hand in both slots after each swap"
+        },
+        {
+          "letter": "D",
+          "text": "Mark the app setting as a deployment slot setting in both slots"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Some settings should stay with the slot, and not travel with the app."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "App settings and connection strings move with the app during a swap. If you mark one as a deployment slot setting, it stays in its slot. Auto swap does the same swap without a click, and with the same error. Sending a part of the traffic to staging doesn't change where the setting goes. A change by hand comes late, and restarts the app."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A swap with preview first applies the settings of production to the staging slot. You can test there, and then complete the swap or cancel it.</li><li>If the new version has a problem, swap the same slots again. The old version is still warm.</li><li>Auto swap isn't available for web apps on Linux.</li></ul>"
+        }
+      ],
+      "tags": [
+        "App Service",
+        "Deployment slots",
+        "Configuration"
+      ]
+    },
+    {
+      "id": 26,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "Twenty Machines, One After Another",
+      "scenario": "An application runs on 20 virtual machines behind a load balancer. They are registered as resources of an environment in Azure Pipelines. During a deployment, at most a quarter of them may be out of service.",
+      "questionText": "How should you define the job in YAML?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "As a job with the strategy matrix, and an entry for each machine"
+        },
+        {
+          "letter": "B",
+          "text": "As a deployment job with the strategy rolling, and maxParallel of 25%"
+        },
+        {
+          "letter": "C",
+          "text": "As a deployment job with the strategy runOnce, for the environment"
+        },
+        {
+          "letter": "D",
+          "text": "As a deployment job with the strategy canary, and increments of 25"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One strategy works in batches of machines."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The rolling strategy deploys to the machines in batches, and maxParallel sets the size as a number or a percentage. The strategy runOnce has no batches. Canary raises the share of a new version in steps, and is made for Kubernetes. A matrix creates copies of a job on agents, and without a limit they all start at the same time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Use the hooks preDeploy and postRouteTraffic to take a machine out of the load balancer and to test it before it returns.</li><li>If you repeat a failed stage, the deployment runs again on all machines, not just on those that failed.</li><li>A deployment job doesn't check out the repository by itself. Add checkout if a step needs the source.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Rolling deployment",
+        "Environments",
+        "Virtual machines"
+      ]
+    },
+    {
+      "id": 27,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "advanced",
+      "title": "A New Name for a Column",
+      "scenario": "Two versions of an application run side by side for some minutes during each deployment, and share one database. The new version needs the column Phone to be named PhoneNumber. No request may fail, and a rollback of the application must be possible.",
+      "questionText": "How should the team change the database?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Add the new column first, fill both, and drop the old one in a later release"
+        },
+        {
+          "letter": "B",
+          "text": "Rename the column before the deployment, and restore a backup if there are errors"
+        },
+        {
+          "letter": "C",
+          "text": "Rename the column after the deployment, when the old version gets no more traffic"
+        },
+        {
+          "letter": "D",
+          "text": "Rename the column in the same minute in which the traffic moves to the new version"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "For a while, both versions of the code have to find what they expect."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "During the change, the old version needs the old column, and the new version the new one. If both columns exist and are kept equal, each version works, and a rollback is possible. A rename breaks one of the two versions, no matter when it happens: before the deployment the old one, afterwards the new one, and at the moment of the switch the requests that are still running. A restored backup loses new data."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>This pattern is called expand and contract. The last step comes when no running version needs the old column.</li><li>Run migrations as an own step of the pipeline, and not when the app starts. Several instances could start them at once.</li><li>For SQL Server, a DACPAC compares the database with the target. Check the report for steps that delete data.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Database deployment",
+        "Zero downtime",
+        "Rollback"
+      ]
+    },
+    {
+      "id": 28,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "Eight Minutes of Downloads",
+      "scenario": "A run on Microsoft-hosted agents takes 12 minutes, and npm needs eight of them to download packages. The file package-lock.json changes about once a week.",
+      "questionText": "What should the team add?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A second parallel job, so that two runs can start at once"
+        },
+        {
+          "letter": "B",
+          "text": "A cache task, with a key from the number of the build"
+        },
+        {
+          "letter": "C",
+          "text": "A cache task, with a key from the hash of package-lock.json"
+        },
+        {
+          "letter": "D",
+          "text": "A pipeline artifact with the packages, published by each run"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The key has to stay the same as long as the packages do."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The cache task restores the packages when it finds an entry with the same key. The hash of the lock file changes exactly when the packages change. A build number is new each time, so there is never a hit. A second parallel job shortens the queue, and not the run. To publish the packages with each run takes even more time."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Cache the npm cache folder and run npm ci. This is safer than a cache of node_modules.</li><li>Restore keys give a partial hit, so that after a change just the new packages are downloaded.</li><li>A cache is there for speed. The pipeline has to work without it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Caching",
+        "npm",
+        "Performance"
+      ]
+    },
+    {
+      "id": 29,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "basic",
+      "title": "Versions by Date",
+      "scenario": "A team releases an internal data set as a package at the end of each month. There are no breaking changes in the sense of an API. Users just want to see from the version how old the data is.",
+      "questionText": "Which versioning strategy fits best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Calendar versioning, for example 2026.12.0"
+        },
+        {
+          "letter": "B",
+          "text": "The number of the build, for example 4711"
+        },
+        {
+          "letter": "C",
+          "text": "Semantic versioning, for example 12.0.0"
+        },
+        {
+          "letter": "D",
+          "text": "The commit hash, for example 9f4cbc2"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which information do the users need from the number?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Calendar versioning puts the date into the number, so users see at once how old the data is. Semantic versioning tells them whether an update can break their code, and that isn't the question here. A commit hash and a build number are unique, but show no date. A hash also can't be sorted."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Write 2026.12.0 so that tools for semantic versions can still read it: three numbers, and no zeros in front.</li><li>Azure Artifacts never accepts the same version of a package twice. Use the last number for a correction in the same month.</li><li>For a library with an API, stay with semantic versioning. Its first number warns users of breaking changes.</li></ul>"
+        }
+      ],
+      "tags": [
+        "CalVer",
+        "Packages"
+      ]
+    },
+    {
+      "id": 30,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "The Edit That Had No Effect",
+      "scenario": "A team has a GitHub Agentic Workflow that labels new issues. A developer changes the frontmatter of the Markdown file and merges the change. The workflow still runs with the old trigger.",
+      "questionText": "What did the developer forget?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "To delete the earlier runs of the workflow"
+        },
+        {
+          "letter": "B",
+          "text": "To store the Markdown file in the folder <code>.github/agents</code>"
+        },
+        {
+          "letter": "C",
+          "text": "To run <code>gh aw init</code> again in the repository"
+        },
+        {
+          "letter": "D",
+          "text": "To run <code>gh aw compile</code>, and to commit the lock file"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which of the two files does GitHub Actions read?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "GitHub Actions runs the file that ends in <code>.lock.yml</code>. The command <code>gh aw compile</code> creates it from the Markdown file, and both belong in the repository. Without the new lock file, the old settings stay active. The command <code>gh aw init</code> prepares a repository for writing such workflows. Old runs have no influence. The Markdown file belongs in <code>.github/workflows</code>."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Don't edit the lock file by hand. The next compile step overwrites it.</li><li>Let a check in the pull request compile the files, and fail if the lock file differs.</li><li>The reviewer should look at the lock file too, since it shows the permissions that will be used.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Agentic Workflows"
+      ]
+    },
+    {
+      "id": 31,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "advanced",
+      "title": "Let the Agent Open an Issue",
+      "scenario": "A GitHub Agentic Workflow analyzes failed builds. It should open an issue with its result. The security team doesn't want the agent itself to hold a token that can write to the repository.",
+      "questionText": "What should the team configure?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A personal access token as a secret for the agent"
+        },
+        {
+          "letter": "B",
+          "text": "A safe output of the type <code>create-issue</code>"
+        },
+        {
+          "letter": "C",
+          "text": "A hook that opens the issue at the end of the session"
+        },
+        {
+          "letter": "D",
+          "text": "The permission <code>issues: write</code> for the agent"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The agent should propose the change, and another part should carry it out."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "By default, the agent has read access alone. A safe output declares which write actions are allowed. The agent hands over its proposal, it is checked, and a separate job with the needed rights creates the issue. The permission <code>issues: write</code> or a token would put the right to write into the hands of the agent. A hook runs inside of the session, so it would need such a token too."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Allow just the outputs that the task needs, for example an issue and a comment.</li><li>The proposals are scanned for threats before they are written.</li><li>Secrets are kept in separate jobs, so the agent doesn't see them.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Agentic Workflows",
+        "Security"
+      ]
+    },
+    {
+      "id": 32,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "Which Job Is for the Agent?",
+      "scenario": "A team wants to use one GitHub Agentic Workflow, and to keep the rest as normal GitHub Actions workflows. There are four candidates.",
+      "questionText": "Which task fits an agentic workflow best?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Delete artifacts that are older than thirty days"
+        },
+        {
+          "letter": "B",
+          "text": "Run the unit tests, and block the merge if one fails"
+        },
+        {
+          "letter": "C",
+          "text": "Read new issues, find duplicates, and suggest a label"
+        },
+        {
+          "letter": "D",
+          "text": "Deploy a signed build to production after an approval"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which task needs judgment, and which ones need the same result each time?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An agentic workflow is made for tasks where text has to be understood and weighed, such as sorting issues. A wrong label is easy to correct. Deployments, tests that block a merge and clean-up by age follow fixed rules. They have to give the same result each time, and a normal workflow does this faster and for less money."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>An agentic workflow costs Actions minutes and, on top, the use of the model.</li><li>In the frontmatter, <code>max-ai-credits</code> sets a limit for a single run.</li><li>Good first uses are reports, the analysis of failed builds and suggestions for documentation, with a person who reviews them.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Agentic Workflows",
+        "Design"
+      ]
+    },
+    {
+      "id": 33,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "intermediate",
+      "title": "The Agent Starts Without Tools",
+      "scenario": "The Copilot cloud agent wastes time in each session, because it installs the SDK by trial and error. A developer adds the file <code>copilot-setup-steps.yml</code> with a job named <code>setup</code> to <code>.github/workflows</code> on the default branch. Nothing changes.",
+      "questionText": "What should the developer correct?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The trigger of the file, to <code>issue_comment</code>"
+        },
+        {
+          "letter": "B",
+          "text": "The location of the file, to the root of the repository"
+        },
+        {
+          "letter": "C",
+          "text": "The branch of the file, to one that starts with <code>copilot/</code>"
+        },
+        {
+          "letter": "D",
+          "text": "The name of the job, to <code>copilot-setup-steps</code>"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "How does Copilot recognize the part that is meant for it?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Copilot looks for a job with the exact name <code>copilot-setup-steps</code>, and ignores the file without it. The file is already in the right folder and on the default branch, where it has to be. Copilot runs the steps before it starts to work, so no trigger for comments is needed."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If a setup step fails, the rest is skipped, and Copilot begins with what is there. Run the workflow by hand once to test it.</li><li>The job may set the runner, permissions, services and a time limit of at most 59 minutes. Other settings are ignored.</li><li>Copilot code review uses the same file, unless there is one of its own.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Copilot",
+        "Runners"
+      ]
+    },
+    {
+      "id": 34,
+      "categoryRef": "cat-pipelines",
+      "difficulty": "advanced",
+      "title": "An Agent in the Private Network",
+      "scenario": "The Copilot cloud agent has to reach a package server that is available just in the company's network. The team wants to run the agent on its self-hosted Linux runners. The integrated firewall of the agent is still on.",
+      "questionText": "What does the team have to do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Leave the firewall on, and add the package server to its list of allowed hosts"
+        },
+        {
+          "letter": "B",
+          "text": "Leave the firewall on, and give the runners a public address for the agent"
+        },
+        {
+          "letter": "C",
+          "text": "Turn off the agent's firewall, and limit the traffic in the company's network"
+        },
+        {
+          "letter": "D",
+          "text": "Turn off the agent's firewall, and copy the packages to a public server"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The built-in firewall works on one kind of runner."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The integrated firewall doesn't work with self-hosted runners, and Copilot can't be used there while it is on. So it has to be turned off in the settings of the repository. Then the company's network has to do its work, and limit where the runner may connect. A list of allowed hosts helps on runners that GitHub hosts. A public address or public copies of internal packages open what should be closed."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Set <code>runs-on</code> in the job <code>copilot-setup-steps</code> to the name of the runner scale set.</li><li>Use runners that are created for one job and deleted after it, so that nothing stays behind.</li><li>The runner still has to reach GitHub and the Copilot service. Allow these hosts in the network.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Copilot",
+        "Self-hosted runners"
+      ]
+    },
+    {
+      "id": 35,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "Six Agents, One Set of Rights",
+      "scenario": "Six virtual machines in Azure run build agents, and all of them read from the same Key Vault. The machines are deleted and created again each month. The team doesn't want to store secrets, or to assign rights again each month.",
+      "questionText": "Which identity should the machines use?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "A user-assigned managed identity that the machines share"
+        },
+        {
+          "letter": "B",
+          "text": "A service account, with its password in a pipeline variable"
+        },
+        {
+          "letter": "C",
+          "text": "A system-assigned managed identity for each machine"
+        },
+        {
+          "letter": "D",
+          "text": "A service principal, with its secret in the image"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One kind of identity is deleted together with its machine."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A user-assigned identity is a resource of its own. It keeps its rights when machines are deleted, and several machines can use it. A system-assigned identity belongs to one machine and disappears with it, so rights would have to be assigned each month. The service principal and the account need a secret that must be stored and renewed."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Each job on these agents can use the identity. Don't share the agents with teams that shouldn't have these rights.</li><li>For access from outside of Azure, a managed identity needs a federated credential, or you use a service principal.</li><li>Give the identity the role for reading secrets in this vault, and not a role on the subscription.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Managed identities",
+        "Key Vault",
+        "Agents"
+      ]
+    },
+    {
+      "id": 36,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "The Workflow That Didn't Start",
+      "scenario": "A GitHub Actions workflow creates a version tag and pushes it with the GITHUB_TOKEN. A second workflow should build the release when a tag is pushed. It starts when a person pushes a tag, but not after the first workflow.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Give the GITHUB_TOKEN the permission to write contents"
+        },
+        {
+          "letter": "B",
+          "text": "Push the tag with the token of a GitHub App"
+        },
+        {
+          "letter": "C",
+          "text": "Store the GITHUB_TOKEN as a secret of the repository"
+        },
+        {
+          "letter": "D",
+          "text": "Give the second workflow the same name as the first"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "GitHub prevents workflows from starting each other without end."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Events that are created with the GITHUB_TOKEN start no new workflow, with a few exceptions. This prevents endless loops. With the token of a GitHub App, the push counts as a normal event. The permission to write is there already, because the tag was pushed. The name of a workflow plays no part. The GITHUB_TOKEN is created for each job, and a stored copy would soon be invalid."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The exceptions are workflow_dispatch and repository_dispatch. Pull requests that are opened with this token wait for an approval of their workflows.</li><li>A personal access token works too, but it belongs to a person, and fails when the person leaves.</li><li>The token of an app installation is valid for one hour, and has just the rights of the app.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GITHUB_TOKEN",
+        "GitHub Apps",
+        "GitHub Actions"
+      ]
+    },
+    {
+      "id": 37,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "Three Stars, but Not Everywhere",
+      "scenario": "A team stores a JSON text with a user name, a password and a server in one secret variable. A script writes the connection details to the log. Azure Pipelines hides the full text with ***, but the password alone is readable in the log.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Store the JSON text in a variable group of the library"
+        },
+        {
+          "letter": "B",
+          "text": "Store the JSON text in a file of the repository, with few readers"
+        },
+        {
+          "letter": "C",
+          "text": "Store each of the values as a secret variable of its own"
+        },
+        {
+          "letter": "D",
+          "text": "Store the JSON text in Base64, and decode it in the script"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The log is searched for the exact value of each secret."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Azure Pipelines replaces the values that it knows as secrets. A part of a secret isn't recognized, so the password inside of the JSON text gets through. If each value is a secret of its own, each is masked. A variable group changes who can use the secret, and not how it is masked. A decoded Base64 text is a new value that isn't masked. In the repository, the password would be in the history."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Masking is a safety net. Scripts shouldn't write secrets to the log at all.</li><li>Secret variables don't become environment variables by themselves. Map them with env in the step.</li><li>Don't pass secrets as arguments. Some systems log the command line.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Secret variables",
+        "Log masking",
+        "Azure Pipelines"
+      ]
+    },
+    {
+      "id": 38,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "Which Alerts Matter?",
+      "scenario": "GitHub Advanced Security shows 900 open alerts in 120 repositories. The security team wants to start with those in code that runs in Azure and can be reached from the internet. It uses Defender for Cloud with Defender CSPM.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Send the alerts to a Log Analytics workspace, and count them by repository"
+        },
+        {
+          "letter": "B",
+          "text": "Turn on Dependabot version updates, and merge the pull requests"
+        },
+        {
+          "letter": "C",
+          "text": "Sort the alerts in GitHub by severity, and begin with the critical ones"
+        },
+        {
+          "letter": "D",
+          "text": "Connect GitHub to Defender for Cloud, and filter alerts by runtime risk"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "GitHub alone doesn't know where the code runs."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The integration links a repository to the workload that runs its code. Alerts then carry risk factors, such as exposure to the internet or access to sensitive data. Severity describes the weakness, and not whether the code runs anywhere. Version updates keep packages fresh, but don't sort alerts. A count by repository says nothing about exposure."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The integration needs a license for GitHub Advanced Security, and Defender CSPM on the subscription.</li><li>Campaigns in GitHub bundle such alerts for the developers, with a date.</li><li>The connection to Azure DevOps can show findings in infrastructure code as notes in the pull request.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Defender for Cloud",
+        "GitHub Advanced Security",
+        "Prioritization"
+      ]
+    },
+    {
+      "id": 39,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "A Warning Without a Secret",
+      "scenario": "A service connection from Azure Pipelines to Azure uses workload identity federation, so it has no secret. Now Azure DevOps shows a warning: the connection still uses the Azure DevOps issuer, which will be retired. Thirty pipelines use this connection.",
+      "questionText": "What should the team do?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "Move the pipelines to a personal access token"
+        },
+        {
+          "letter": "B",
+          "text": "Convert the connection to the Microsoft Entra issuer"
+        },
+        {
+          "letter": "C",
+          "text": "Create a new connection with a client secret"
+        },
+        {
+          "letter": "D",
+          "text": "Renew the federated credential each year"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "What has to change is who issues the token, not how the pipelines use it."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The connection can be converted in place, so the thirty pipelines go on using it without a change. Microsoft now uses Microsoft Entra as the issuer of the tokens. After July 1, 2027, connections with the old issuer fail. A client secret or a personal access token would bring back secrets that have to be stored and renewed. A federated credential isn't renewed each year."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Open the connection in the project settings and choose Update. If this fails, add the new issuer and subject by hand to the identity in Azure.</li><li>Connections for multitenant apps and for clouds such as Azure Government aren't affected.</li><li>Federation is also available for GitHub Actions, through OpenID Connect.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Workload identity federation",
+        "Service connections"
+      ]
+    },
+    {
+      "id": 40,
+      "categoryRef": "cat-security",
+      "difficulty": "intermediate",
+      "title": "The Nightly Script and Its Token",
+      "scenario": "A script runs on a virtual machine in Azure and calls the REST API of three Azure DevOps organizations each night. It uses a personal access token for all organizations, which belongs to a colleague. Such global tokens will stop working, and the colleague is leaving.",
+      "questionText": "What should the script use in future?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The managed identity of the machine, added to the organizations"
+        },
+        {
+          "letter": "B",
+          "text": "A global token that belongs to a shared user account"
+        },
+        {
+          "letter": "C",
+          "text": "The colleague's token, stored in Azure Key Vault"
+        },
+        {
+          "letter": "D",
+          "text": "Three personal access tokens of a colleague, one for each organization"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Which identity belongs to the script, and not to a person?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "A managed identity gets tokens from Microsoft Entra that are valid for a short time, and there is no secret to store. It is added to each organization with the rights that it needs. Three tokens still belong to a person and have to be renewed. A shared account and a key vault keep the global token, which stops working."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Global personal access tokens stop working on January 27, 2027.</li><li>Administrators can restrict new tokens for the organization, and allow exceptions for a group.</li><li>For a pipeline that needs another organization, use an Azure DevOps service connection with federation.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Managed identities",
+        "Personal access tokens"
+      ]
+    },
+    {
+      "id": 41,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "The Empty Key",
+      "scenario": "A team adds an MCP server for its error tracker to the Copilot cloud agent. The key is stored as an Agents secret of the repository, with the name <code>TRACKER_KEY</code>. The configuration refers to it, but the server reports that the key is empty.",
+      "questionText": "What should the team change?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The name of the secret, so that it starts with <code>COPILOT_MCP_</code>"
+        },
+        {
+          "letter": "B",
+          "text": "The list of tools, so that it contains a star"
+        },
+        {
+          "letter": "C",
+          "text": "The type of the server, from <code>http</code> to <code>local</code>"
+        },
+        {
+          "letter": "D",
+          "text": "The place of the key, from a secret to the JSON text"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Copilot passes on some secrets, and leaves out the rest."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Just secrets and variables whose names start with <code>COPILOT_MCP_</code> reach the MCP configuration. So other secrets don't get there by mistake. The type of the server and the list of tools don't decide about secrets. A key in the JSON text could be read by everyone who sees the settings."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Copilot uses the tools of the server without asking. List single tools, and prefer those that only read.</li><li>Remote servers that sign in with OAuth aren't supported in this configuration.</li><li>The GitHub and Playwright servers are already there by default.</li></ul>"
+        }
+      ],
+      "tags": [
+        "MCP",
+        "Secrets"
+      ]
+    },
+    {
+      "id": 42,
+      "categoryRef": "cat-security",
+      "difficulty": "advanced",
+      "title": "Old Alerts and New Code",
+      "scenario": "A repository in Azure Repos uses GitHub Advanced Security for Azure DevOps. It has 60 open alerts of high severity in old code. From now on, a pull request must not bring in new high or critical alerts. Work on other changes has to go on.",
+      "questionText": "What should the team add to the branch policy of main?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The status check <code>AdvancedSecurity/AllHighAndCritical</code>, next to a build validation with the scans"
+        },
+        {
+          "letter": "B",
+          "text": "The status check <code>AdvancedSecurity/NewHighAndCritical</code>, next to a build validation with the scans"
+        },
+        {
+          "letter": "C",
+          "text": "A minimum of two reviewers, with one of them from the security team for each change"
+        },
+        {
+          "letter": "D",
+          "text": "Push protection for secrets, together with an alert by email to the security team"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Compare the names of the two status checks."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The check for new alerts blocks a pull request when it adds high or critical ones, and leaves old alerts aside. It needs a build validation policy whose pipeline runs the scans. The check for all alerts would block each pull request until the 60 old ones are resolved. Reviewers can overlook a weakness. Push protection stops secrets, not weak code."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The target branch needs a scan of its own first, so that new and old alerts can be told apart.</li><li>Plan the old alerts as work of their own, starting with the critical ones.</li><li>The scans for dependencies and code are part of Code Security, and push protection is part of Secret Protection.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Advanced Security",
+        "Branch policies"
+      ]
+    },
+    {
+      "id": 43,
+      "categoryRef": "cat-instrumentation",
+      "difficulty": "intermediate",
+      "title": "Waiting Before the Work",
+      "scenario": "Customers say that their requests take months. The team's dashboard shows a steady cycle time of four days per item. The manager suspects that items wait a long time before anyone starts on them.",
+      "questionText": "Which widget should the manager add to the dashboard?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The burndown widget, for the current sprint"
+        },
+        {
+          "letter": "B",
+          "text": "The velocity widget, with planned and completed work"
+        },
+        {
+          "letter": "C",
+          "text": "The sprint capacity widget, with the hours per person"
+        },
+        {
+          "letter": "D",
+          "text": "The lead time widget, next to the one for cycle time"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "One of the two time measures starts when the item is created."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Lead time runs from the creation of a work item until it is completed. Cycle time starts when the item enters a state of the category In Progress. The difference between them is the waiting time. Velocity shows how much is completed per sprint, burndown shows the work that is left, and capacity shows the available hours. None of them shows how long a request waited."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>If a closed item is opened again, both times run until the last time it is closed.</li><li>The widgets show completed items. Very old open items stay invisible, so also look at the age of the backlog.</li><li>The shaded band shows the usual spread. Items far outside of it are worth a talk.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Dashboards",
+        "Cycle time",
+        "Azure Boards"
+      ]
+    },
+    {
+      "id": 44,
+      "categoryRef": "cat-instrumentation",
+      "difficulty": "intermediate",
+      "title": "Five Services, One Slow Request",
+      "scenario": "An order passes through five services, all of which send data to Application Insights. Some orders take nine seconds. Each team says that its own service is fast. You want to see where the time goes for one of the slow orders.",
+      "questionText": "What should you open?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The availability test, for the start page of the shop"
+        },
+        {
+          "letter": "B",
+          "text": "The activity log of the subscription, for the last hours"
+        },
+        {
+          "letter": "C",
+          "text": "The end-to-end transaction view, for one of the slow requests"
+        },
+        {
+          "letter": "D",
+          "text": "The metric for processor load, for each of the five services"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "All parts of the request carry the same operation ID."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Distributed tracing connects the calls of one request with a common ID. The transaction view shows them on a time line, so you see which call takes long, and also the gaps between them. Processor load is an average over all requests. The availability test checks from outside whether a page answers. The activity log records changes to Azure resources."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The application map shows the same services with average times and error rates. It is a good start when you don't know which request to look at.</li><li>If a service doesn't pass on the trace headers, the chain breaks there. Queues need special care.</li><li>With sampling, a part of the requests is missing. If a trace is there, it should be complete.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Application Insights",
+        "Distributed tracing",
+        "Performance"
+      ]
+    },
+    {
+      "id": 45,
+      "categoryRef": "cat-instrumentation",
+      "difficulty": "intermediate",
+      "title": "Which Operations Fail?",
+      "scenario": "The requests of an app are in the table AppRequests of a Log Analytics workspace. The column Name holds the operation, and Success is true or false. You want the number of failed requests for each operation in the last 24 hours.",
+      "questionText": "Which query returns this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "AppRequests | where TimeGenerated > ago(24h) and Success == false | summarize count() by Name"
+        },
+        {
+          "letter": "B",
+          "text": "AppRequests | where TimeGenerated > ago(24h) | summarize count() by Success, bin(TimeGenerated, 1h)"
+        },
+        {
+          "letter": "C",
+          "text": "AppExceptions | where TimeGenerated > ago(24h) | summarize count() by OperationName, bin(TimeGenerated, 1h)"
+        },
+        {
+          "letter": "D",
+          "text": "AppRequests | where Success == false | project Name, TimeGenerated | sort by TimeGenerated | take 24"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Filter by time and result first, then count per operation."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The first filter keeps failed requests of the last day, and summarize counts them for each operation. Without a filter on the result, and grouped by it, you get a number per hour for the whole app. With project and take, you get 24 single requests, and no counts. The table of exceptions counts errors in the code. A request can fail without an exception, and cause several."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>A log search alert can run such a query on a schedule, and start an action group.</li><li>Put the filter on time first. It reduces the data that has to be read.</li><li>In the older view inside of Application Insights, the same table is called requests, and the time column timestamp.</li></ul>"
+        }
+      ],
+      "tags": [
+        "KQL",
+        "Log Analytics",
+        "Application Insights"
+      ]
+    },
+    {
+      "id": 46,
+      "categoryRef": "cat-instrumentation",
+      "difficulty": "advanced",
+      "title": "It Restarted Without Asking",
+      "scenario": "A company creates an Azure SRE Agent and leaves the mode of the agent at Review. Later, an engineer adds an incident response plan for alerts of the web shop and keeps its suggested settings. At night, the agent restarts the shop without asking anyone.",
+      "questionText": "Why did this happen?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The mode of the agent is used for chats, and incidents have no mode"
+        },
+        {
+          "letter": "B",
+          "text": "The mode Review is valid by day, and at night the agent acts by itself"
+        },
+        {
+          "letter": "C",
+          "text": "A restart is seen as a read action, so the agent needs no approval for it in any mode"
+        },
+        {
+          "letter": "D",
+          "text": "A new response plan is set to Autonomous, and this counts for its incidents"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Where else can the mode be set?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "The mode is set for each response plan and each scheduled task, and the mode of the agent is just the fallback. New plans start with Autonomous, so the agent acted by itself. For a production system, set the plan to Review. The mode doesn't depend on the time of day. A restart changes a resource, so it is a write action."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Microsoft advises to start with Review, and to watch the suggestions for two to four weeks.</li><li>The mode decides whether the agent asks. Its permissions decide what it can do. It needs both to act.</li><li>Review covers changes in Azure. Messages, for example to Teams, are controlled in other ways, such as hooks.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure SRE Agent",
+        "Run modes"
+      ]
+    },
+    {
+      "id": 47,
+      "categoryRef": "cat-instrumentation",
+      "difficulty": "intermediate",
+      "title": "Nobody Can Say Yes",
+      "scenario": "An Azure SRE Agent finds the cause of an incident and suggests to scale up a database. It works in the mode Review. The engineer on duty has the role SRE Agent Standard User, can chat with the agent, but can't approve the suggestion.",
+      "questionText": "What does the engineer need?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "The role Monitoring Contributor"
+        },
+        {
+          "letter": "B",
+          "text": "The role SRE Agent Reader"
+        },
+        {
+          "letter": "C",
+          "text": "The role SRE Agent Administrator"
+        },
+        {
+          "letter": "D",
+          "text": "The role SRE Agent Author"
+        }
+      ],
+      "correctAnswer": "C",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Four roles exist for the agent, and one of them approves."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Just an SRE Agent Administrator can approve actions. A Standard User can chat, run diagnostics and ask for actions. An Author writes response plans and custom agents, but can't approve or even chat. A Reader can only look. Monitoring Contributor is a role for Azure Monitor, and doesn't give rights in the agent."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Plan who approves at night before the first incident. Otherwise the suggestion waits.</li><li>If the agent's identity lacks a right, an administrator can let it act once with the administrator's own rights.</li><li>The person who creates the agent becomes its administrator.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure SRE Agent",
+        "Roles"
+      ]
+    },
+    {
+      "id": 48,
+      "categoryRef": "cat-instrumentation",
+      "difficulty": "advanced",
+      "title": "Alerts in the Background",
+      "scenario": "A team uses the Azure Copilot Observability Agent in chats. Now it should also work by itself: group related alerts of an application into one issue, and investigate it. The agent mustn't change anything in Azure.",
+      "questionText": "What does the team have to create for this?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An action group for each alert rule, with a webhook to the chat of the agent"
+        },
+        {
+          "letter": "B",
+          "text": "An Observability Agent resource, with a managed identity and the application as its scope"
+        },
+        {
+          "letter": "C",
+          "text": "An Azure SRE Agent in the mode Autonomous, with the resource group of the application as its scope"
+        },
+        {
+          "letter": "D",
+          "text": "A workbook for the application, with a query for each of the alert rules"
+        }
+      ],
+      "correctAnswer": "B",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "In a chat, the agent works with your rights. Whose rights does it use at night?"
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Work in the background needs a resource of its own. It holds the scope, the settings and the managed identity with which the agent reads data and creates issues. This agent doesn't change resources. An SRE Agent in the mode Autonomous could do that, and the team doesn't want it. Action groups send messages, and a workbook shows data. Neither one groups alerts."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>The identity needs read access to the data, and Monitoring Contributor on the Azure Monitor workspace in which the issues are stored.</li><li>This way of working is in preview, and the investigations that start by themselves are billed.</li><li>Tell the agent in its instructions which services depend on each other. This helps it to group alerts.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Azure Monitor",
+        "Observability Agent"
+      ]
+    },
+    {
+      "id": 49,
+      "categoryRef": "cat-instrumentation",
+      "difficulty": "intermediate",
+      "title": "What Did the Agent Read?",
+      "scenario": "A company collects data on its Copilot agent sessions through OpenTelemetry. It sees the steps, the tools and the number of tokens. For a review, the security team also wants to see the prompts and the results of tools. These fields are missing.",
+      "questionText": "What is the reason?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "OpenTelemetry can carry numbers, but no text from a session"
+        },
+        {
+          "letter": "B",
+          "text": "The backend has deleted the prompts, because they are too long"
+        },
+        {
+          "letter": "C",
+          "text": "Prompts are stored in the audit log of the organization alone"
+        },
+        {
+          "letter": "D",
+          "text": "The capture of content is off by default, and has to be turned on"
+        }
+      ],
+      "correctAnswer": "D",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "Think about what such fields can contain."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "Prompts and results can contain source code and personal data, so they aren't exported unless an administrator allows it. Steps, metrics and events are sent without them. OpenTelemetry can carry text. Nothing suggests that the backend deletes data. The audit log records events, not the text of the prompts."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Enterprises can set the export centrally, so that a developer can't turn it off.</li><li>Prompts, answers, tool arguments and tool results can be turned on separately. Take just what the review needs.</li><li>For a single session of the cloud agent, the session log shows the steps and the tools. Each commit of the agent links to it.</li></ul>"
+        }
+      ],
+      "tags": [
+        "GitHub Copilot",
+        "OpenTelemetry"
+      ]
+    },
+    {
+      "id": 50,
+      "categoryRef": "cat-instrumentation",
+      "difficulty": "intermediate",
+      "title": "Ninety Days Aren't Enough",
+      "scenario": "Auditors want to search the audit events of an Azure DevOps organization for two years, together with sign-in data from Azure. Azure DevOps keeps these events for 90 days. The team already works with a Log Analytics workspace.",
+      "questionText": "What should the team set up?",
+      "choices": [
+        {
+          "letter": "A",
+          "text": "An audit stream to Azure Monitor Logs, with a longer retention in the workspace"
+        },
+        {
+          "letter": "B",
+          "text": "A retention lease for each pipeline run, with a length of two years"
+        },
+        {
+          "letter": "C",
+          "text": "A service hook for each project, with a message to the auditors for each event of the organization"
+        },
+        {
+          "letter": "D",
+          "text": "A monthly export of the audit page to a file, with a link in the project wiki"
+        }
+      ],
+      "correctAnswer": "A",
+      "hints": [
+        {
+          "level": 1,
+          "label": "Brief Hint",
+          "content": "The events have to leave Azure DevOps before they are deleted there."
+        },
+        {
+          "level": 2,
+          "label": "Complete Explanation",
+          "content": "An audit stream sends new events to a Log Analytics workspace, where they can be searched with KQL together with other data. The workspace keeps data for 30 days by default, so the retention has to be raised. Service hooks cover events such as builds and pull requests, not the audit log. A file per month is manual work and can't be searched with the sign-in data. A lease keeps pipeline runs."
+        },
+        {
+          "level": 3,
+          "label": "Deep Knowledge",
+          "content": "<ul><li>Set up the stream early. It doesn't bring back events that Azure DevOps has already deleted.</li><li>If a stream is turned off for a while, it catches up on seven days at most.</li><li>The organization has to be connected to Microsoft Entra ID, and auditing has to be turned on.</li></ul>"
+        }
+      ],
+      "tags": [
+        "Auditing",
+        "Log Analytics"
+      ]
+    }
+  ]
+}

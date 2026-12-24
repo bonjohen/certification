@@ -73,8 +73,8 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 |---|---|---|---|---|---|
 | 1 | Quiz: show `code`, `em` and `strong` in scenarios, questions, choices, hints and explanations, or take the tags out of the banks and let `scripts/refresh.py build` refuse them (53 questions show raw tags: gh-200 44, gh-300 6, gcp-cloud-eng 3) | certification | done |  | approved by John 2026-12-24 (chat) · the page shows the tags, banks unchanged; tests/unit/quiz-markup.test.js. Not seen on the live site |
 | 2 | Test that compares each answer key with its explanation (dea-c01 was live with 37 wrong keys on 2026-12-24, and all tests passed) | certification | done |  | approved by John 2026-12-24 (chat) · tests/unit/answer-keys.test.js: at least 60 percent of the keys in a bank must fit their explanation. Fails on the broken dea-c01 (34 percent). Finds mixed-up banks, not a single wrong key |
-| 3 | New bank AZ-401, reusing AZ-400 questions that fit its guide (AZ-400 retires 2027-02-01) | certification | in-progress |  | approved by John 2026-12-24 (chat) · one session writes, lighter models read pages and answer the blind check |
-| 4 | Open the live site and check a few refreshed questions per provider, on phone and desktop (the refresh sessions couldn't reach it) | certification | in-progress |  | approved by John 2026-12-24 (chat) · scripts/live_check.cjs, run by .github/workflows/live-check.yml after each publish and daily |
+| 3 | New bank AZ-401, reusing AZ-400 questions that fit its guide (AZ-400 retires 2027-02-01) | certification | done |  | approved by John 2026-12-24 (chat) · one session writes, lighter models read pages and answer the blind check · 24 new questions and 26 from AZ-400, findings in docs/refresh/findings/az-401.md, blind check by Sonnet 50 of 50 (scripts/blind_check.py, 6 cents) |
+| 4 | Open the live site and check a few refreshed questions per provider, on phone and desktop (the refresh sessions couldn't reach it) | certification | done |  | approved by John 2026-12-24 (chat) · scripts/live_check.cjs, run by .github/workflows/live-check.yml after each publish and daily · first run 2026-12-24: 50 banks equal, 26 questions answered on desktop and phone widths, 0 problems |
 | 5 | Google page: table of old and new product names (asked for in 13 findings) | certification | proposed |  |  |
 | 6 | Quiz: questions with several right answers (real AWS, Microsoft and Databricks exams have them) | certification | proposed |  |  |
 | 7 | Quiz: a shared case study text next to several questions, and code blocks | certification | proposed |  |  |
@@ -86,6 +86,8 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 | 13 | Drop the course gcp-db-devops from the list, bank kept (its course teaches three services that are closed or gone) | certification | proposed |  |  |
 | 14 | Consider new banks: NVIDIA NCA-AMAD, Google Professional Cloud Network Engineer | certification | proposed |  |  |
 | 15 | Store a fingerprint of each right answer when a bank is built, and test it, so that a single key or choice changed by accident fails (S5 2 can't see that) | certification | done |  | approved by John 2026-12-24 (chat) · tests/fixtures/answer-fingerprints.json; build stores them, `python3 scripts/refresh.py seal <id>` after a deliberate change |
+| 16 | John, at a computer: allow certification.johnboen.com, cdn.jsdelivr.net, learn.microsoft.com, docs.aws.amazon.com, docs.cloud.google.com, docs.github.com and docs.databricks.com under claude.ai Settings > Capabilities | john | needs-john |  | lets scripts read full documentation pages |
+| 17 | Publish only when the tests pass: an agent adds a deploy workflow, then John sets Pages > Source to GitHub Actions | john | needs-john |  | do both together, because the workflow fails until the setting is changed |
 
 ## Questions for John
 
@@ -95,7 +97,7 @@ Order: 1, then 2. Items 3 to 5 may run alongside 1 and 2, since they touch only 
 | Q2 | Add ISACA (AAISM) and PMI (PMI-CPMAI) as providers? | yes, after wave 1 | open |  |
 | Q3 | Keep the name "Atlas" on the site, or rename it? | keep | answered | John approved the design that replaces it, 2026-12-23: header is his name and pulse mark, the site is "Certification study" |
 | Q4 | Approve S3 1 (site check script) first, since it's what lets every run find work on its own? | yes | open |  |
-| Q5 | Should AZ-401 come before the other new exams? | yes | open |  |
+| Q5 | Should AZ-401 come before the other new exams? | yes | answered | John 2026-12-24 (chat): yes, built the same day |
 | Q6 | Should the Google page list courses by other companies? | yes, under their own heading, without gcp-db-devops | open |  |
 | Q7 | Keep both banks for Professional Cloud Architect (gcp-pca, gcp-cloud-arch), or join them? | keep both, and link them | open |  |
 | Q8 | Is Professional Cloud Network Engineer worth a bank? | later | open |  |

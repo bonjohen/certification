@@ -88,6 +88,7 @@ Add the bank under `data/{provider}/` and its row in `data/catalog.json`. To ret
 
 - `accessibility-audit.js` — Runs axe-core accessibility checks
 - `refresh.py` — Claims, checks and builds one exam bank at a time from a draft. Method: `docs/refresh/PRIMER.md`
+- `blind_check.py` — A lighter model answers a bank without the key (`claude -p`) and names doubts. Changes nothing
 - `live_check.cjs` — Compares the published site with the checkout and answers questions in a browser. `.github/workflows/live-check.yml` runs it after each publish
 
 ## Decision-Making
