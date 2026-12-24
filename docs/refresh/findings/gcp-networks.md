@@ -33,3 +33,13 @@ Result: 0 kept, 0 corrected, 50 replaced. 18, 17 and 15 questions. The topics of
 
 ## Questions for John
 - Is the exam Professional Cloud Network Engineer worth a bank? The course prepares for it, and it isn't on the site.
+
+## Review
+Reviewed in a separate session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 5, 8, 10, 11, 12, 13, 16, 17, 18, 24, 27, 30, 32, 33, 34, 38, 39, 42, 44, 47, 49. The answers were right.
+- Confirmed, and until now from knowledge: IP forwarding (10) applies to all interfaces and can be changed on an existing VM. Managed instance groups need rights for the Google APIs service account (27). Traffic isn't interrupted when a subnet is expanded (5). This also settles the open point on question 35 of gcp-cloud-eng.
+- Fixed in 42: the hint suggested testing a way over a VM with several interfaces. Connectivity Tests can't look inside a VM that passes on packets.
+- Added in 44: the period of Firewall Insights is six weeks by default and one year at most.
+- Added in 30: the two pages of Google still disagree, and the hint now says so. The page on moving VMs lists the move from a service project to the shared network as supported, so the answer stays.
+- Still from knowledge: what a program inside the VM can get wrong (43). The pages on Connectivity Tests that were read don't mention listening services.
