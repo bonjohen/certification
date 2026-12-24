@@ -16,6 +16,7 @@ Result: 0 kept, 0 corrected, 50 replaced. 7, 8, 10, 10, 9 and 6 questions for we
 - For the next agent: long pages on docs.cloud.google.com start with about 100,000 characters of menu. Fetch them with offset 100000 to reach the text.
 
 ## Not checked
+- The live page: certification.johnboen.com is blocked from the agent's session. GitHub reported test and deploy as successful, and question 7 was opened in a local copy.
 - Checked in the documentation: consumption options, autoscaling, endpoint types, Feature Store, Model Monitoring, Model Armor, tuning, pipeline caching, batch inference, Cloud Run GPUs, distributed training, restarts, hyperparameter tuning, explanation methods, model aliases, notebooks, model retirements, BigQuery ML tuning and TRANSFORM.
 - Written from knowledge: ARIMA_PLUS options (3), Document AI (5), Spark and its old name Dataproc (8), Beam (9), ML.FEATURES_AT_TIME (10), Sensitive Data Protection (11), VPC Service Controls (13), autologging and ML Metadata (14, 44), Airflow and its old name Cloud Composer (38), Ray (39), Cloud Build (43), and general ML points such as learning rates, memory, fairness and drift.
 - Guide items without a question: Veo, clustering, Vision and Translation as the right answer, Tabular Workflows, Kubeflow on GKE, Managed Training Clusters, serving on GKE.
