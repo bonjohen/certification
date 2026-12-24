@@ -28,3 +28,9 @@ Result: 0 kept, 0 corrected, 50 replaced. 7, 8, 10, 10, 9 and 6 questions for we
 
 ## Questions for John
 None.
+
+## Review
+- Agreement on 50 of 50 questions, answered without the key.
+- Ten explanations checked in the documentation: 3, 7, 8, 10, 11, 13, 14, 27, 38, 39. Eight were right.
+- Fixed in 10: the hint named ML.FEATURES_AT_TIME, which uses one time for all entities. A separate time for each loan needs ML.ENTITY_FEATURES_AT_TIME.
+- Fixed in 3: holiday effects also need daily or weekly data over more than a year.
