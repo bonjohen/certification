@@ -33,3 +33,10 @@ Result: 0 kept, 0 corrected, 50 replaced. 8, 9, 12, 10, 5, 4 and 2 questions. Th
 
 ## Questions for John
 None.
+
+## Review
+Reviewed in the gcp-gk-compute session on December 24, 2026.
+- Agreement on 50 of 50 questions, answered without the key.
+- Explanations compared with the documentation, as summaries: 2, 17, 20, 21, 30, 37. The answers were right. The size limit of 5 TiB and one write per second (30), Shared VPC inside one organization and rights per subnet (20), and tags that each editor of a VM can change (21) are now confirmed. For 17, the page confirms that the estimate leaves out network costs, but says nothing about products without a fee.
+- Made exact in 37: offline data is on by default on phones, but not in a browser.
+- Read again without a look at the documentation: 7, 13, 35, 36, 39 to 42, 46. No contradiction found, but these facts are still from knowledge. So six explanations were checked, not the ten that the primer asks for.
