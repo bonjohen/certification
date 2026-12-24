@@ -87,7 +87,7 @@ def cmd_next():
         if r["status"] == "claimed":
             age = now() - datetime.datetime.fromisoformat(r["at"])
             if age < datetime.timedelta(hours=STALE_HOURS):
-                print(f"BUSY {r['id']} was claimed at {r['at']}. Another agent is working: stop here.")
+                print(f"BUSY {r['id']} was claimed at {r['at']}. If that is not your own claim, stop here.")
                 return
             r["status"] = "open"
             print(f"note: the claim on {r['id']} from {r['at']} is stale, so it is open again")
@@ -114,9 +114,9 @@ def cmd_set(exam, status):
     if left["claimed"]:
         print(f"NEXT finish {' '.join(left['claimed'])}")
     elif left["open"] or left["done"]:
-        print(f"NEXT push, then start the next agent: {len(left['open'])} to refresh, {len(left['done'])} to review")
+        print(f"NEXT push, then go on in this thread: {len(left['open'])} to refresh, {len(left['done'])} to review")
     else:
-        print("NEXT all done: write the summary now, and start no agent")
+        print("NEXT all done: write the summary now")
 
 
 def cmd_show(exam):
