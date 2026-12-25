@@ -7,8 +7,9 @@ Input:   the questions as `refresh.py blind` prints them, no key and no explanat
 Process: one `claude -p` call per 25 questions, without tools, started in an empty folder
 Output:  differences to the key and doubts, on the screen. Changes nothing.
 A difference is a question to look at, not a wrong key. Needs the claude command and a sign-in.
+Runs on the Claude subscription, never on an API key.
 """
-import json, pathlib, re, subprocess, sys, tempfile
+import json, os, pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEMA = {"type": "object", "required": ["answers"], "properties": {"answers": {"type": "array", "items": {
@@ -21,6 +22,10 @@ believe is wrong. Leave it empty if there is none. Judge the content, not the le
 
 """
 
+# Any of these left in the environment moves the run off the subscription, with no message.
+# ANTHROPIC_BASE_URL stays: it is not a credential, and cloud sessions need it.
+METERED = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY")
+
 
 def main(exam, model="sonnet", effort="low"):
     text = subprocess.run([sys.executable, str(ROOT / "scripts/refresh.py"), "blind", exam], check=True, capture_output=True, text=True).stdout
@@ -28,11 +33,12 @@ def main(exam, model="sonnet", effort="low"):
     bank = json.loads(next(ROOT.glob(f"data/*/{exam}.json")).read_text(encoding="utf-8"))
     key = {q["id"]: q for q in bank["questions"]}
     got, cost = {}, 0
+    env = {k: v for k, v in os.environ.items() if k.upper() not in METERED}
     for start in range(0, len(items), 25):
         with tempfile.TemporaryDirectory() as empty:
             run = subprocess.run(["claude", "-p", "--model", model, "--effort", effort, "--tools", "", "--safe-mode", "--output-format", "json",
                                   "--json-schema", json.dumps(SCHEMA)], input=PROMPT + "\n".join(items[start:start + 25]),
-                                 cwd=empty, capture_output=True, text=True, timeout=900)
+                                 cwd=empty, env=env, capture_output=True, text=True, timeout=900)
         try:
             reply = json.loads(run.stdout)
             got.update({a["id"]: a for a in reply["structured_output"]["answers"]})
