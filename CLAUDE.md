@@ -18,6 +18,16 @@ npx vitest run tests/unit/quiz-engine.test.js  # single test file
 
 No build step — pure static site. Tests use vitest + jsdom (configured in `vitest.config.js`). ESM imports from `https://esm.sh/` are aliased to node_modules in the vitest config.
 
+## Search the lessons first
+
+Before you start a task or fix a bug, search John's lessons for it. Describe the problem in plain words, and run this from the repo root:
+
+```bash
+node ../lessons/scripts/find-lesson.mjs "links 404 after moving the site"
+```
+
+`bonjohen/lessons` needs to be cloned beside this repo, and pulled. If it is missing, clone it. If you can't, say so and carry on. When a lesson fits, follow it and name it in your report.
+
 ## Current Providers (10)
 
 | Provider | Prefix pattern | Landing page | Data dir |
